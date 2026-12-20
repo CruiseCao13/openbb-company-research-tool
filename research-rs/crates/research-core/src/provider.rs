@@ -125,7 +125,9 @@ fn payload_status(payload: &ProviderPayload, requested: &str) -> &'static str {
     let Some(price_source) = provenance.dataset_sources.get("price_history") else {
         return "PROVENANCE_UNVERIFIED";
     };
-    if !provenance.requested_provider.eq_ignore_ascii_case(requested)
+    if !provenance
+        .requested_provider
+        .eq_ignore_ascii_case(requested)
         || provenance.selected_adapter != payload.provider
         || !provenance.actual_providers.contains(&price_source.provider)
         || price_source.interface.trim().is_empty()
@@ -326,7 +328,10 @@ mod provenance_tests {
             restored.metadata.provenance.unwrap().actual_providers,
             vec!["yfinance"]
         );
-        assert_eq!(payload_status(&payload, "yfinance"), "PROVENANCE_UNVERIFIED");
+        assert_eq!(
+            payload_status(&payload, "yfinance"),
+            "PROVENANCE_UNVERIFIED"
+        );
     }
 
     #[test]
