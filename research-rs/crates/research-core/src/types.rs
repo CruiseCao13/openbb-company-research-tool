@@ -97,7 +97,34 @@ pub struct StatementRow {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderDatasetSource {
+    pub provider: String,
+    pub interface: String,
+    pub package_version: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderAttempt {
+    pub adapter: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderProvenance {
+    pub requested_provider: String,
+    pub selected_adapter: String,
+    pub actual_providers: Vec<String>,
+    pub fallback_used: bool,
+    pub fallback_reason: Option<String>,
+    pub attempts: Vec<ProviderAttempt>,
+    pub dataset_sources: std::collections::BTreeMap<String, ProviderDatasetSource>,
+    pub retrieved_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProviderMetadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<ProviderProvenance>,
     #[serde(default)]
     pub data_quality_warnings: Vec<String>,
     pub source: String,
@@ -232,6 +259,8 @@ pub struct ReportStatus {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProviderStatus {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<ProviderProvenance>,
     pub ticker: String,
     pub provider: String,
     #[serde(default)]

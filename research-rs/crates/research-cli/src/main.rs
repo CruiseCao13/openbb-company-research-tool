@@ -237,7 +237,7 @@ fn run_one(args: &RunArgs, render: bool) -> Result<()> {
             && std::fs::read_to_string(folder.metadata.join("provider_status.json"))
                 .unwrap_or_default()
                 .contains("\"cache_hit\": true"),
-        provider_used: Some(args.provider.clone()),
+        provider_used: Some(payload.provider.clone()),
         ai_calls: 0,
         errors: payload
             .error
@@ -274,7 +274,7 @@ fn run_one(args: &RunArgs, render: bool) -> Result<()> {
         .into(),
         duration_ms: stage_timer.elapsed().as_millis(),
         cache_hit: false,
-        provider_used: Some(args.provider.clone()),
+        provider_used: Some(payload.provider.clone()),
         ai_calls: 0,
         errors: vec![],
         warnings: payload_failures.clone(),
@@ -513,7 +513,7 @@ fn run_one(args: &RunArgs, render: bool) -> Result<()> {
         started_at: run_started.to_rfc3339(),
         finished_at: Local::now().to_rfc3339(),
         total_ms: total_timer.elapsed().as_millis(),
-        provider_used: ctx.provider.clone(),
+        provider_used: payload.provider.clone(),
         ai_mode: ctx.ai_mode.clone(),
         ai_calls: ai_usage.new_external_ai_calls,
         cache_hits: ai_usage.cache_hits,
@@ -853,7 +853,7 @@ fn write_provider_health() -> Result<()> {
         "will be created on first cached run"
     };
     let report = format!(
-        "# Provider Health\n\n| Check | Status |\n|---|---|\n| Rust | {rust_version} |\n| Cargo | {cargo_version} |\n| Python | {python_version} |\n| Python venv | {venv_status} |\n| OpenBB provider installed | {openbb_status} |\n| AKShare installed | {akshare_status} |\n| Tushare installed | {tushare_installed} |\n| Baostock installed | {baostock_status} |\n| TUSHARE_TOKEN set | {tushare_token} |\n| Eastmoney public fallback available | {eastmoney_fallback} |\n| PDF engine | {pdf_status} |\n| AI key | {ai_status} |\n| Cache directory | {cache_status} |\n| Write permission | current workspace writable |\n\n## A-share Provider Health\n\n- Missing AKShare/Tushare/Baostock packages are WARNING conditions for optional A-share depth, not default doctor failures.\n- Missing TUSHARE_TOKEN is a WARNING unless a Tushare-only run is requested.\n- Eastmoney public fallback is labeled as `eastmoney_public`, `package_used=false`, `mock=false`, and `provider_adapter=akshare_compatible_fallback`.\n- Mock data must never be labeled as a real provider.\n\nNo API keys or secrets are printed in this report.\n\nNext: See `docs/error_handbook.md` if a provider or PDF export step fails.\n"
+        "# Provider Health\n\n| Check | Status |\n|---|---|\n| Rust | {rust_version} |\n| Cargo | {cargo_version} |\n| Python | {python_version} |\n| Python venv | {venv_status} |\n| OpenBB provider installed | {openbb_status} |\n| AKShare installed | {akshare_status} |\n| Tushare installed | {tushare_installed} |\n| Baostock installed | {baostock_status} |\n| TUSHARE_TOKEN set | {tushare_token} |\n| Eastmoney public fallback available | {eastmoney_fallback} |\n| PDF engine | {pdf_status} |\n| AI key | {ai_status} |\n| Cache directory | {cache_status} |\n| Write permission | current workspace writable |\n\n## A-share Provider Health\n\n- Missing AKShare/Tushare/Baostock packages are WARNING conditions for optional A-share depth, not default doctor failures.\n- Missing TUSHARE_TOKEN is a WARNING; installation alone does not establish data coverage.\n- Tushare and Baostock adapters are not implemented for v5 retrieval; package installation or a token does not establish usable data coverage.\n- OpenBB adapter is a placeholder; the US bridge uses yfinance and records explicit fallback.\n- Eastmoney public fallback is labeled as `eastmoney_public`, `package_used=false`, `mock=false`, and `provider_adapter=akshare_compatible_fallback`.\n- Mock data must never be labeled as a real provider.\n\nNo API keys or secrets are printed in this report.\n\nNext: See `docs/error_handbook.md` if a provider or PDF export step fails.\n"
     );
     write_if_changed(&path, &report)?;
     println!("Provider health report: {}", path.display());

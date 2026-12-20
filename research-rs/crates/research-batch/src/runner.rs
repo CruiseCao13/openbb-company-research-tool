@@ -233,7 +233,7 @@ pub fn run_batch(options: &BatchRunOptions) -> Result<PathBuf> {
             started_at: Local::now().to_rfc3339(),
             finished_at: Local::now().to_rfc3339(),
             total_ms: ticker_duration,
-            provider_used: ctx.provider.clone(),
+            provider_used: payload.provider.clone(),
             ai_mode: ctx.ai_mode.clone(),
             ai_calls: ai_usage.new_external_ai_calls,
             cache_hits: ai_usage.cache_hits,
@@ -242,7 +242,7 @@ pub fn run_batch(options: &BatchRunOptions) -> Result<PathBuf> {
                 status: status.overall_status.clone(),
                 duration_ms: ticker_duration,
                 cache_hit: ai_usage.cache_hits > 0 || cache_hits > 0,
-                provider_used: Some(ctx.provider.clone()),
+                provider_used: Some(payload.provider.clone()),
                 ai_calls: ai_usage.new_external_ai_calls,
                 errors: vec![],
                 warnings: provider_failures
