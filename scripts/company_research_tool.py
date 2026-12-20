@@ -663,10 +663,17 @@ def max_drawdown(close: pd.Series) -> float:
 
 
 def rolling_return(close: pd.Series, trading_days: int) -> float:
+    """Return over n observed price-to-price intervals (requires n + 1 closes)."""
+    if trading_days < 1:
+        raise ValueError("trading_days must be positive")
     close = close.dropna()
     if len(close) <= trading_days:
         return float("nan")
-    return float(close.iloc[-1] / close.iloc[-trading_days] - 1)
+    start = float(close.iloc[-(trading_days + 1)])
+    end = float(close.iloc[-1])
+    if not math.isfinite(start) or not math.isfinite(end) or start <= 0 or end <= 0:
+        return float("nan")
+    return end / start - 1
 
 
 def sharpe_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
@@ -677,13 +684,30 @@ def sharpe_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_da
 
 
 def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
-    r = daily_returns(close)
+    """Annualized arithmetic excess return / target downside deviation.
+
+    risk_free_rate is an effective annual minimum acceptable return (MAR).
+    Convert it to a per-period target, then include all observed returns in
+    the lower partial second moment (non-shortfall returns contribute zero).
+    Assumes equally spaced trading observations; missing-date checks belong
+    to the data-quality layer. A zero downside denominator is undefined.
+    """
+    if annualization_days < 1:
+        raise ValueError("annualization_days must be positive")
+    if not math.isfinite(risk_free_rate) or risk_free_rate <= -1:
+        raise ValueError("risk_free_rate must be finite and greater than -1")
+    observed = close.dropna()
+    if len(observed) < 2 or any(not math.isfinite(float(p)) or p <= 0 for p in observed):
+        return float("nan")
+    r = daily_returns(observed)
     if r.empty:
         return float("nan")
-    downside = r[r < 0].std() * math.sqrt(annualization_days)
-    if downside == 0 or pd.isna(downside):
+    target = math.expm1(math.log1p(risk_free_rate) / annualization_days)
+    excess = r - target
+    downside = math.sqrt(float(excess.clip(upper=0).pow(2).mean()) * annualization_days)
+    if downside == 0 or not math.isfinite(downside):
         return float("nan")
-    return float((cagr(close) - risk_free_rate) / downside)
+    return float(excess.mean() * annualization_days / downside)
 
 
 def calmar_ratio(close: pd.Series) -> float:
