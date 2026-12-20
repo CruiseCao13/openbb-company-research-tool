@@ -304,9 +304,11 @@ A 股数据源标签必须看清楚：
 | Stage | Scope |
 | --- | --- |
 | v5 alpha | Rust pipeline, provider bridge, AI-led reports, static dashboard, PDF status, visual/content lint, hard regression cases |
-| v5.1 | Streamlit workbench, portfolio research notebook, advanced charts |
-| v5.2 | React dashboard, more markets, richer quote context |
-| P3 deferred | real trading, broker execution, automatic order placement |
+| v5.1 | Data quality, reproducible datasets, statistical baselines, and portfolio research notebooks |
+| v5.2 | Time-series models, walk-forward validation, backtesting with costs, error analysis, and robustness checks |
+| P3 deferred | desktop GUI, real trading, broker execution, automatic order placement |
+
+The research engine, command-line interface, static reports, charts, and existing validation are retained. Desktop Studio development is discontinued; prioritize measurable research improvements and reproducible tests over interface work. Statistical models and backtests are planned research capabilities, not claims of predictive performance.
 
 ## Legacy
 
