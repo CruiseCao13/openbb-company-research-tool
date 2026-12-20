@@ -30,6 +30,7 @@ import textwrap
 import time
 import zipfile
 from pathlib import Path
+from numbers import Integral
 from typing import Any
 
 os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "openbb_company_research_tool_mpl"))
@@ -662,19 +663,46 @@ def max_drawdown(close: pd.Series) -> float:
     return float(dd.min())
 
 
-def rolling_return(close: pd.Series, trading_days: int) -> float:
-    """Return over n observed price-to-price intervals (requires n + 1 closes)."""
-    if trading_days < 1:
-        raise ValueError("trading_days must be positive")
-    close = close.dropna()
-    if len(close) <= trading_days:
-        return float("nan")
-    start = float(close.iloc[-(trading_days + 1)])
-    end = float(close.iloc[-1])
-    if not math.isfinite(start) or not math.isfinite(end) or start <= 0 or end <= 0:
-        return float("nan")
-    return end / start - 1
+def _positive_period_count(value: int, name: str) -> int:
+    """Reject booleans, fractions, nonfinite values and impractical integer sizes."""
+    if isinstance(value, bool) or not isinstance(value, Integral) or not 1 <= value <= sys.maxsize:
+        raise ValueError(f"{name} must be a positive integer")
+    return int(value)
 
+
+def _valid_price_index(index: pd.Index, expected_index: pd.Index | None) -> bool:
+    """An expected index must come from a separately verified observation schedule."""
+    if isinstance(index, pd.MultiIndex) or index.hasnans or not index.is_unique or not index.is_monotonic_increasing:
+        return False
+    return expected_index is None or index.equals(expected_index)
+
+
+def _validated_prices(close: pd.Series) -> pd.Series | None:
+    """No imputation or deletion of invalid observations."""
+    if (not pd.api.types.is_numeric_dtype(close.dtype)
+            or pd.api.types.is_bool_dtype(close.dtype)
+            or pd.api.types.is_complex_dtype(close.dtype)):
+        return None
+    prices = close.astype(float)
+    if not prices.map(math.isfinite).all() or not (prices > 0).all():
+        return None
+    return prices
+
+
+def rolling_return(close: pd.Series, trading_days: int, *, expected_index: pd.Index | None = None) -> float:
+    """Return over n observed intervals; not a calendar-period return.
+
+    Validate every price in the required window and the full index. If provided,
+    expected_index is the independently verified schedule for the entire series.
+    """
+    trading_days = _positive_period_count(trading_days, "trading_days")
+    if len(close) <= trading_days or not _valid_price_index(close.index, expected_index):
+        return float("nan")
+    prices = _validated_prices(close.iloc[-(trading_days + 1):])
+    if prices is None:
+        return float("nan")
+    result = float(prices.iloc[-1]) / float(prices.iloc[0]) - 1
+    return result if math.isfinite(result) else float("nan")
 
 def sharpe_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
     vol = annualized_volatility(close, annualization_days)
@@ -683,31 +711,53 @@ def sharpe_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_da
     return float((cagr(close) - risk_free_rate) / vol)
 
 
-def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
+def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252, *, expected_index: pd.Index | None = None) -> float:
     """Annualized arithmetic excess return / target downside deviation.
 
-    risk_free_rate is an effective annual minimum acceptable return (MAR).
-    Convert it to a per-period target, then include all observed returns in
-    the lower partial second moment (non-shortfall returns contribute zero).
-    Assumes equally spaced trading observations; missing-date checks belong
-    to the data-quality layer. A zero downside denominator is undefined.
+    The annual MAR is effective and is converted to a per-period target.
+    All observations contribute to the lower partial second moment.
+    Dated or otherwise non-positional data requires an independently verified
+    expected schedule. A zero denominator or invalid data yields NaN.
+    A supplied schedule must match the entire series, and annualization_days
+    must correspond to its observation frequency.
     """
-    if annualization_days < 1:
-        raise ValueError("annualization_days must be positive")
+    annualization_days = _positive_period_count(annualization_days, "annualization_days")
     if not math.isfinite(risk_free_rate) or risk_free_rate <= -1:
         raise ValueError("risk_free_rate must be finite and greater than -1")
-    observed = close.dropna()
-    if len(observed) < 2 or any(not math.isfinite(float(p)) or p <= 0 for p in observed):
+    if len(close) < 2 or not _valid_price_index(close.index, expected_index):
         return float("nan")
-    r = daily_returns(observed)
-    if r.empty:
+    if expected_index is None:
+        # Only consecutive integer positions are an implicit observation schedule.
+        if not pd.api.types.is_integer_dtype(close.index.dtype):
+            return float("nan")
+        if any(int(b) - int(a) != 1 for a, b in zip(close.index[:-1], close.index[1:])):
+            return float("nan")
+    prices = _validated_prices(close)
+    if prices is None:
         return float("nan")
-    target = math.expm1(math.log1p(risk_free_rate) / annualization_days)
-    excess = r - target
-    downside = math.sqrt(float(excess.clip(upper=0).pow(2).mean()) * annualization_days)
-    if downside == 0 or not math.isfinite(downside):
+    returns = prices.pct_change(fill_method=None).iloc[1:]
+    if not returns.map(math.isfinite).all():
         return float("nan")
-    return float(excess.mean() * annualization_days / downside)
+    try:
+        target = math.expm1(math.log1p(risk_free_rate) / annualization_days)
+        excess = returns - target
+        scale = float(excess.abs().max())
+        if scale == 0 or not math.isfinite(scale):
+            return float("nan")
+        # Scale mean and downside separately: squaring large raw returns can
+        # overflow, while a common scale can underflow small negative returns.
+        mean = float((excess / scale).mean()) * scale
+        shortfalls = -excess.clip(upper=0)
+        shortfall_scale = float(shortfalls.max())
+        if shortfall_scale == 0:
+            return float("nan")
+        downside = shortfall_scale * math.sqrt(float((shortfalls / shortfall_scale).pow(2).mean()))
+        if downside == 0 or not math.isfinite(downside):
+            return float("nan")
+        result = (mean / downside) * math.sqrt(annualization_days)
+    except OverflowError:
+        return float("nan")
+    return result if math.isfinite(result) else float("nan")
 
 
 def calmar_ratio(close: pd.Series) -> float:
@@ -2370,6 +2420,12 @@ def build_data_warnings(
         warnings.append(
             f"Currency mismatch detected. Target currency: {target_currency}. Benchmark currency: {benchmark_currency}. Relative performance may be misleading."
         )
+
+    warnings.append(
+        "Price-summary returns use observed intervals after benchmark alignment; exchange sessions have not been independently verified. "
+        "Sortino is withheld for dated observations until a verified observation schedule is supplied. "
+        "Other annualized metrics remain provisional."
+    )
 
     price_days = len(target_price.dropna()) if target_price is not None else 0
     if price_days < 252:
