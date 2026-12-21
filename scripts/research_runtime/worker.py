@@ -53,6 +53,8 @@ PLAN = {
     "extended_score": (tuple("extra_"+k for k in YEARS)+("score",),"extension.py"),
     "third_quotes": ((), "quotes_audit.py"),
     "triangulation": (("third_quotes","extra_prices"),"quotes_audit.py"),
+    "extended_review": (("extended_score","primary_clocks","notice_scope"),"confirm.py"),
+    "extended_verify": (("extended_score","notice_scope"),"confirm.py extension.R"),
 }
 
 
@@ -216,6 +218,12 @@ def child(name, tmp):
     elif name == "triangulation":
         import quotes_audit
         result = quotes_audit.inspect(DATA,tmp)
+    elif name == "extended_review":
+        import confirm
+        result = confirm.clock_check(DATA,RAW,tmp)
+    elif name == "extended_verify":
+        import confirm
+        result = confirm.verify(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
