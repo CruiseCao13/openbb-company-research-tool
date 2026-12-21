@@ -110,3 +110,12 @@ class UnifiedMathTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_legacy_entry_uses_arithmetic_sharpe_and_names_the_old_ratio():
+    dates = pd.to_datetime(["2020-01-02", "2020-07-02", "2021-01-01"])
+    prices = pd.Series([100., 120., 108.], index=dates)
+    assert math.isclose(legacy.sharpe_ratio(prices, .21, 2), -1/3)
+    assert math.isclose(legacy.sharpe_cagr_legacy_v1(prices, .21, 2), (.08-.21)/.3)
+    with unittest.TestCase().assertRaises(ValueError):
+        legacy.daily_returns(pd.Series([100., float("nan"), 108.], index=dates))

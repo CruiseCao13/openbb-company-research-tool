@@ -8,7 +8,7 @@ CAPEX = "PaymentsToAcquirePropertyPlantAndEquipment"
 PRODUCTIVE = "PaymentsToAcquireProductiveAssets"
 
 
-def implied_growth(cash, market_cap, discount, terminal=0.025):
+def implied_growth(cash, market_cap, discount, terminal=0.025, *, years=5):
     """Equity cash proxy under zero net borrowing. Not an EV target."""
     if (
         not np.isfinite([cash, market_cap, discount, terminal]).all()
@@ -22,7 +22,7 @@ def implied_growth(cash, market_cap, discount, terminal=0.025):
     from scipy.optimize import brentq
 
     def gap(g):
-        pv, _ = dcf(cash, g, discount, terminal)
+        pv, _ = dcf(cash, g, discount, terminal, years=years)
         return pv - market_cap
 
     return float(brentq(gap, -0.99, 3.0)) if gap(-0.99) <= 0 <= gap(3.0) else None
