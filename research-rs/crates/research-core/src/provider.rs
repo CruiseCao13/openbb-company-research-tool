@@ -69,7 +69,13 @@ pub fn fetch_provider_payload(
 ) -> Result<ProviderPayload> {
     if out_path.exists() && !ctx.force {
         let payload: ProviderPayload = read_json(out_path)?;
-        write_provider_status(ctx, out_path, true, 0, "", "", "PASS")?;
+        let status = payload_status(&payload, &ctx.provider);
+        write_provider_status(ctx, out_path, true, 0, "", "", status)?;
+        if status != "PASS" && payload.error.is_none() {
+            return Err(anyhow!(
+                "Cached payload failed provenance/status validation; retry with --force."
+            ));
+        }
         return Ok(payload);
     }
 
@@ -99,13 +105,37 @@ pub fn fetch_provider_payload(
     }
     let payload: ProviderPayload = read_json(out_path)?;
     write_json(out_path, &payload)?;
-    let status = if payload.error.is_some() {
-        "PROVIDER_ERROR"
-    } else {
-        "PASS"
-    };
+    let status = payload_status(&payload, &ctx.provider);
     write_provider_status(ctx, out_path, false, 1, &stdout, &stderr, status)?;
+    if status != "PASS" && payload.error.is_none() {
+        return Err(anyhow!(
+            "Provider payload failed provenance/status validation."
+        ));
+    }
     Ok(payload)
+}
+
+fn payload_status(payload: &ProviderPayload, requested: &str) -> &'static str {
+    if payload.error.is_some() || payload.provider_status != "PASS" || payload.metadata.mock {
+        return "PROVIDER_ERROR";
+    }
+    let Some(provenance) = &payload.metadata.provenance else {
+        return "PROVENANCE_UNVERIFIED";
+    };
+    let Some(price_source) = provenance.dataset_sources.get("price_history") else {
+        return "PROVENANCE_UNVERIFIED";
+    };
+    if !provenance
+        .requested_provider
+        .eq_ignore_ascii_case(requested)
+        || provenance.selected_adapter != payload.provider
+        || !provenance.actual_providers.contains(&price_source.provider)
+        || price_source.interface.trim().is_empty()
+        || provenance.retrieved_at != payload.fetched_at
+    {
+        return "PROVENANCE_UNVERIFIED";
+    }
+    "PASS"
 }
 
 fn excerpt(text: &str) -> String {
@@ -177,6 +207,9 @@ fn write_provider_status(
         .map(|payload| payload.metadata.provider_limitations.clone())
         .unwrap_or_default();
     let provider_status = ProviderStatus {
+        provenance: payload
+            .as_ref()
+            .and_then(|value| value.metadata.provenance.clone()),
         ticker: ctx.ticker.clone(),
         provider: provider_name,
         source,
@@ -207,7 +240,7 @@ fn write_provider_status(
     write_if_changed(
         &metadata.join("provider_cache_info.json"),
         &format!(
-            "{{\n  \"cache_key\": \"{}\",\n  \"cache_hit\": {},\n  \"created_at\": \"{}\",\n  \"source\": \"{}\"\n}}\n",
+            "{{\n  \"cache_key\": \"{}\",\n  \"cache_hit\": {},\n  \"created_at\": \"{}\",\n  \"requested_provider\": \"{}\"\n}}\n",
             cache_key,
             cache_hit,
             Local::now().to_rfc3339(),
@@ -217,11 +250,17 @@ fn write_provider_status(
     write_if_changed(
         &audit.join("provider_validation.md"),
         &format!(
-            "# Provider Validation\n\nStatus: {}\n\nProvider: {}\nSource: {}\nProvider adapter: {}\nPackage used: {}\nMock: {}\nCurrency: {}\nMarket: {}\nMissing fields: {}\nProvider limitations: {}\nCache hit: {}\nAttempts: {}\n\n## User Message\n\n{}\n\n## Suggested Next Action\n\n{}\n\n## stderr excerpt\n\n```text\n{}\n```\n",
+            "# Provider Validation\n\nStatus: {}\n\nProvider: {}\nSource: {}\nProvider adapter: {}\nRequested provider: {}\nActual dataset providers: {}\nPackage used: {}\nMock: {}\nCurrency: {}\nMarket: {}\nMissing fields: {}\nProvider limitations: {}\nCache hit: {}\nAttempts: {}\n\n## User Message\n\n{}\n\n## Suggested Next Action\n\n{}\n\n## stderr excerpt\n\n```text\n{}\n```\n",
             provider_status.status,
             provider_status.provider,
             provider_status.source,
             provider_status.provider_adapter,
+            ctx.provider,
+            provider_status
+                .provenance
+                .as_ref()
+                .map(|value| value.actual_providers.join(", "))
+                .unwrap_or_else(|| "unverified".to_string()),
             provider_status.package_used,
             provider_status.mock,
             provider_status.currency,
@@ -244,4 +283,70 @@ fn write_provider_status(
         ),
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod provenance_tests {
+    use super::*;
+    use crate::types::{ProviderDatasetSource, ProviderError, ProviderProvenance};
+
+    fn verified_payload() -> ProviderPayload {
+        let mut payload = ProviderPayload {
+            provider: "yfinance".into(),
+            provider_status: "PASS".into(),
+            fetched_at: "2026-01-01T00:00:00Z".into(),
+            ..Default::default()
+        };
+        payload.metadata.provenance = Some(ProviderProvenance {
+            requested_provider: "openbb".into(),
+            selected_adapter: "yfinance".into(),
+            actual_providers: vec!["yfinance".into()],
+            fallback_used: true,
+            fallback_reason: Some("OpenBB adapter unimplemented".into()),
+            retrieved_at: payload.fetched_at.clone(),
+            dataset_sources: [(
+                "price_history".into(),
+                ProviderDatasetSource {
+                    provider: "yfinance".into(),
+                    interface: "Ticker.history".into(),
+                    package_version: Some("test-fixture".into()),
+                },
+            )]
+            .into(),
+            ..Default::default()
+        });
+        payload
+    }
+
+    #[test]
+    fn provenance_survives_rust_round_trip() {
+        let payload = verified_payload();
+        let encoded = serde_json::to_string(&payload).unwrap();
+        let restored: ProviderPayload = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(payload_status(&restored, "openbb"), "PASS");
+        assert_eq!(
+            restored.metadata.provenance.unwrap().actual_providers,
+            vec!["yfinance"]
+        );
+        assert_eq!(
+            payload_status(&payload, "yfinance"),
+            "PROVENANCE_UNVERIFIED"
+        );
+    }
+
+    #[test]
+    fn old_or_error_cache_cannot_be_marked_pass() {
+        let mut payload = verified_payload();
+        payload.metadata.provenance = None;
+        assert_eq!(payload_status(&payload, "openbb"), "PROVENANCE_UNVERIFIED");
+        payload.error = Some(ProviderError::default());
+        assert_eq!(payload_status(&payload, "openbb"), "PROVIDER_ERROR");
+    }
+
+    #[test]
+    fn mock_payload_cannot_be_marked_pass() {
+        let mut payload = verified_payload();
+        payload.metadata.mock = true;
+        assert_eq!(payload_status(&payload, "openbb"), "PROVIDER_ERROR");
+    }
 }

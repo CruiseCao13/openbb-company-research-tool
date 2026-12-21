@@ -2,21 +2,145 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ProviderPayload",
   "type": "object",
-  "required": ["ticker", "market", "provider", "fetched_at", "company_profile", "price_history", "income_statement", "balance_sheet", "cash_flow", "valuation_snapshot", "segments", "metadata"],
+  "required": [
+    "ticker",
+    "market",
+    "provider",
+    "fetched_at",
+    "company_profile",
+    "price_history",
+    "income_statement",
+    "balance_sheet",
+    "cash_flow",
+    "valuation_snapshot",
+    "segments",
+    "metadata"
+  ],
   "properties": {
-    "ticker": { "type": "string" },
-    "market": { "type": "string" },
-    "provider": { "type": "string" },
-    "fetched_at": { "type": "string" },
-    "company_profile": { "type": "object" },
-    "price_history": { "type": "array" },
-    "income_statement": { "type": "array" },
-    "balance_sheet": { "type": "array" },
-    "cash_flow": { "type": "array" },
-    "valuation_snapshot": { "type": "object" },
-    "segments": { "type": "array" },
-    "metadata": { "type": "object" },
-    "error": { "type": "object" }
+    "ticker": {
+      "type": "string"
+    },
+    "market": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "fetched_at": {
+      "type": "string"
+    },
+    "company_profile": {
+      "type": "object"
+    },
+    "price_history": {
+      "type": "array"
+    },
+    "income_statement": {
+      "type": "array"
+    },
+    "balance_sheet": {
+      "type": "array"
+    },
+    "cash_flow": {
+      "type": "array"
+    },
+    "valuation_snapshot": {
+      "type": "object"
+    },
+    "segments": {
+      "type": "array"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "provenance": {
+          "type": "object",
+          "required": [
+            "requested_provider",
+            "selected_adapter",
+            "actual_providers",
+            "fallback_used",
+            "fallback_reason",
+            "attempts",
+            "dataset_sources",
+            "retrieved_at"
+          ],
+          "properties": {
+            "requested_provider": {
+              "type": "string"
+            },
+            "selected_adapter": {
+              "type": "string"
+            },
+            "actual_providers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "fallback_used": {
+              "type": "boolean"
+            },
+            "fallback_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attempts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "adapter",
+                  "status"
+                ],
+                "properties": {
+                  "adapter": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "dataset_sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "provider",
+                  "interface",
+                  "package_version"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "interface": {
+                    "type": "string"
+                  },
+                  "package_version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "retrieved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object"
+    }
   }
 }
-

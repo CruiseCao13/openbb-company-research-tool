@@ -13,11 +13,13 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import json
+import math
 import os
 import signal
 import time
 from datetime import datetime, timezone
 from typing import Any
+from provider_provenance import record_source
 from urllib.request import Request, urlopen
 
 SCHEMA_VERSION = "v5.0.0"
@@ -198,7 +200,7 @@ def _num(value: Any) -> float | None:
         parsed = float(value)
     except (TypeError, ValueError):
         return None
-    if parsed != parsed:
+    if not math.isfinite(parsed):
         return None
     return parsed
 
@@ -242,6 +244,8 @@ def _fetch_profile(payload: dict[str, Any], ticker: str) -> None:
         "exchange": profile.get("TRADE_MARKET") or "",
         "currency": "CNY",
     }
+    if profile or scope:
+        record_source(payload, "company_profile", "eastmoney_public", "CompanySurvey/PageAjax; BusinessAnalysis/PageAjax")
     if payload["segments"]:
         return
     for segment in business.get("zygcfx") or []:
@@ -256,6 +260,9 @@ def _fetch_profile(payload: dict[str, Any], ticker: str) -> None:
                     "unit": "CNY",
                 }
             )
+
+    if payload["segments"]:
+        record_source(payload, "segments", "eastmoney_public", "BusinessAnalysis/PageAjax")
 
 
 def _fetch_profile_akshare(payload: dict[str, Any], ticker: str, ak: Any) -> bool:
@@ -304,6 +311,8 @@ def _fetch_segments_akshare(payload: dict[str, Any], ticker: str, ak: Any) -> bo
                 "unit": "CNY",
             }
         )
+    if payload["segments"]:
+        record_source(payload, "segments", "akshare_package", "stock_zygc_em", getattr(ak, "__version__", None))
     return True
 
 
@@ -332,7 +341,10 @@ def _fetch_price_history_akshare(payload: dict[str, Any], ticker: str, ak: Any) 
 
 
 def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
-    _fetch_price_history_sina(payload, ticker)
+    try:
+        _fetch_price_history_sina(payload, ticker)
+    except Exception as exc:
+        payload["metadata"]["data_quality_warnings"].append(f"sina_price_endpoint_failed: {type(exc).__name__}")
     if payload["price_history"]:
         return
     url = (
@@ -367,6 +379,9 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
             }
         )
 
+    if payload["price_history"]:
+        record_source(payload, "price_history", "eastmoney_public", "push2his / stock/kline/get")
+
 
 def _fetch_price_history_sina(payload: dict[str, Any], ticker: str) -> None:
     url = (
@@ -386,6 +401,9 @@ def _fetch_price_history_sina(payload: dict[str, Any], ticker: str) -> None:
                 "volume": _num(row.get("volume")),
             }
         )
+    if payload["price_history"]:
+        record_source(payload, "price_history", "sina_public", "CN_MarketData.getKLineData")
+        payload["metadata"]["fallback_reason"] = "Price history sourced from Sina public endpoint; financials/profile may use Eastmoney"
     payload["metadata"]["data_quality_warnings"].append(
         "price_history_from_sina_public_endpoint; Eastmoney price endpoint is unstable in this environment"
     )
@@ -446,6 +464,12 @@ def _fetch_financials(payload: dict[str, Any], ticker: str) -> None:
             "npl_ratio": _num(latest.get("NONPERLOAN")),
             "asset_liability_ratio": _num(latest.get("ZCFZL")),
         }
+
+    for field in ("income_statement", "balance_sheet", "cash_flow"):
+        if any(row.get("value") is not None for row in payload[field]):
+            record_source(payload, field, "eastmoney_public", "NewFinanceAnalysis/ZYZBAjaxNew")
+    if any(value is not None for value in payload["valuation_snapshot"].values()):
+        record_source(payload, "valuation_snapshot", "eastmoney_public", "NewFinanceAnalysis/ZYZBAjaxNew")
 
 
 def _metric_present(rows: list[dict[str, Any]], needles: list[str]) -> bool:
@@ -524,11 +548,20 @@ def _finalize_coverage(payload: dict[str, Any]) -> None:
 
 def fetch(ticker: str) -> dict[str, Any]:
     ticker = ticker.upper()
+    attempts = []
     if os.environ.get("RESEARCH_USE_AKSHARE_PACKAGE") == "1" and importlib.util.find_spec("akshare") is not None:
         payload = _fetch_with_akshare_package(ticker)
         if payload.get("error") is None:
+            payload["metadata"]["fallback_reason"] = payload["metadata"].get("fallback_reason") or "AKShare package used with Eastmoney public endpoints for profile/financials"
+            payload["metadata"]["adapter_attempts"] = [{"adapter": "akshare_package", "status": "SUCCESS"}, {"adapter": "eastmoney_public", "status": "USED_FOR_PART_OF_PAYLOAD"}]
             return payload
-    return _fetch_with_eastmoney_public(ticker)
+        attempts.append({"adapter": "akshare_package", "status": "FAILED"})
+    else:
+        attempts.append({"adapter": "akshare_package", "status": "NOT_ENABLED_OR_UNAVAILABLE"})
+    payload = _fetch_with_eastmoney_public(ticker)
+    payload["metadata"]["adapter_attempts"] = attempts + [{"adapter": "eastmoney_public", "status": "FAILED" if payload.get("error") else "SUCCESS"}]
+    payload["metadata"]["fallback_reason"] = "AKShare package not used successfully; " + payload["metadata"].get("fallback_reason", "using Eastmoney public endpoints")
+    return payload
 
 
 def _fetch_with_eastmoney_public(ticker: str) -> dict[str, Any]:
@@ -640,3 +673,4 @@ def _fetch_with_akshare_package(ticker: str) -> dict[str, Any]:
     payload["metadata"]["provider_adapter"] = "akshare_package"
     payload["metadata"]["source"] = "AKShare package"
     return payload
+
