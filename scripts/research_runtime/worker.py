@@ -94,8 +94,8 @@ for tier in TIERS:
         "closeout.py score.py confirm.py extension.R ../../docs/runtime/"+tier+"-lock.json")
 PLAN["roster_totals"] = (("close_tier1","close_tier2","issue_scope"),"closeout.py")
 PLAN["breach_dates"] = (("roster_totals","primary_clocks","filing_index","master"),"gate_review.py")
-PLAN["statement_gaps"] = (("statement_review","fundamentals"),"gate_review.py census.py")
-PLAN["exit_coverage"] = (("notice_scope",),"gate_review.py")
+PLAN["statement_scope"] = (("statement_review","fundamentals"),"gate_review.py census.py")
+PLAN["exit_register"] = (("notice_scope",),"gate_review.py")
 
 
 def digest(path):
@@ -348,10 +348,10 @@ def child(name, tmp):
     elif name=="breach_dates":
         import gate_review
         result = gate_review.events(DATA,tmp)
-    elif name=="statement_gaps":
+    elif name=="statement_scope":
         import gate_review
         result = gate_review.missing_facts(DATA,RAW,tmp)
-    elif name=="exit_coverage":
+    elif name=="exit_register":
         import gate_review
         result = gate_review.exits(DATA,RAW,tmp)
     else:

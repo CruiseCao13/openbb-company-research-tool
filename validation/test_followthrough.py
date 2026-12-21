@@ -208,3 +208,19 @@ def test_breach_date_requires_complete_reconciled_path():
     a.miss=False
     with pytest.raises(ValueError):
         limits(a,x)
+
+
+def test_event_sql_keeps_blank_duplicate_and_missing_item_lists_unknown():
+    from gate_review import link_events
+    from panel import connect
+    with connect() as db:
+        db.execute("""create table risk as select 1 as pair,'x' as cik,date '2017-03-03' as anchor;
+               create table m as select 'x' as cik,'8-K' as form,date '2017-03-03' as filed,
+               unnest(['a','b','c','d','e']) as accession;
+               create table idx as select *, '2.02' as items,true as results_item from m
+               where accession in ('a','d');
+               insert into idx select * from idx where accession='d';
+               insert into idx select *,' ',false from m where accession='b';
+               create table a as select 'x' as cik,'e' as accession,true as item_confirmed""")
+        row = link_events(db).iloc[0]
+    assert (row.nearby,row.hits,row.missing)==(5,2,3)

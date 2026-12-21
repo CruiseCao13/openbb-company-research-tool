@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from census import member, tab
-from panel import connect
+from panel import connect,session_index
 from research.panel import settlements
 from research.panel.checks import digest
 
@@ -63,22 +63,7 @@ def events(root,out):
         db.register("risk",risk)
         for name,folder in (("m","master/master"),("idx","filing_index/index"),("a","primary_clocks/items")):
             db.read_parquet(str(root/(folder+".parquet"))).create_view(name)
-        x = db.sql("""
-            with confirmed as (select distinct cik,accession from a where item_confirmed),
-            indexed as (
-              select cik,accession,filed,
-                case when count(*)=1 and nullif(trim(items),'') is not null then bool_or(results_item) end as item
-                from idx where form='8-K' group by cik,accession,filed
-            )
-            select r.*,count(m.accession) nearby,
-              count(*) filter(where i.item or c.accession is not null) as hits,
-              count(*) filter(where m.accession is not null and i.item is null and c.accession is null) as missing
-            from risk r left join m on r.cik=m.cik and m.form='8-K'
-                          and abs(date_diff('day',r.anchor,m.filed))<=1
-             left join indexed i on m.cik=i.cik and m.accession=i.accession and m.filed=i.filed
-             left join confirmed c on m.cik=c.cik and m.accession=c.accession
-            group by all order by pair,cik
-        """).df()
+        x = link_events(db)
     if len(x)!=len(risk):
         raise ValueError("incomplete event linkage")
     x["label"] = [label(r.hits,r.missing,r.nearby) for r in x.itertuples()]
@@ -90,6 +75,25 @@ def events(root,out):
         control_slots=x[~x.breach].label.value_counts().to_dict(),
         distinct_control_books=len(x[~x.breach].drop_duplicates(["cik","origin"])),
         action="NO_ACTION")
+
+
+def link_events(db):
+    return db.sql("""
+            with confirmed as (select distinct cik,accession from a where item_confirmed),
+            indexed as (
+              select cik,accession,filed,
+                case when count(*)=1 and count(nullif(trim(items),''))=1 then bool_or(results_item) end as item
+                from idx where form='8-K' group by cik,accession,filed
+            )
+            select r.*,count(m.accession) nearby,
+              count(*) filter(where i.item or c.accession is not null) as hits,
+              count(*) filter(where m.accession is not null and i.item is null and c.accession is null) as missing
+            from risk r left join m on r.cik=m.cik and m.form='8-K'
+                          and abs(date_diff('day',r.anchor,m.filed))<=1
+             left join indexed i on m.cik=i.cik and m.accession=i.accession and m.filed=i.filed
+             left join confirmed c on m.cik=c.cik and m.accession=c.accession
+            group by all order by r.pair,r.cik
+        """).df()
 
 
 def missing_facts(root,raw,out):
@@ -121,6 +125,8 @@ def missing_facts(root,raw,out):
     absent = y.amount.isna() & y.numeric_rows.eq(0)
     y.to_parquet(out/"gaps.parquet",index=False)
     return dict(unmatched=len(y),negative_capex=int(rejected.sum()),no_numeric_rows=int(absent.sum()),
+                rejected_origins=y[rejected].accession.nunique(),
+                missing_fields=y[absent].field.value_counts().to_dict(),
                 filings_without_numeric_rows=y[absent].accession.nunique(),
                 unexplained=int((~rejected & ~absent).sum()),replacements=0,action="NO_ACTION")
 
@@ -139,6 +145,18 @@ def exits(root,raw,out):
         raise ValueError("ambiguous legal terms")
     if any(settlements.gross_exit_return(t,None,None) is not None for t in terms):
         raise ValueError("unverified payout")
+    dates = session_index()
+    rows = []
+    for t in terms:
+        effective = pd.Timestamp(t["effective"])
+        prior = dates[dates.searchsorted(effective)-1]
+        rows.append(dict(accession=t["accession"],prior_session=prior,effective=effective,
+            kind=t["kind"],after_effective=pd.Timestamp(t["accepted_utc"]).date()>effective.date(),
+            original_present=settlements.digest(t["url"].encode()) in available))
+    audit = pd.DataFrame(rows)
+    audit.to_parquet(out/"calendar.parquet",index=False)
     return dict(register_documents=len(docs),issues=len(terms),verified_local_bodies=len(available),
+                terms_filed_after_effective_day=int(audit.after_effective.sum()),
+                distinct_prior_sessions=audit.prior_session.nunique(),
                 missing_originals=len(originals)-len(available),types=dict(Counter(t["kind"] for t in terms)),
                 authenticated_exit_returns=0,action="NO_ACTION")
