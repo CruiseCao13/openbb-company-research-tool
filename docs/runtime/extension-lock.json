@@ -1,0 +1,34 @@
+{
+  "base": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
+  "source_sha256": "de4afef3e65c0e92256c603bd576dc281dba06fe0cb5098d7858b861fc5e8298",
+  "holdings_sha256": "04f02ccc2a9db8eaace35c7ecbabdba002c38c9fdae302edcc3c01e14a96f5c9",
+  "protocol_sha256": "5a1edab007eecc9f42001526a7d69aa959b75913f11a8866cb6b2223f0f79b6b",
+  "policy": "conditional-review-v2",
+  "action": "NO_ACTION",
+  "years": {
+    "2015": {
+      "origins": 22,
+      "sha256": "df0b450d7f3cf5e11bee1a21205cc0735dc2730dc10e6a4b92c18dac54caedf2"
+    },
+    "2016": {
+      "origins": 28,
+      "sha256": "bd48936dcc2efcd187cd9514d77637a10f025eb9bda059a8de442f0ddc512acb"
+    },
+    "2017": {
+      "origins": 17,
+      "sha256": "139521208a409759c7da129755e529907e02e7c52911916ba7f97988b7289772"
+    },
+    "2018": {
+      "origins": 19,
+      "sha256": "799ea1a6c515c4f4a8ce3a0356754c151af58655ce8d02faa45bb80731102fa0"
+    },
+    "2019": {
+      "origins": 41,
+      "sha256": "675dbe55a6349399dcaf7eb8dc442a385620e44ec3f69e280fc8368929ae89a2"
+    }
+  },
+  "origins": 127,
+  "issuers": 25,
+  "additional_issuers": 12,
+  "union_issuers": 27
+}
