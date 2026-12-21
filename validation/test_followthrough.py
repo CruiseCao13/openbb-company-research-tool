@@ -124,3 +124,18 @@ def test_reported_loss_is_not_a_missing_fact():
                                       "nonpositive_pretax","missing_tax"]
     with pytest.raises(ValueError):
         tax_reasons(x.assign(pretax=1,tax=1))
+
+
+def test_archive_tsv_is_bounded_and_requires_the_declared_table(tmp_path):
+    import json
+    import zipfile
+    from census import tab
+    path = tmp_path/"tables.zip"
+    data = "a\tb\n" + "1\t2\n"*180000 + '2\t"quoted"\n'
+    with zipfile.ZipFile(path,"w") as z:
+        z.writestr("test.json",json.dumps({"num.txt":data,"sub.txt":"b\n"}))
+    with zipfile.ZipFile(path) as z:
+        tab(z,"test.json",tmp_path/"fields","num")
+        assert (tmp_path/"fields").read_text()==data
+        with pytest.raises(ValueError):
+            tab(z,"test.json",tmp_path/"missing","not_found")

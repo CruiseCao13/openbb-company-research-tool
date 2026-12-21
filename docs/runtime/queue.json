@@ -86,14 +86,14 @@
     {
       "id": "CLOCK-001",
       "status": "BLOCKED",
-      "scope": "56 of 57 annual reports checked. Four compatible offsets, one missing primary time, incomplete amendment history.",
-      "evidence": "extension-results.json"
+      "scope": "57 of 58 originals checked. Four remaining windows have only mirror corroboration. No earlier availability inferred.",
+      "evidence": "vintages.md"
     },
     {
       "id": "EXIT-001",
       "status": "BLOCKED",
-      "scope": "Both prior notices were other classes. Three new notices require security identifiers. Two conditional cash checks lack payment evidence.",
-      "evidence": "extension-results.json"
+      "scope": "All five current notices are other instruments. Cash settlements still lack instrument and payment evidence.",
+      "evidence": "price-timing.md"
     },
     {
       "id": "LIVE-001",
@@ -120,9 +120,27 @@
     },
     {
       "id": "POOL-001",
+      "status": "VERIFIED",
+      "scope": "448 managers on the roster. Four additional decisions, 24 hypothetical books and eight risk series independently checked.",
+      "evidence": "pool-lock.json"
+    },
+    {
+      "id": "DATE-001",
+      "status": "VERIFIED",
+      "scope": "Full comparison OHLC repeated on nearby dates for 108 of 110 disputed symbols. No correction or release.",
+      "evidence": "price-timing.md"
+    },
+    {
+      "id": "TAX-001",
+      "status": "FAILED",
+      "scope": "23 of 160 windows with an alternate pretax cross-check disagree. No general substitution.",
+      "evidence": "vintages.md"
+    },
+    {
+      "id": "STATEMENT-001",
       "status": "IMPLEMENTED",
-      "scope": "Process ranks 65 to 512 in bounded partitions and seal distinct dates before evaluation.",
-      "evidence": "pool.md"
+      "scope": "Cross-check selected original statement values across the eight available quarterly releases and compare totals independently in R.",
+      "evidence": "vintages.md"
     }
   ],
   "scientifically_validated": false,
@@ -130,24 +148,29 @@
   "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
   "next_work": [
     {
-      "id": "P0-POOL",
+      "id": "P0-STATEMENTS",
       "status": "READY",
-      "scope": "Review group and year receipts. Publish disjoint formation pins before examining any new returns. Score all sealed cases, with independent R checks and point-in-time review."
+      "scope": "Review all eight original quarterly statements partitions, reconcile independent R output and publish an aggregate coverage report."
     },
     {
-      "id": "P0-EXIT",
+      "id": "P0-ALTERNATE",
       "status": "READY",
-      "scope": "Map remaining notices to individual issues using original XML, related issuer debt schedules and dated redemptions. Exclude unsupported mappings."
+      "scope": "Investigate the seven underlying original filings that account for 23 conflicting pretax windows. Separate equity method income and incompatible reporting scope."
     },
     {
-      "id": "P0-CLOCK",
+      "id": "P0-SESSION",
       "status": "READY",
-      "scope": "Recover the missing annual timestamp and unclassified 8-K items from primary evidence. Test older annual input vintages separately from the latest 10-K."
+      "scope": "Identify rounded minute differences and hour offsets by source and year. Keep all ambiguous clocks outside intraday analysis."
     },
     {
-      "id": "P0-COVERAGE",
+      "id": "P0-ITEM",
       "status": "READY",
-      "scope": "Partition missing model inputs by absent tag and invalid economic denominator. Verify substitutions on primary filings without changing earlier cohorts."
+      "scope": "Check earnings items and other event classifications in the added action histories with original filings. Preserve the prospective register."
+    },
+    {
+      "id": "P0-PRIMARY",
+      "status": "BLOCKED",
+      "scope": "One missing primary annual document. Two EDGAR-derived mirrors agree only to the minute."
     },
     {
       "id": "P0-QUOTE",

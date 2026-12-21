@@ -23,6 +23,7 @@ DATA = HOME / "data/derived"
 STATE = HOME / "state"
 LOCK = REPO / "docs/runtime/origin-lock.json"
 YEARS = tuple(f"lock{y}" for y in range(2015, 2020))
+QUARTERS = ("2015q3","2015q4","2016q1","2016q2","2016q3","2016q4","2017q1","2017q2")
 # Explicit topological order. Every stage declares its immediate evidence and implementation.
 PLAN = {
     "archive": ((), "panel.py"),
@@ -69,6 +70,8 @@ PLAN = {
     "pool_review": (("annual_review","pool_score","issue_scope"),"pool_review.py pool_score.py confirm.py"),
     "vintages": (("pool_review","annual_review"),"vintages.py"),
     "coverage_gap": (("pool_score","fundamentals"),"coverage_gap.py"),
+    **{"statements_"+q:(("coverage_gap","vintages"),"census.py vintages.py") for q in QUARTERS},
+    "statement_review": (tuple("statements_"+q for q in QUARTERS),"census.py statements.R"),
 }
 
 
@@ -292,6 +295,12 @@ def child(name, tmp):
     elif name=="coverage_gap":
         import coverage_gap
         result = coverage_gap.audit(DATA,RAW,tmp)
+    elif name.startswith("statements_") and name.removeprefix("statements_") in QUARTERS:
+        import census
+        result = census.compare(DATA,RAW,tmp,name.removeprefix("statements_"))
+    elif name=="statement_review":
+        import census
+        result = census.summarize(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

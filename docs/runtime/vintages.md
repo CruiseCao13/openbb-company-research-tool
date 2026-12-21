@@ -21,3 +21,17 @@ Test a second pretax tag separately where the standard field is missing.
 It excludes equity-method income and need not measure the same quantity.
 Count conflicts, never turn a missing component into zero and make no
 substitutions in these releases. Keep all row-level evidence private.
+
+## Quarterly statement checks
+
+Extend the 2017 Q1 parser check to all eight quarters in the same version 2
+release from 2015 Q3 through 2017 Q2. Download a single compressed member
+per period and retain the local SHA-256 in its receipt. First acquisition
+uses public version, declared length and ZIP integrity. Only the 2017 Q1
+member has a prior content pin. Process the escaped TSVs incrementally.
+Restrict comparisons to annual original single-filer USD facts at fiscal
+end over four quarters, with no co-registrant. Keep disagreement and
+one-sided coverage separate. Inspect alternate pretax tags for rejected
+filings only. One quarterly summary per checkpoint, then a pooled check
+in R. Do not change availability times, fill any values or count a second
+archive of the same filings as independent verification of market prices.
