@@ -40,7 +40,10 @@ def round_once(db, cfg, archive=None, services=None):
     errors = capture.ingest(db,archive,cfg) if archive else {}
     refresh = feeds.refresh(db,cfg,services if services is not None else cfg["minutes"])
     with db:
+        from .forward import settle
         state = publish(db,cfg)
+        for ticker in cfg["companies"]:
+            settle(db,ticker)
         after = store.summary(db)["counts"]
         result = dict(pid=os.getpid(), started=stamp, finished=store.now(),
                       seconds=round(time.monotonic()-start,3), archive_errors=errors, **refresh,

@@ -30,10 +30,19 @@ def _legacy():
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] in ("doctor", "monitor", "analyze", "valuation", "risk", "events", "compare",
+                            "snapshot", "mcp", "quality", "companies", "financials", "market") or (
+            args[:1] == ["verify"] and len(args)>1 and not args[1].startswith("-")):
+        try:
+            from .monitor.cli import main as monitored
+        except ImportError as exc:
+            print(json.dumps(dict(status="UNSUPPORTED", extra="monitor", missing=exc.name)))
+            return 2
+        return monitored(args)
     if args and args[0] not in ("verify", "capabilities", "schema", "--help", "-h", "--version"):
         return _legacy()
     parser = argparse.ArgumentParser(description="Offline financial calculation verification",
-                                     epilog="Legacy ticker arguments require the legacy extra.")
+                                     epilog="Monitor extra: doctor, monitor, analyze, risk, valuation, events, compare, snapshot, mcp. Legacy ticker arguments require the legacy extra.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify", help="read one return-risk/1 request from stdin")
