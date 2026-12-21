@@ -92,7 +92,9 @@
     "filings": 60,
     "macro": 240,
     "facts": 360,
-    "policy": 60
+    "policy": 60,
+    "treasury": 240,
+    "speeches": 60
   },
   "periods": 252,
   "confidence": 0.95

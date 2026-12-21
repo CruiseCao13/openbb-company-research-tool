@@ -27,6 +27,7 @@ def main(args):
     mon = cli.add_parser("monitor")
     mon.add_argument("operation",choices=["start","stop","status","once","backup","restore"])
     mon.add_argument("--offline",action="store_true")
+    mon.add_argument("--rounds",type=int,choices=(1,2),default=1)
     mon.add_argument("--file",type=Path)
     server = cli.add_parser("mcp")
     server.add_argument("operation",choices=["serve"])
@@ -39,7 +40,7 @@ def main(args):
         service = Research(path,worker.config(),allow_record=getattr(opts,"allow_record",False))
         if opts.command=="monitor":
             if opts.operation=="once":
-                worker.run(1,opts.offline)
+                worker.run(opts.rounds,opts.offline)
                 return 0
             if opts.operation in ("backup","restore"):
                 if not opts.file:

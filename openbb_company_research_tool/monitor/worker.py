@@ -76,7 +76,12 @@ def run(rounds=0, offline=False):
                     raise RuntimeError("disk reserve")
                 try:
                     cfg = config()
-                    result = round_once(db,cfg,os.environ.get("OPENBB_ARCHIVE"),[] if offline else None)
+                    services = list(cfg["minutes"])
+                    if rounds >= 2 and n < 2:
+                        # Separate the price/statement pass from publication feeds.
+                        publications = {"news","policy","speeches"}
+                        services = [s for s in services if (s in publications) == bool(n)]
+                    result = round_once(db,cfg,os.environ.get("OPENBB_ARCHIVE"),[] if offline else services)
                     print(store.encode(result),flush=True)
                     n += 1
                     faults = 0

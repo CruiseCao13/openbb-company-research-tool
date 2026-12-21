@@ -53,8 +53,28 @@ def news(db, ticker, company):
     return found
 
 
-def policy(db):
-    url = "https://www.federalreserve.gov/feeds/press_all.xml"
+def treasury(db):
+    url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+           "?data=daily_treasury_yield_curve&field_tdr_date_value="+now()[:4])
+    raw = fetch(url)
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+        raise ValueError("unsafe XML features")
+    seen = 0
+    for item in ET.fromstring(raw).findall(".//{*}properties"):
+        day = date.fromisoformat(item.findtext("{*}NEW_DATE")[:10]).isoformat()
+        if day > now()[:10]:
+            continue
+        for tag,code in (("BC_3MONTH","US3M"),("BC_10YEAR","US10Y")):
+            rate = item.findtext("{*}"+tag)
+            if rate and math.isfinite(float(rate)):
+                append(db,"macro_data",code,day,dict(value=float(rate)/100,unit="decimal_yield",
+                       vintage="latest_only"),url,event=day)
+                seen += 1
+    return seen
+
+
+def policy(db, speeches=False):
+    url = "https://www.federalreserve.gov/feeds/"+("speeches.xml" if speeches else "press_all.xml")
     raw = fetch(url)
     if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         raise ValueError("unsafe XML features")
@@ -65,7 +85,7 @@ def policy(db):
         if published > now() or not link.startswith("https://www.federalreserve.gov/"):
             continue
         key = fingerprint(link)
-        record = event("US_POLICY",key,"policy_release",published,"Federal Reserve",link,
+        record = event("US_POLICY",key,"speech" if speeches else "policy_release",published,"Federal Reserve",link,
                        [dict(title=item.findtext("title","")[:280])],uncertainties=["no_company_impact_inferred"])
         append(db,"events","US_POLICY",key,record,url,published=published)
         seen += 1
@@ -163,7 +183,8 @@ def refresh(db, cfg, services):
     """Claim each slot before I/O. Crashes leave a bounded retry deadline."""
     jobs = {"news":news, "quotes":quotes, "filings":submissions, "facts":facts}
     counts = dict(attempts=0, records_seen=0, failed=0, cached=0)
-    standalone = {"policy":("US_POLICY",policy), "macro":("DGS10",macro)}
+    standalone = {"policy":("US_POLICY",policy), "macro":("DGS10",macro),
+                  "speeches":("US_POLICY",lambda conn: policy(conn,True)), "treasury":("UST",treasury)}
     for service in services:
         targets = {standalone[service][0]:{}} if service in standalone else cfg["companies"]
         for symbol, company in targets.items():
@@ -192,6 +213,15 @@ def refresh(db, cfg, services):
                 if service in ("filings","facts") and "@" not in os.environ.get("SEC_USER_AGENT",""):
                     error = "SEC_contact_missing"
             wait = cfg["minutes"].get(service, 240)*60
+            if service == "quotes":
+                import exchange_calendars as xc
+                import pandas as pd
+                market = xc.get_calendar("XNYS")
+                moment = pd.Timestamp.now(tz="UTC").floor("min")
+                if not market.is_open_on_minute(moment):
+                    # Allow the next open to refresh the series. A previous day's
+                    # provisional bar is never substituted for a completed close.
+                    wait = max(wait, min(12*3600, int((market.next_open(moment)-moment).total_seconds())))
             failures = failures+1 if error else 0
             if error:
                 counts["failed"] += 1

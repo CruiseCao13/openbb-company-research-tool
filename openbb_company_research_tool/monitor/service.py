@@ -76,7 +76,7 @@ class Research:
 
     def get_macro_data(self, series: str = "US3M", limit: int = 12) -> dict[str, Any]:
         """Treasury observations for the selected series, latest vintage only."""
-        if series not in {"US3M","DGS10","DGS3MO"}:
+        if series not in {"US3M","DGS10","US10Y"}:
             raise ValueError("series not enabled")
         return self._records("macro_data",series,limit)
 
