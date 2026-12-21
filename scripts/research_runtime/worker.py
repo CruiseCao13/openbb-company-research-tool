@@ -62,6 +62,11 @@ PLAN = {
     "pool_candidates": (("pool_links","additional_candidates"),"pool.py broader.py origins.py"),
     "pool_prices": (("pool_candidates","extra_prices"),"pool.py broader.py"),
     **{"pool_"+k:(("pool_prices",),"pool.py origins.py") for k in YEARS},
+    "issue_scope": (("extended_review",),"issue_scope.py"),
+    "quote_dates": (("triangulation","score"),"quote_dates.py"),
+    "pool_score": (tuple("pool_"+k for k in YEARS)+("extended_score",),"pool_score.py score.py"),
+    "pool_verify": (("pool_score","notice_scope"),"pool_score.py confirm.py extension.R"),
+    "pool_review": (("annual_review","pool_score","issue_scope"),"pool_review.py pool_score.py confirm.py"),
 }
 
 
@@ -264,6 +269,21 @@ def child(name, tmp):
     elif name.startswith("pool_lock") and name in PLAN:
         import pool
         result = pool.form(DATA,tmp,int(name[-4:]))
+    elif name == "issue_scope":
+        import issue_scope
+        result = issue_scope.review(DATA,RAW,tmp)
+    elif name == "quote_dates":
+        import quote_dates
+        result = quote_dates.review(DATA,RAW,tmp)
+    elif name == "pool_score":
+        import pool_score
+        result = pool_score.measure(DATA,tmp)
+    elif name == "pool_verify":
+        import pool_score
+        result = pool_score.verify(DATA,tmp)
+    elif name == "pool_review":
+        import pool_review
+        result = pool_review.verify_scope(DATA,RAW,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -439,21 +459,29 @@ def status():
     score = read(DATA / "score/result.json")
     review = read(DATA / "extended_review/result.json")
     extra = read(DATA / "extended_score/result.json")
-    counts = extra.get("distinct_counts",{})
+    pool = read(DATA / "pool_score/result.json")
+    latest = read(DATA / "pool_review/result.json")
+    resolved = read(DATA / "issue_scope/result.json")
+    counts = pool.get("distinct_counts",extra.get("distinct_counts",{}))
     previous = read(DATA / "primary_clocks/result.json")
     clocks = review.get("clocks",{})
+    fresh = latest.get("clocks",{})
+    unknown = resolved.get("still_unresolved",review.get("unknown_windows",0))
     return dict(last_check=last, next_work=development(), checkpoints={k:ledger.get(k,{}).get("status","pending") for k,_ in work()},
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
                 outcomes=counts.get("observations",score.get("observed")),
                 firms=counts.get("issuers",score.get("issuers")),
-                actions=score.get("actions",0)+extra.get("actions",0),
+                actions=sum(r.get("actions",0) for r in (score,extra,pool)),
+                pool_r=read(DATA/"pool_verify/result.json").get("status"),
                 extension_r=read(DATA/"extended_verify/result.json").get("status"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
                 selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
-                budget_misses=score.get("missed_holds",0)+extra.get("missed_holds",0),
-                missing_primary_times=clocks.get("missing_primary"),
-                conflicting_time_windows=previous.get("conflicts",0)+clocks.get("wall_clock_conflict",0),
-                unresolved_notice_windows=review.get("unknown_windows"),
+                budget_misses=sum(r.get("missed_holds",0) for r in (score,extra,pool)),
+                missing_primary_times=clocks.get("missing_primary",0)+fresh.get("missing_primary",0),
+                conflicting_time_windows=previous.get("conflicts",0)+sum(
+                    c.get("wall_clock_conflict",0) for c in (clocks,fresh)),
+                unresolved_notice_windows=unknown+latest.get("remaining_windows",0),
+                authenticated_exit_returns=resolved.get("authenticated_exit_returns"),
                 independent_certifications=read(DATA/"triangulation/result.json").get("independent_certifications"),
                 scientific_review="BLOCKED", scientifically_validated=False, action="NO_ACTION")
 

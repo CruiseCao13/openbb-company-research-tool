@@ -72,3 +72,34 @@ def test_equal_positions_can_remove_a_majority_but_never_certify():
     assert counts["size"]==4 and not counts.reject and not counts.support
     with pytest.raises(ValueError,match="ambiguous"):
         collapse(pd.concat([p,p]))
+
+
+def test_review_follows_the_exact_exchange_issue_only():
+    from issue_scope import assess, key
+    filing = dict(exchange="0000876661",issuer="0000000001",signed="2017-08-07",
+        source="https://www.sec.gov/Archives/edgar/data/876661/000087666117000123/primary_doc.xml",
+        instrument="Corporate Units")
+    docs = {key(filing):filing}
+    alert = dict(cik=filing["issuer"],form="25-NSE",share_class="COM",
+        filed=filing["signed"],accession="0000876661-17-000123")
+    assert assess(alert,docs)=="other_instrument"
+    for field,value in [("cik","0000000002"),("form","25"),("filed","2017-08-08"),
+                        ("share_class","CL A"),("accession","unknown")]:
+        assert assess(dict(alert,**{field:value}),docs)=="unresolved"
+    with pytest.raises(ValueError):
+        key(dict(filing,source=filing["source"].replace("www.sec.gov","example.org")))
+
+
+def test_repeat_requires_full_same_ticker_ohlc_and_trading_session_bounds():
+    from panel import connect
+    from quote_dates import repeats
+    with connect() as db:
+        calendar = pd.DataFrame(dict(day=pd.bdate_range("2017-01-03",periods=24),s=range(24)))
+        feed = pd.DataFrame(dict(date=calendar.day.iloc[[0,1,2,23]].values,
+            name=["A"]*4,open=[1]*4,high=[3,3,4,3],low=[1]*4,close=[2]*4,volume=[30,35,20,40]))
+        db.register("reference_bars",feed)
+        db.register("affected",pd.DataFrame(dict(ticker=["A"])))
+        db.register("calendar",calendar)
+        result = repeats(db)
+    assert result.copies.tolist()==[1,1,0,0]
+    assert result.first_offset.tolist()[:2]==[1,-1]
