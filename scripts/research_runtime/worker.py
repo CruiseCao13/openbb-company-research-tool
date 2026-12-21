@@ -58,6 +58,10 @@ PLAN = {
     "withheld": (("additional_candidates","master"),"external.py capture.py holdings.json"),
     "mark_review": (("external_summary","extended_score"),"exceptions_check.py"),
     "annual_review": (("extended_review","primary_clocks","master"),"exceptions_check.py"),
+    "pool": (("managers","additional_candidates"),"pool.py capture.py holdings.json"),
+    "pool_candidates": (("pool_links","additional_candidates"),"pool.py broader.py origins.py"),
+    "pool_prices": (("pool_candidates","extra_prices"),"pool.py broader.py"),
+    **{"pool_"+k:(("pool_prices",),"pool.py origins.py") for k in YEARS},
 }
 
 
@@ -242,6 +246,24 @@ def child(name, tmp):
     elif name == "annual_review":
         import exceptions_check
         result = exceptions_check.timing(DATA,RAW,tmp)
+    elif name == "pool":
+        import pool
+        result = pool.prepare(DATA,RAW,tmp)
+    elif name.startswith("pool_group_") and name in pool_jobs(DATA):
+        import pool
+        result = pool.match(DATA,tmp,int(name[-2:]))
+    elif name == "pool_links":
+        import pool
+        result = pool.combine(DATA,tmp)
+    elif name == "pool_candidates":
+        import pool
+        result = pool.identify(DATA,tmp)
+    elif name == "pool_prices":
+        import pool
+        result = pool.prices(DATA,RAW,tmp)
+    elif name.startswith("pool_lock") and name in PLAN:
+        import pool
+        result = pool.form(DATA,tmp,int(name[-4:]))
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -308,14 +330,31 @@ def discover(root):
     return jobs
 
 
+def pool_jobs(root):
+    batches = read(root/"pool/result.json").get("batches")
+    if (not isinstance(batches,list) or not batches
+            or any(type(i) is not int or not 0<=i<28 for i in batches)
+            or sorted(set(batches))!=batches):
+        raise ValueError("invalid manager groups")
+    jobs = {f"pool_group_{i:02d}":(("pool",),"pool.py breadth.py") for i in batches}
+    jobs["pool_links"] = (tuple(jobs),"pool.py")
+    return jobs
+
+
+def development():
+    queue = read(REPO/"docs/runtime/queue.json")
+    return [q["id"] for q in queue.get("next_work",[]) if q.get("status")=="READY"]
+
+
 def work():
     """Resume at the first unprocessed parent, then dispatch its ready children in this pass."""
     for name in tuple(PLAN):
-        if name.startswith("comparison_") or name=="external_summary":
+        if name.startswith(("comparison_","pool_group_")) or name in {"external_summary","pool_links"}:
             continue
         yield name, PLAN[name]
-        if name=="withheld" and (DATA/name/"result.json").exists():
-            for key,recipe in discover(DATA).items():
+        expand = {"withheld":discover,"pool":pool_jobs}.get(name)
+        if expand and (DATA/name/"result.json").exists():
+            for key,recipe in expand(DATA).items():
                 PLAN[key] = recipe
                 yield key,recipe
 
@@ -386,7 +425,9 @@ def drain(lock):
         tmp.rename(target)
         record(ledger, name, **meta, status="DONE", receipt=ledger[name]["receipt"])
         done.add(name)
-    result = dict(status="BLOCKED" if blocked else "DRAINED", revision=head,
+    pending = development()
+    result = dict(status="BLOCKED" if blocked else "DEVELOPMENT_READY" if pending else "DRAINED",
+                  next_work=pending, revision=head,
                   completed=len(done), ran=ran, blocked=blocked, time=int(time.time()))
     save(STATE / "last.json", result)
     return result
@@ -401,7 +442,7 @@ def status():
     counts = extra.get("distinct_counts",{})
     previous = read(DATA / "primary_clocks/result.json")
     clocks = review.get("clocks",{})
-    return dict(last_check=last, checkpoints={k:ledger.get(k,{}).get("status","pending") for k,_ in work()},
+    return dict(last_check=last, next_work=development(), checkpoints={k:ledger.get(k,{}).get("status","pending") for k,_ in work()},
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
                 outcomes=counts.get("observations",score.get("observed")),
                 firms=counts.get("issuers",score.get("issuers")),

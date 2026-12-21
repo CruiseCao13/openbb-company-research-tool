@@ -65,3 +65,15 @@ run.py --config CONFIG --state STATE is the isolated legacy bundle replay.
 Its missing inputs and earlier blocked attempts are preserved. It does not
 operate the current queue. The new historical reconstruction has a different
 population and cannot recover the private longitudinal release by renaming it.
+
+## Follow-on work
+
+A single drain discovers occupied quarters, manager batches, their summaries
+and downstream annual tasks as their parent receipts are published. It
+does not sleep between jobs. When calculations have finished and the queue
+has open development items, the result is DEVELOPMENT_READY. Continue with
+the first actionable entry of next_work in the same development session.
+Record incompatible evidence, move past blocked questions and review the
+next issue. A separate formation review is required before opening outcomes.
+The recovery schedule is only a fallback for interrupted sessions. It cannot
+keep an interactive development session alive after a service or quota stop.

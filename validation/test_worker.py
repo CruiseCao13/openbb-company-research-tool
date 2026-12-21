@@ -99,3 +99,24 @@ class TestWorker(unittest.TestCase):
             for _ in range(2):
                 self.assertEqual(w.drain(None)["status"], "BLOCKED")
             self.assertEqual(call.call_count, 1)
+
+    def test_realized_groups_then_summary_and_next_task(self):
+        self.plan.clear()
+        self.plan.update(pool=((),"worker.py"),next_step=(("pool_links",),"worker.py"))
+        def complete(name,tmp,lock):
+            w.save(tmp/"result.json", {"batches":[0,2,27]} if name=="pool" else {"job":name})
+        with patch.object(w,"launch",side_effect=complete),patch.object(w,"development",return_value=["review"]):
+            result = w.drain(None)
+            self.assertEqual(result["ran"],["pool","pool_group_00","pool_group_02","pool_group_27",
+                                            "pool_links","next_step"])
+            self.assertEqual(result["status"],"DEVELOPMENT_READY")
+            self.assertEqual(result["next_work"],["review"])
+            self.assertEqual(w.drain(None)["ran"],[])
+
+    def test_group_numbers_are_unique_bounded_and_sorted(self):
+        folder = self.root/"pool"
+        folder.mkdir()
+        for groups in [[1,1],[1,0],[True],[28],[-1],["../"],[],None]:
+            w.save(folder/"result.json", {"batches":groups})
+            with self.assertRaises(ValueError):
+                w.pool_jobs(self.root)

@@ -86,19 +86,43 @@
     {
       "id": "CLOCK-001",
       "status": "BLOCKED",
-      "scope": "Original acceptance time and historical feed validation. Master dates match 30609 filings, but the item index supplies no corroborating original timestamp.",
-      "evidence": "filing-coverage.json"
+      "scope": "56 of 57 annual reports checked. Four compatible offsets, one missing primary time, incomplete amendment history.",
+      "evidence": "extension-results.json"
     },
     {
       "id": "EXIT-001",
       "status": "BLOCKED",
-      "scope": "Two prior Form 25-NSE notices affect four sealed windows. Neither the instrument nor consideration is established.",
-      "evidence": "filing-coverage.json"
+      "scope": "Both prior notices were other classes. Three new notices require security identifiers. Two conditional cash checks lack payment evidence.",
+      "evidence": "extension-results.json"
     },
     {
       "id": "LIVE-001",
       "status": "BLOCKED",
       "scope": "Independent market evidence, frozen prospective validation, loss capacity and risk review remain unresolved. NO_ACTION."
+    },
+    {
+      "id": "CHAIN-003",
+      "status": "VERIFIED",
+      "scope": "127 new observations, 762 action books and 254 risk histories checked in R. No strict admissions.",
+      "evidence": "extension-results.json"
+    },
+    {
+      "id": "LOSS-001",
+      "status": "FAILED",
+      "scope": "Loss Brier score 0.29112 versus 0.25 for the fixed comparison. Preserve the negative finding.",
+      "evidence": "extension-results.json"
+    },
+    {
+      "id": "MARK-001",
+      "status": "VERIFIED",
+      "scope": "294255 additional reported positions reconciled in R. No independent source certification.",
+      "evidence": "extension-results.json"
+    },
+    {
+      "id": "POOL-001",
+      "status": "IMPLEMENTED",
+      "scope": "Process ranks 65 to 512 in bounded partitions and seal distinct dates before evaluation.",
+      "evidence": "pool.md"
     }
   ],
   "scientifically_validated": false,
@@ -106,24 +130,34 @@
   "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
   "next_work": [
     {
-      "id": "P0-ISSUE",
-      "scope": "Resolve both notices against primary documents, exchange, class, identifier and effective dates without inferring a common-share delisting. Retain unresolved cases."
+      "id": "P0-POOL",
+      "status": "READY",
+      "scope": "Review group and year receipts. Publish disjoint formation pins before examining any new returns. Score all sealed cases, with independent R checks and point-in-time review."
     },
     {
-      "id": "P0-CONFLICT",
-      "scope": "Check the two-day August 2017 discrepancies against a third documented upstream. Retain exclusions and preserve the earlier seals."
+      "id": "P0-EXIT",
+      "status": "READY",
+      "scope": "Map remaining notices to individual issues using original XML, related issuer debt schedules and dated redemptions. Exclude unsupported mappings."
     },
     {
-      "id": "P0-ITEMS",
-      "scope": "Identify the four missing 8-K item lists and official release times. Reconcile historical event exposure without touching the prospective WHR protocol."
+      "id": "P0-CLOCK",
+      "status": "READY",
+      "scope": "Recover the missing annual timestamp and unclassified 8-K items from primary evidence. Test older annual input vintages separately from the latest 10-K."
     },
     {
       "id": "P0-COVERAGE",
-      "scope": "For 987 unavailable joint forecasts or valuations, quantify missing original tags versus economically inadmissible inputs. Verify candidate XBRL substitutions against primary filings and withhold unproven equivalents."
+      "status": "READY",
+      "scope": "Partition missing model inputs by absent tag and invalid economic denominator. Verify substitutions on primary filings without changing earlier cohorts."
     },
     {
-      "id": "P1-EXTEND",
-      "scope": "Register a separate enlarged cohort only after issuer and corporate action checks. Keep the unpriced controls outside the six-action study."
+      "id": "P0-QUOTE",
+      "status": "BLOCKED",
+      "scope": "Require a documented separate upstream and auction or consolidated closes. Do not retry unchanged access failures."
+    },
+    {
+      "id": "P0-PAYOUT",
+      "status": "BLOCKED",
+      "scope": "Require instrument-specific effective terms, entitlement, payment date and reconciliation of consideration. Conditional arithmetic is insufficient."
     }
   ]
 }
