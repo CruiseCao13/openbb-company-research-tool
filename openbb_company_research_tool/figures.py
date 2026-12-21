@@ -110,7 +110,10 @@ def wealth(d):
                 i = max(range(len(line)), key=lambda n: line[n][1])
                 u, v = line[i]
                 f.box(u-4, v-4, 8, 8, color)
-                f.text(u+12, v+17, f'{rows[i][key]:.2f}%', 16, color, bold=True)
+                # Put simultaneous trough labels on opposite sides of the recovery lines.
+                dx, anchor = (-26, "end") if ticker == "SPY" else (12, "start")
+                trough = d[ticker]["checks"]["max_drawdown"]["value"]
+                f.text(u+dx, v+15, f"{trough:.2%}", 16, color, anchor, True)
             else:
                 f.text(932, line[-1][1]+5, f'{rows[-1][key]:.2f}', 16, color, bold=True)
     for row in d["SPY"]["points"]:

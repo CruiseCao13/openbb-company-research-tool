@@ -31,10 +31,10 @@
 <text x="76.0" y="306.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">0</text>
 <polyline points="92.0,301.0 162.1,323.5 225.4,313.9 295.4,344.7 313.5,422.2 363.2,359.7 431.0,377.5 501.1,370.7 571.2,367.0 636.7,328.2 709.1,304.4 779.1,302.5 842.4,301.0 917.0,320.5" stroke="#315cb4" fill="none" stroke-linejoin="round" stroke-width="3"/>
 <rect x="309.5" y="418.2" width="8.0" height="8.0" fill="#315cb4"/>
-<text x="325.5" y="439.2" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">-31.07%</text>
+<text x="325.5" y="437.2" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">-31.07%</text>
 <polyline points="92.0,301.0 162.1,306.1 225.4,312.9 295.4,334.0 313.5,374.1 363.2,337.1 431.0,314.8 501.1,301.0 571.2,304.1 636.7,303.3 709.1,301.4 779.1,304.0 842.4,303.3 917.0,305.8" stroke="#00776e" fill="none" stroke-linejoin="round" stroke-width="3"/>
 <rect x="309.5" y="370.1" width="8.0" height="8.0" fill="#00776e"/>
-<text x="325.5" y="391.1" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">-18.75%</text>
+<text x="287.5" y="389.1" fill="#00776e" font-size="16" font-weight="700" text-anchor="end">-18.76%</text>
 <text x="92.0" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2024-12-31</text>
 <text x="295.4" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-03-31</text>
 <text x="501.1" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-06-30</text>

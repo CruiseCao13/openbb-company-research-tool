@@ -16,7 +16,7 @@ dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3"]
 monitor = ["financetoolkit==2.1.4", "PyYAML==6.0.3", "mcp==1.30.0", "duckdb==1.4.3", "exchange-calendars==4.11.1", "scipy==1.17.0"]
 valuation = ["scipy>=1.11,<2"]
 calendars = ["exchange-calendars>=4.11,<5"]
-dev = ["pytest>=8", "wheel"]
+dev = ["pytest>=8", "wheel", "pydantic==2.14.4"]
 
 [project.scripts]
 openbb-research = "openbb_company_research_tool.__main__:main"
