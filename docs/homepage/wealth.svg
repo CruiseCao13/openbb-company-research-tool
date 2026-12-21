@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" width="1120" height="360" role="img" aria-labelledby="title desc">
+<title id="title">OpenBB Company Research Tool · Financial computing lab</title>
+<desc id="desc">A synthetic two-for-one split and dividend example. Wealth moves from 100 to 100, 110, 99 and 102. The total return is positive two percent and the largest drawdown is negative ten percent.</desc>
+<defs>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#274046" fill="none" opacity=".42"/></pattern>
+ <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#63e3c2" stop-opacity=".23"/><stop offset="1" stop-color="#63e3c2" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1120" height="360" rx="16" fill="#0c2027"/>
+<rect x="540" y="24" width="552" height="312" fill="url(#grid)"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f3faf8">
+<g font-family="Menlo,Consolas,monospace" font-size="15" letter-spacing="2" fill="#72e6c6">
+<path d="M45 55v-9m8 9V35m8 20V41m8 14V29" stroke="#72e6c6" stroke-width="4"/>
+<text x="86" y="52">OPENBB  /  COMPANY RESEARCH TOOL</text>
+</g>
+<g font-size="49" font-weight="700" letter-spacing="-1.5">
+<text x="42" y="132">Financial</text>
+<text x="42" y="187">computing lab</text>
+</g>
+<text x="45" y="238" font-size="21" fill="#c4d5d7">One price series. Two ways to check it.</text>
+<path d="M45 272H484" stroke="#375159"/>
+<text x="45" y="313" fill="#b5ccce" font-family="Menlo,Consolas,monospace" font-size="16">PYTHON   /   R   /   JSON   /   MCP</text>
+<text x="560" y="52" fill="#b5ccce" font-family="Menlo,Consolas,monospace" font-size="14" letter-spacing="1.6">01   REINVESTED WEALTH   ·   SYNTHETIC</text>
+<path d="M580 218H1056" stroke="#839ba1" stroke-dasharray="5 6"/>
+<path d="M580 218H699L818 98L937 230L1056 194V260H580Z" fill="url(#area)"/>
+<path d="M580 218H699L818 98L937 230L1056 194" stroke="#70e3c3" stroke-width="4" fill="none"/>
+<path d="M818 98L937 230" stroke="#ffaa86" stroke-width="4"/>
+<g fill="#0c2027" stroke="#70e3c3" stroke-width="3"><circle cx="580" cy="218" r="6"/><circle cx="699" cy="218" r="6"/><circle cx="818" cy="98" r="6"/><circle cx="937" cy="230" r="6" stroke="#ffaa86"/><circle cx="1056" cy="194" r="6"/></g>
+<g text-anchor="middle" font-size="19" font-weight="bold"><text x="580" y="201">100</text><text x="699" y="247">100</text><text x="818" y="82">110</text><text x="937" y="258">99</text><text x="1056" y="176">102</text></g>
+<path d="M560 272H1075" stroke="#375159"/>
+<g font-size="17" fill="#c4d5d7"><text x="560" y="313">Total return</text><text x="795" y="313">Max drawdown</text></g>
+<g font-weight="700" font-size="28"><text x="669" y="315" fill="#70e3c3">+2%</text><text x="944" y="315" fill="#ffaa86">−10%</text></g>
+</g></svg>
