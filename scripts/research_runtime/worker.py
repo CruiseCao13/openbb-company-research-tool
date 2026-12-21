@@ -37,6 +37,7 @@ PLAN = {
     "verify": (("cash","study"), "verify.py check.R"),
     "audit": (("score",), "audit.py"),
     "catalog": (("cash","study","audit"), "catalog.py"),
+    "selection": (("score",), "selection.py selection.R"),
 }
 
 
@@ -153,6 +154,9 @@ def child(name, tmp):
     elif name == "catalog":
         import catalog
         result = catalog.build(DATA, RAW, tmp)
+    elif name == "selection":
+        import selection
+        result = selection.evaluate(DATA, tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -282,6 +286,7 @@ def status():
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
                 outcomes=score.get("observed"), firms=score.get("issuers"), actions=score.get("actions"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
+                selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
                 scientifically_validated=False, action="NO_ACTION")
 
 

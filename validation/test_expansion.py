@@ -92,3 +92,16 @@ def test_dispute_reversal_stays_in_audit(tmp_path, monkeypatch):
     assert result["disputes"]["disputed"] == 2
     assert result["sessions"][0]["reconverged"] == 1
     assert len(result["quarantined_sessions"]) == 2
+
+
+def test_selection_uses_equal_common_dates():
+    pytest.importorskip("research.decision.historical")
+    from selection import contrast
+    # Unequal group sizes and an unmatched date must not change the date weights.
+    data = pd.DataFrame([(1,"selected",0.1)]*6 + [(1,"control",0.), (2,"selected",0.),
+        (2,"control",0.1), (3,"selected",0.03), (3,"control",0.), (4,"selected",0.5)],
+        columns=["day","arm","stock"])
+    result = contrast(data)
+    assert result["common_dates"] == 3
+    assert result["selected_minus_control"] == pytest.approx(.01)
+    assert result["omit_date_range"] == pytest.approx([(-.10+.03)/2,(.10+.03)/2])
