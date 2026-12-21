@@ -2,6 +2,8 @@
 
 Run `research-rs doctor` first. A LIMITED diagnostic means the installation needs attention. The research commands read local data only. The screen uses Chinese labels, USD and trading dates. Use `--json` for numerical values, sources, input digests, constraints, assumptions and machine status. The source archive ends in 2021. No live quote, account, report, remote model or order is involved. Keep JSON private.
 
+[Captured terminal output](terminal-output.txt) includes stdout, stderr and exit codes from a clean checkout of 454e9c9. Company rows and input-level traces remain local. On that checkout all eight subcommands ran. The conflict example returned 3, the out-of-range date returned 3 and invalid arguments returned 2.
+
 ## One-time setup
 
 Keep the source checkout in place. Use an existing frozen environment when present. On a new machine provision the reviewed sibling worktree and Python environment once. The repository contains the [source manifest](../../scripts/research_runtime/sources.json) and [runtime instructions](../../scripts/research_runtime/README.md). An authorized private data directory and its original receipts are required separately.
@@ -55,3 +57,19 @@ RESEARCH_ACCEPTANCE_BIN=research-rs/target/debug/research-rs \
   PYTHONPATH=../integration:scripts/research_runtime \
   ../research-env/bin/python -P -m pytest -q validation/test_cli.py
 ```
+
+## Acceptance record
+
+VERIFIED for engineering on the Apple Silicon workspace. The clean checkout used RESEARCH_HOME pointing to the original authorized sibling directory. No source file changed during the run. At 454e9c9 the five PR workflows passed. Local commands included the following.
+
+    cargo fmt --manifest-path research-rs/Cargo.toml --all -- --check
+    cargo clippy --offline --locked -j2 --manifest-path research-rs/Cargo.toml --all-targets --all-features -- -D warnings
+    cargo build --manifest-path research-rs/Cargo.toml --offline --locked -j2 --bin research-rs
+    cargo test --offline --locked -j2 --manifest-path research-rs/Cargo.toml
+    RESEARCH_ACCEPTANCE_BIN=research-rs/target/debug/research-rs env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=../integration:scripts/research_runtime ../research-env/bin/python -P -m pytest -q validation/test_{runtime,worker,expansion,followthrough,decision,risk,manager,archives,filing_clock,settlements,reconciliation}.py tests/test_finance.py ../integration/validation/test_review_risk.py validation/test_cli.py --tb=short
+    ../research-env/bin/python -m pytest -q validation/test_rebuild_case.py --tb=short
+    env OPENAI_API_KEY="" MPLBACKEND=Agg PYTHONPATH="$PWD/../research-env/lib/python3.13/site-packages:$PWD/../../openbb-company-research-tool/.venv/lib/python3.13/site-packages" ../research-env/bin/python -m pytest -q tests --tb=short
+
+Rust passed 214 tests. The pinned Python run passed 109 including cross-language acceptance. Rebuild checks passed 3. The legacy suite passed 176 with 8 dependency warnings and 35 subtests. These suites overlap. The initial Python environment lacked the legacy plot dependencies. Putting the legacy path first then loaded an incompatible pandas and relative paths broke the chart subprocess. The final command keeps the pinned scientific environment first and supplies absolute legacy fallback paths only to tests.
+
+The mobile-width and standard layouts, incomplete inputs and sealed output equality were checked locally. Of 186 origins, three stayed quarantined. Among the 183 scored, 31 preferred holding or waiting, 19 selling, 8 reducing and 125 had unstable rankings. The date-equal comparison in the preferred subset was −4.68 bp against waiting with a descriptive 95% interval of −21.06 to +11.70 bp. No demonstrated incremental value. The 23 budget misses among 136 budget-compliant holds remain unresolved.

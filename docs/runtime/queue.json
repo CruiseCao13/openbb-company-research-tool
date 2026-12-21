@@ -183,6 +183,12 @@
       "status": "BLOCKED",
       "scope": "Calendar review covers eight issues but ten original response bodies remain unavailable. No authenticated payment or exit return.",
       "evidence": "roster-review.md"
+    },
+    {
+      "id": "CLI-001",
+      "status": "VERIFIED",
+      "scope": "Offline Rust interface, paired conditional judgments, Python historical research and independent R reconciliation. No scientific validation.",
+      "evidence": "terminal.md"
     }
   ],
   "scientifically_validated": false,
