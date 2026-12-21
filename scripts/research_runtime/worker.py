@@ -41,6 +41,7 @@ PLAN = {
     "filing_index": ((), "filings.py filing-index.json"),
     "master": ((), "master.py master.json"),
     "filing_review": (("filing_index","master","audit"), "filing_review.py"),
+    "incidents": (("filing_review",), "incidents.py"),
 }
 
 
@@ -169,6 +170,9 @@ def child(name, tmp):
     elif name == "filing_review":
         import filing_review
         result = filing_review.check(DATA, tmp)
+    elif name == "incidents":
+        import incidents
+        result = incidents.coverage(DATA, tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -294,12 +298,16 @@ def status():
     ledger = read(STATE / "ledger.json")
     last = read(STATE / "preflight.json") or read(STATE / "last.json")
     score = read(DATA / "score/result.json")
+    review = read(DATA / "filing_review/result.json")
     return dict(last_check=last, checkpoints={k:ledger.get(k,{}).get("status","pending") for k in PLAN},
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
                 outcomes=score.get("observed"), firms=score.get("issuers"), actions=score.get("actions"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
                 selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
-                scientifically_validated=False, action="NO_ACTION")
+                budget_misses=score.get("missed_holds"),
+                unresolved_acceptance_times=review.get("sealed",{}).get("detail_timing_unresolved"),
+                unresolved_notice_windows=review.get("sealed",{}).get("notices"),
+                scientific_review="BLOCKED", scientifically_validated=False, action="NO_ACTION")
 
 
 def main():

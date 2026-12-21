@@ -132,3 +132,11 @@ def test_absent_time_feed_cannot_pass_filing_review(tmp_path, monkeypatch):
     assert result["sealed"]["notices"] == 1
     assert result["authenticated_settlements"] == 0
     assert result["news"]["nearby_results_item"] == 1
+    # The detailed feed contains a results item absent from the master in this fixture.
+    import incidents
+    folder = tmp_path/"filing_review"
+    folder.mkdir()
+    (tmp_path/"review.parquet").rename(folder/"review.parquet")
+    incident = incidents.coverage(tmp_path,tmp_path)
+    assert incident["notices"]["within_window"] == 1
+    assert incident["events"]["affected_windows"] == 0
