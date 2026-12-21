@@ -1,11 +1,13 @@
 # OpenBB Company Research Tool
 
-**Evidence-first US equity research, valuation and portfolio risk.**
+**Quantitative Research & Decision Science Engine**
+
+Evidence-first US equity research, valuation and portfolio risk.
 
 A reproducible Python research engine for testing financial hypotheses with historical market data, SEC filings and independently checked mathematics. Rust supports the original engineering/CLI workflow; R supplies independent numerical references.
 
 > Research prototype — not a validated investment strategy or trading system.
-> All decisions are blocked (`NO_ACTION`). No brokerage connection or orders.
+> All decisions are **BLOCKED / NO_ACTION**; live trading is prohibited. No brokerage connection or orders.
 
 [Architecture](docs/architecture/research-core.md) · [Research methods](research/experiments/exp004/METHODS.md) · [Published results](research/experiments/exp004/results.json) · [Legacy CLI](README.v5.md)
 
@@ -51,8 +53,9 @@ All three nominal HAC 95% intervals for the mean daily spread contain zero. No s
 
 ![Historical price drawdowns for AAPL, MSFT and NVDA, 2020–2024.](docs/assets/experiment-001.png)
 
-- 3,774 historical price observations, matched to a calendar implementation; daily prices are not independently verified.
-- Company filings are filtered by SEC acceptance time, not just period-end dates; coverage is not a complete historical as-of database.
+- 3,774 historical price observations, matched to a calendar implementation; daily prices are not independently verified. Yahoo and yfinance agreement is not independent price confirmation.
+- Company filings are filtered by SEC acceptance time, not just period-end dates; this is not a full vintage point-in-time database.
+- Data details: [first dataset notes](research/experiments/README.first-us-dataset.md), [filing availability figure](docs/assets/research-architecture.png), [dividend timing figure](docs/assets/risk-preflight.png).
 - Earlier momentum forecasts did not establish a reliable advantage. DCF and Monte Carlo arithmetic was separately checked in R; correct arithmetic is not proof of fair value.
 - EXP-004 adds six quarter-end price checks, twenty Microsoft dividend checks and 13 macroeconomic snapshots. These are partial corroboration, not full daily market validation.
 
@@ -100,5 +103,7 @@ The older imports and CLI remain compatible; existing experiments continue to us
 3. Establish risk buffers and evaluate passive breaches under predeclared protocols.
 4. Test generalization with genuinely unseen observations and stronger benchmarks.
 5. Validate decision quality and paper execution before any execution-related extension.
+
+The original [decision gate](research/decision_gate.py) now imports the shared evidence implementation. Read the [research roadmap](docs/roadmap/research-and-decision-science.md) for remaining acceptance gates.
 
 No positive investment claim is implied by successful software tests. See [AGENTS.md](AGENTS.md) for the reuse-first research rules.
