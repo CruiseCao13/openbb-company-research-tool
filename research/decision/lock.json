@@ -1,0 +1,12 @@
+{
+  "type": "retrospective_conditional_v2",
+  "action": "NO_ACTION",
+  "policy_commit": "ff54d578c9b40be32d63fe2c7448ad110e9ac1a0",
+  "policy_sha256": "19dba4c640e5d5bf855317bf7bf99ab957fb2a8805539027ffd8d0da243bfaf2",
+  "manifest_sha256": "7723f19d863de74551fbe95da2648cdf89dc8948fe3bad74ed216cb9119a58f7",
+  "context_sha256": "1c6e7436df41178a02914396cd4a721cd63a02cbfddad2a5679e87cc4108f771",
+  "issuer_count": 7,
+  "origin_count": 8,
+  "verified_origins": 0,
+  "scope": "Post hoc historical study, claims limited to known vintages. Hash the eight private payloads before accessing holding-period results."
+}

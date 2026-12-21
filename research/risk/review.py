@@ -23,7 +23,7 @@ from research.experiments.exp004.ledger import EPS
 
 from .edge import compare_binary
 
-POLICY_VERSION = "portfolio-veto-v1"
+POLICY_VERSION = "portfolio-veto-v2"
 Fraction = Annotated[float, Field(ge=0, le=1)]
 Exposure = dict[str, Fraction]
 
@@ -61,6 +61,35 @@ class _Snapshot(_Strict):
     budgets: _Budgets
     stress: dict[str, dict[str, float]]
     uncertainty_margin: float = Field(ge=0, lt=1)
+
+
+def budget_counts(usage):
+    """Count each comparison once. The buffer and hard-limit failures are disjoint."""
+    return {
+        "checked": len(usage),
+        "hard_breaches": sum(x["used"] > x["limit"] for x in usage.values()),
+        "reserve_breaches": sum(
+            x["reserved_limit"] < x["used"] <= x["limit"] for x in usage.values()
+        ),
+    }
+
+
+def reduction_review(before, after):
+    """Both loss maps must be in the same units, including any known costs.
+
+    Removing a hedge can reduce nominal gross while increasing joint losses.
+    Only weak improvement everywhere and strict improvement somewhere qualifies.
+    """
+    def downside(metrics):
+        return [max(0.0, metrics["joint_es"]), metrics["bound_es"],
+                *(metrics["stress_loss"][k] for k in sorted(before["stress_loss"]))]
+
+    old, new = downside(before), downside(after)
+    if all(y <= x for x, y in zip(old, new, strict=True)) and any(
+        y < x for x, y in zip(old, new, strict=True)
+    ):
+        return "RISK_REDUCTION"
+    return "EXPOSURE_REDUCTION"
 
 
 def _history(s):
@@ -107,6 +136,8 @@ def _review(s):
     if np.any(unit_es <= 0):
         raise _Block("nonpositive_individual_tail_estimate")
     required = b.cash_reserve_usd + b.obligations_usd
+    if not np.isfinite(required):
+        raise _Block("invalid_cash_requirements")
     cash_limit = max(0.0, 1 - required / b.nav_usd)
     capacity = min(1.0, b.loss_capacity_usd / b.nav_usd)
     # A loss L from today's NAV produces drawdown d + (1-d)*L from the peak.
@@ -144,6 +175,8 @@ def _review(s):
         usage.extend((f"stress:{k}", v, b.max_stress_loss) for k, v in sorted(losses.items()))
         reserve = 1 - s.uncertainty_margin
         scale = min([1.0] + [reserve * cap / used for _, used, cap in usage if used > 0])
+        details = {k: {"used": used, "limit": cap, "reserved_limit": cap * reserve}
+                   for k, used, cap in usage}
         return {
             "gross": gross,
             "cash": 1 - gross,
@@ -151,6 +184,8 @@ def _review(s):
             "bound_es": bound,
             "weighted_standalone_es": named(contributions),
             "stress_loss": losses,
+            "budget_usage": details,
+            "budget_counts": budget_counts(details),
             "hard_breaches": [k for k, used, cap in usage if used > cap],
             "reserve_breaches": [k for k, used, cap in usage if cap * reserve < used <= cap],
             "max_scale": scale,
@@ -158,17 +193,26 @@ def _review(s):
 
     current, proposed = vector(s.current), vector(s.proposed)
     before, after = measure(current), measure(proposed)
-    vetoes = ["execution_disabled"]
+    hard = []
+    advisories = [f"current:{key}" for key in before["hard_breaches"]]
+    advisories.extend(f"current:reserve:{key}" for key in before["reserve_breaches"])
     if required > b.nav_usd:
-        vetoes.append("cash_requirements_exceed_nav")
+        hard.append("cash_requirements_exceed_nav")
     if b.current_drawdown >= b.max_drawdown:
-        vetoes.append("drawdown_limit_reached")
+        hard.append("drawdown_limit_reached")
+    change = "NO_CHANGE"
     if np.any(proposed > current):
         # No binary experiment can attest a security-specific edge.
-        vetoes.append("independent_security_edge_unverified")
-    for prefix, result in (("current", before), ("proposed", after)):
-        vetoes.extend(f"{prefix}:{key}" for key in result["hard_breaches"])
-    vetoes.extend(f"proposed:reserve:{key}" for key in after["reserve_breaches"])
+        change = "EXPOSURE_INCREASE"
+        hard.append("independent_security_edge_unverified")
+    elif np.any(proposed < current):
+        change = reduction_review(before, after)
+        if change == "EXPOSURE_REDUCTION":
+            advisories.append("downside_reduction_unconfirmed")
+    # A pre-existing breach is a reason to examine reductions. Reapplying
+    # the proposed limits catches every unresolved breach, including on a hold.
+    hard.extend(f"proposed:{key}" for key in after["hard_breaches"])
+    hard.extend(f"proposed:reserve:{key}" for key in after["reserve_breaches"])
 
     drift = "no_current_breach"
     if before["hard_breaches"]:
@@ -186,9 +230,13 @@ def _review(s):
     correction = named(reduced)
     if residual["hard_breaches"] or required > b.nav_usd or b.current_drawdown > b.max_drawdown:
         correction = None
-        vetoes.append("correction_infeasible_or_unresolved")
+        advisories.append("correction_infeasible_or_unresolved")
     return {
-        "vetoes": vetoes,
+        "vetoes": ["execution_disabled", *hard],
+        "hard_vetoes": hard,
+        "advisories": advisories,
+        "exposure_change": change,
+        "review_status": "BLOCKED" if hard else change,
         "current": before,
         "proposed": after,
         "max_scale": after["max_scale"],
@@ -257,6 +305,11 @@ def assess_risk(
         "input_sha256": None,
         "action": "NO_ACTION",
         "vetoes": ["execution_disabled"],
+        "hard_vetoes": [],
+        "execution_blockers": ["execution_disabled"],
+        "advisories": [],
+        "review_status": "BLOCKED",
+        "exposure_change": None,
         "current": None,
         "proposed": None,
         "max_scale": None,
@@ -281,22 +334,22 @@ def assess_risk(
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             result.update(_review(snapshot))
     except ValidationError as exc:
-        result["vetoes"].extend(
+        result["hard_vetoes"].extend(
             "invalid:" + ".".join(map(str, issue["loc"]))
             for issue in exc.errors(include_input=False)
         )
-        return result
     except _Block as exc:
-        result["vetoes"].append(str(exc))
-        return result
+        result["hard_vetoes"].append(str(exc))
     except (ValueError, ArithmeticError, TypeError, KeyError, IndexError):
-        result["vetoes"].append("invalid_risk_snapshot")
+        result["hard_vetoes"].append("invalid_risk_snapshot")
+    if result["current"] is None:
+        result["vetoes"].extend(result["hard_vetoes"])
         return result
     if edge is not None:
         try:
             result["kelly"] = compare_binary(edge, date.fromisoformat(as_of))
             if result["kelly"] is None:
-                result["vetoes"].append("binary_edge_insufficient")
+                result["advisories"].append("binary_edge_insufficient")
         except (ValueError, ArithmeticError, TypeError, RuntimeError):
-            result["vetoes"].append("invalid_binary_edge_evidence")
+            result["advisories"].append("invalid_binary_edge_evidence")
     return result

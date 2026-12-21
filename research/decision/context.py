@@ -23,7 +23,7 @@ def _number(v):
     return None if pd.isna(v) or not isfinite(float(v)) else float(v)
 
 
-def _stats(bundle, case, estimates, load, blockers):
+def _stats(bundle, case, estimates, load, auxiliary):
     # Inputs must be dated, quality-screened and specific to the predeclared
     # study universe. No quarterly proxy replaces an unavailable monthly series.
     file = bundle / "panel.parquet"
@@ -31,7 +31,7 @@ def _stats(bundle, case, estimates, load, blockers):
     frame = load(file) if file.is_file() else None
     matched = load(ledger) if ledger.is_file() else None
     if frame is None and matched is None:
-        blockers.append("dated_study_inputs_unavailable")
+        auxiliary.append("dated_study_inputs_unavailable")
         return None
     if frame is not None:
         # H4 may only come from the valuation module's dated estimates.
@@ -42,14 +42,14 @@ def _stats(bundle, case, estimates, load, blockers):
                      cost_bps=case.one_way_bps)
     for key, item in study["results"].items():
         if item["status"] != "retrospective_only":
-            blockers.append(f"{key}:{item['status']}")
+            auxiliary.append(f"{key}:{item['status']}")
         if item["finding"] != "proxy_for_further_validation_only":
-            blockers.append(f"{key}:{item['finding']}")
+            auxiliary.append(f"{key}:{item['finding']}")
         if key != "H6":
             for label in ("forecast", "event_diagnostic"):
                 paired = item.get(label, {}).get("monthly_error_reduction", {})
                 if paired.get("ci95", [0])[0] <= 0:
-                    blockers.append(f"{key}:{label}:increment_uncertain")
+                    auxiliary.append(f"{key}:{label}:increment_uncertain")
     return study
 
 
@@ -64,21 +64,29 @@ def _values(case, estimate, fundamentals, evidence):
         return
     values = {k: _number(estimate.get(k)) for k in VALUE_FIELDS}
     evidence["conditional_valuation"] = values
+    valid = []
     for path in available:
         low, mid, high = (values[path + suffix] for suffix in ("_p05", "_p50", "_p95"))
         if None in (low, mid, high) or not low <= mid <= high:
-            blockers.append(path + "_interval_missing")
-        elif case.price < low:
+            evidence["auxiliary"].append(path + "_interval_missing")
+            continue
+        valid.append(path)
+        if case.price < low:
             evidence["for_ownership"].append(path + "_price_below_assumed_interval")
         elif case.price > high:
             evidence["against_ownership"].append(path + "_price_above_assumed_interval")
         else:
-            blockers.append(path + "_price_inside_assumed_interval")
+            evidence["auxiliary"].append(path + "_price_inside_assumed_interval")
         implied, g = values["implied_growth_" + path], values["growth"]
         if implied is not None and g is not None and implied > g:
             evidence["against_ownership"].append(path + "_required_growth_above_assumption")
-    if len(available) != 2:
-        blockers.append("incomplete_capital_bridge")
+    evidence["bounded_paths"] = valid
+    if not valid:
+        blockers.append("no_bounded_valuation")
+    if len(valid) != 2:
+        evidence["auxiliary"].append("incomplete_capital_bridge")
+    if not any(s.endswith("_price_below_assumed_interval") for s in evidence["for_ownership"]):
+        blockers.append("no_scenario_margin_of_safety")
 
 
 def assemble(case: Case, bundle: Path, data: Path, snapshot: Path | None):
@@ -88,7 +96,7 @@ def assemble(case: Case, bundle: Path, data: Path, snapshot: Path | None):
     blockers = ["unverified_data_lineage", "assumed_scenarios_and_costs", "incomplete_exit_history"]
     evidence = dict(
         issue=case.issue, cik=case.cik, accession=case.accession, observed_on=case.observed_on,
-        price=case.price, blockers=blockers, for_ownership=[], against_ownership=[],
+        price=case.price, blockers=blockers, for_ownership=[], against_ownership=[], auxiliary=[],
         source_sha256={}, current_conditions=case.market_condition,
     )
     def load(path, columns=None):
@@ -172,5 +180,5 @@ def assemble(case: Case, bundle: Path, data: Path, snapshot: Path | None):
                 _values(case, rows.iloc[0], f, evidence)
     if "conditional_valuation" not in evidence:
         blockers.append("dated_valuation_missing")
-    evidence["statistics"] = _stats(bundle, case, estimates, load, blockers)
+    evidence["statistics"] = _stats(bundle, case, estimates, load, evidence["auxiliary"])
     return evidence

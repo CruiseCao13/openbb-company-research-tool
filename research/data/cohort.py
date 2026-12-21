@@ -1,6 +1,7 @@
 """Build provisional research labels from a frozen non-index candidate archive.
 
 python -m research.data.cohort ROOT NEW_DIRECTORY
+python -m research.data.cohort align DATABASE DATA_RELEASE ESTIMATES NEW_DIRECTORY
 All security-level records are private. Only summary.json is aggregate.
 No prediction, simulation, or independent daily quote verification.
 """
@@ -13,7 +14,9 @@ import duckdb
 import numpy as np
 import pandas as pd
 
+from research.panel.checks import digest
 from research.panel.manager import normalize
+from research.panel.reconciliation import quote
 
 
 def origins(db, path):
@@ -355,5 +358,268 @@ def run(root, output):
     return result
 
 
+# This coverage audit consumes the frozen data. It never calls run() above.
+def _driver_clock(x, reports):
+    """Latest visible FY first, expiry second. Never backfill a censored record."""
+    if reports.duplicated(["cik", "accession"]).any() or reports.duplicated(
+        ["cik", "fiscal_end"]
+    ).any():
+        raise ValueError("ambiguous annual drivers")
+    y = x.copy()
+    y["same_issuer"] = y.cik.isin(reports.cik)
+    docs = reports[["cik", "accession", "available_from", "censor_from", "fiscal_end",
+                    "filed", "accepted"]].rename(columns={"accession": "annual"})
+    visible = y[["row_id", "cik", "day"]].merge(docs, on="cik")
+    visible = visible[visible.available_from <= visible.day]
+    latest = visible.groupby("row_id").fiscal_end.max()
+    y = y.merge(docs, how="left", left_on=["cik", "accession"], right_on=["cik", "annual"],
+                validate="many_to_one")
+    y["live_accession"] = (
+        y.available_from.le(y.day) & y.filed.lt(y.available_from)
+        & y.accepted.lt(y.available_from) & y.fiscal_end.le(y.filed)
+        & (y.censor_from.isna() | y.censor_from.gt(y.day))
+    )
+    y["latest_live"] = y.live_accession & y.fiscal_end.eq(y.row_id.map(latest))
+    y["dated_driver"] = y.latest_live & ~y.annual_replaced
+    return y
+
+
+def _bounded(e, path):
+    low, middle, high = (e[path + "_" + key] for key in ("p05", "p50", "p95"))
+    return (
+        e[path + "_status"].eq("priced") & e[path + "_interval_status"].eq("conditional_scenarios")
+        & np.isfinite(e[path + "_per_share"]) & np.isfinite(low)
+        & low.le(middle) & middle.le(high) & np.isfinite(high)
+    )
+
+
+def _review_sources(db):
+    db.execute("""
+        create temp table schedule as
+          select day,lead(day) over(order by day) as as_of,
+            row_number() over(order by day) as seq from calendar;
+        create temp table notices as
+          select security_id,cik,cusip,share_class,quarter_end::date as mark,
+            timezone('America/New_York',accepted)::date as disclosed,
+            timezone('America/New_York',valid_until)::date as expires,
+            mark_error_usd,accession as manager_filing,
+            count(*) over(partition by security_id,timezone('America/New_York',accepted)::date) as reports
+          from links;
+    """)
+
+
+def _candidate_coverage(db):
+    # A historical issuer may join an index years later. Neither that spell
+    # nor its security prices establish a class link at the earlier anchor.
+    return db.sql("""
+        with active as (
+          select a.row_id,i.security_id,i.cik,i.accession,i.collision
+          from cohort_origins a join identities i on a.cik=i.cik
+          where i.start_date<=a.day and (i.end_date is null or i.end_date>=a.day)
+            and i.available_after<a.day
+          qualify dense_rank() over(partition by a.row_id,i.security_id
+                                     order by i.available_after desc)=1
+        ), keys as (
+          select a.row_id,count(i.security_id) as spells,
+            count(*) filter(where i.accession=a.accession and not i.collision) as active_filings,
+            count(*) filter(where i.accession=a.accession and not i.collision and h.reports=1
+              and h.cik=a.cik and h.cusip=a.cusip and h.share_class=a.share_class
+              and (h.expires is null or h.expires>a.day) and h.mark_error_usd<=.02
+              and a.day::date-h.mark between 0 and 550) as active_classes
+          from cohort_origins a left join active i using(row_id)
+          asof left join notices h on i.security_id=h.security_id and a.day>h.disclosed
+          group by a.row_id
+        ), observations as (
+          select d.candidate_id,d.cik,d.cusip,b.share_class,d.day,d.first_session
+          from candidate_days d join quarters_data b
+            using(origin,cik,cusip,candidate_id,first_session)
+          where d.quality_reason='matched' and isfinite(d.total_return) and d.total_return>-1
+        ), days as (
+          select a.row_id,s.day,count(o.day)=1 as matched,
+            count(f.date)=1 and bool_and(isfinite(f."Mkt-RF"+f.RF)
+              and f."Mkt-RF"+f.RF>-1) as french
+          from cohort_origins a join schedule z on z.day=a.day
+          join schedule s on s.seq between z.seq-125 and z.seq
+          left join observations o on o.candidate_id=a.candidate_id
+            and o.cik=a.cik and o.cusip=a.cusip and o.share_class=a.share_class
+            and o.day=s.day and o.first_session<=a.day
+          left join ff_ff5_daily f on f.date=s.day
+          group by a.row_id,s.day
+        ), histories as (
+          select row_id,count(*) filter(where matched and french) as paired_sessions
+          from days group by row_id
+        )
+        select k.row_id,k.spells=1 and k.active_filings=1 as active_spell,
+          k.spells=1 and k.active_classes=1 as same_class,
+          h.paired_sessions,h.paired_sessions=126 as complete_126
+        from keys k join histories h using(row_id)
+    """).df()
+
+
+def _index_paths(db):
+    # One predecessor plus 126 exchange closes ending at observed_on. An
+    # earlier usable quote, later filing or another security is never spliced in.
+    return db.sql("""
+        with grid as (
+          select a.row_id,a.cik,a.security_id,a.day as observed_on,z.as_of,
+                 s.day,s.seq-z.seq as session_offset
+          from estimates_data a join schedule z on z.day=a.day
+          join schedule s on s.seq between z.seq-126 and z.seq
+        ), prices as (
+          select g.*,d.archive_adjusted as adjusted,d.archive_close as price,
+            f."Mkt-RF"+f.RF as market_return,
+            coalesce(q.linked_adjusted_day,false) as linked_day,
+            l.cusip,l.share_class,l.manager_filing,
+            coalesce(l.cik=g.cik and l.reports=1 and l.mark_error_usd<=.02
+              and g.day::date-l.mark between 0 and 550
+              and (l.expires is null or g.day<l.expires),false) as live_class
+          from grid g
+          left join daily d on d.security_id=g.security_id and d.day=g.day
+          left join ff_ff5_daily f on f.date=g.day
+          left join day_quality q on q.security_id=g.security_id and q.date=g.day
+          asof left join notices l on l.security_id=g.security_id and g.day>l.disclosed
+        )
+        select p.*,i.accession as active_accession,
+          coalesce(i.cik=p.cik and not i.collision and i.start_date<=p.day
+            and (i.end_date is null or p.day<=i.end_date)
+            and p.day::date-i.period::date between 0 and 550,false) as live_issuer
+        from prices p asof left join identities i
+          on p.security_id=i.security_id and p.day>i.available_after
+        order by p.row_id,p.day
+    """).df()
+
+
+def _windows(paths, estimates):
+    if paths.duplicated(["row_id", "day"]).any():
+        raise ValueError("ambiguous historical mark")
+    p = paths.sort_values(["row_id", "day"]).copy()
+    groups = p.groupby("row_id")
+    head = p[p.session_offset.eq(0)].set_index("row_id")
+    marks = p.adjusted.where(np.isfinite(p.adjusted) & p.adjusted.gt(0))
+    p["stock_return"] = marks / marks.groupby(p.row_id).shift() - 1
+    p["class_match"] = (
+        p.live_issuer & p.live_class & p.cusip.eq(p.row_id.map(head.cusip))
+        & p.share_class.eq(p.row_id.map(head.share_class))
+    )
+    head = p[p.session_offset.eq(0)].set_index("row_id")
+    good = np.isfinite(p.stock_return) & p.stock_return.gt(-1)
+    market = np.isfinite(p.market_return) & p.market_return.gt(-1)
+    p["paired"] = good & market & p.session_offset.gt(-126)
+    p["linked_pair"] = p.paired & p.linked_day
+    stats = groups.agg(
+        sessions=("day", "size"), paired_sessions=("paired", "sum"),
+        linked_sessions=("linked_pair", "sum"), class_marks=("class_match", "sum"),
+        distinct_offsets=("session_offset", "nunique"), first_offset=("session_offset", "min"),
+        last_offset=("session_offset", "max"),
+    )
+    cols = ["as_of", "active_accession", "cusip", "share_class", "manager_filing",
+            "linked_day", "class_match", "price"]
+    y = estimates.merge(stats.join(head[cols].rename(columns={"price": "archive_price"})),
+                        left_on="row_id", right_index=True, how="left", validate="one_to_one")
+    y["complete_126"] = (
+        y.sessions.eq(127) & y.distinct_offsets.eq(127) & y.first_offset.eq(-126)
+        & y.last_offset.eq(0) & y.paired_sessions.eq(126) & y.as_of.gt(y.day)
+    )
+    y["same_class_126"] = y.complete_126 & y.class_marks.eq(127)
+    y["quality_126"] = y.complete_126 & y.linked_sessions.eq(126)
+    y["origin_alignment"] = (
+        y.dated_driver & y.active_accession.eq(y.accession)
+        & y.class_match.eq(True) & y.linked_day.eq(True)
+        & y.archive_price.gt(0) & np.isclose(y.archive_price, y.price, rtol=1e-9, atol=0)
+    )
+    y["provisional_chain"] = y.origin_alignment & y.bounded_forecast & y.same_class_126
+    y["screened_chain"] = y.provisional_chain & y.quality_126
+    return y, p
+
+
+def _coverage(frame, flags):
+    def size(rows):
+        return {"origins": len(rows), "issuers": int(rows.cik.nunique())}
+
+    return {"all": size(frame), **{k: size(frame[frame[k]]) for k in flags}}
+
+
+def align(database, data, estimates, output):
+    """Write descriptive overlap and risk coverage only, without changing the source population."""
+    database, data, estimates, output = map(Path, (database, data, estimates, output))
+    inputs = dict(
+        database=database, estimates=estimates, drivers=data / "drivers/drivers.parquet",
+        quarters_data=data / "cohort/quarters.parquet", candidate_days=data / "cohort/daily.parquet",
+        day_quality=data / "quality/daily.parquet",
+    )
+    drivers = pd.read_parquet(inputs["drivers"])
+    e = pd.read_parquet(estimates)
+    if e.duplicated(["security_id", "day"]).any():
+        raise ValueError("ambiguous estimate")
+    e["bounded"] = _bounded(e, "fcff") | _bounded(e, "fcfe")
+    e["priced"] = e.status.isin(["fcff_only", "fcfe_only", "both"])
+    e["forecast"] = e.forecast_status.eq("forecast") & np.isfinite(e.cash_forecast)
+    e["bounded_forecast"] = e.bounded & e.forecast
+    e["annual_replaced"] = False
+    e["row_id"] = np.arange(len(e))
+    estimates_input = e.drop(columns=["fiscal_end", "available_from", "accepted", "filed"])
+    index = _driver_clock(estimates_input, drivers)
+    for field in ("available_from", "accepted", "filed", "fiscal_end"):
+        index["dated_driver"] &= index[field].eq(index.row_id.map(e.set_index("row_id")[field]))
+    with duckdb.connect(str(database), read_only=True) as db:
+        db.execute("set threads=2; set memory_limit='1200MB'")
+        for name in ("quarters_data", "candidate_days", "day_quality"):
+            db.execute(f"create temporary view {name} as select * from read_parquet({quote(inputs[name])})")
+        _review_sources(db)
+        cohort = db.sql("""
+            select origin as row_id,candidate_id,cik,cusip,share_class,first_session as day,
+              accession,annual_replaced from quarters_data where return_eligible order by origin
+        """).df()
+        db.register("cohort_origins", cohort)
+        db.register("estimates_data", index)
+        overlaps = _driver_clock(cohort, drivers).merge(
+            _candidate_coverage(db), on="row_id", validate="one_to_one"
+        )
+        index, paths = _windows(_index_paths(db), index)
+    overlaps["same_class_driver"] = overlaps.dated_driver & overlaps.same_class
+    overlaps["aligned_126"] = overlaps.same_class_driver & overlaps.complete_126
+    overlaps["any_estimate_issuer"] = overlaps.cik.isin(index.cik)
+    keys = ["cik", "day"]
+    overlaps["estimate_on_day"] = pd.MultiIndex.from_frame(overlaps[keys]).isin(
+        pd.MultiIndex.from_frame(index[keys])
+    )
+    observed = index[index.bounded_forecast]
+    summary = {
+        "policy": "dated-coverage-v1", "action": "NO_ACTION", "independent_confirmation": False,
+        "driver_issuers": int(drivers.cik.nunique()),
+        "non_index": _coverage(overlaps, [
+            "same_issuer", "live_accession", "latest_live", "dated_driver", "active_spell",
+            "same_class_driver", "complete_126", "aligned_126", "any_estimate_issuer", "estimate_on_day",
+        ]),
+        "max_candidate_paired_sessions": int(overlaps.paired_sessions.max()),
+        "historical_index": _coverage(index, [
+            "dated_driver", "origin_alignment", "priced", "bounded", "forecast", "bounded_forecast",
+            "complete_126", "same_class_126", "quality_126", "provisional_chain", "screened_chain",
+        ]),
+        "bounded_forecast": _coverage(observed, [
+            "origin_alignment", "complete_126", "same_class_126", "quality_126", "screened_chain",
+        ]),
+        "best_linked_count_in_bounded_forecast": int(observed.linked_sessions.max()) if len(observed) else None,
+        "limits": [
+            "Distinct populations and repeated anchors. No pooling or ticker matching.",
+            "A live accession can be older than the latest disclosure. dated_driver also rejects replacements.",
+            "Candidate coverage uses matched same-class returns only from windows already released.",
+            "Index coverage uses 127 consecutive adjusted closes through the anchor and 126 French Mkt-RF + RF returns. Next session is as_of.",
+            "Same class requires an active historical issuer and matching unexpired manager CUSIP and class on all 127 marks.",
+            "Origin alignment also needs the exact accessions, observed price and linked quote. quality_126 counts all 126 linked and adjusted days.",
+            "Provisional chain adds a bounded valuation path and cash forecast. Screened chain also requires quality_126. Neither certifies independence or prospective performance.",
+        ],
+        "inputs_sha256": {name: digest(path) for name, path in inputs.items()},
+    }
+    output.mkdir(parents=True, exist_ok=False)
+    for name, frame in (("overlap", overlaps), ("estimates", index), ("risk", paths)):
+        frame.to_parquet(output / f"{name}.parquet", index=False, compression="zstd")
+    (output / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    return summary
+
+
 if __name__ == "__main__":
-    print(json.dumps(run(*sys.argv[1:])["tiers"]))
+    if sys.argv[1:2] == ["align"]:
+        print(json.dumps(align(*sys.argv[2:]), indent=2))
+    else:
+        print(json.dumps(run(*sys.argv[1:])["tiers"]))

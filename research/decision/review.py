@@ -11,8 +11,10 @@ from research.core.evidence import UNIMPLEMENTED_GATES
 from research.execution import funding, mark
 from research.panel.integrity.choices import BUDGET, CAP
 from research.risk import assess_risk
+from research.risk.review import budget_counts, reduction_review
 
-POLICY = "conditional-review-v1"
+POLICY = "conditional-review-v2"
+MARKET_PROXY = "FRENCH:US-MARKET"
 ACTIONS = ("buy", "hold", "reduce", "sell", "wait", "market")
 Fraction = Annotated[float, Field(ge=0, le=1)]
 Return = Annotated[float, Field(ge=-1)]
@@ -44,7 +46,7 @@ class Case(Strict):
     reduce_fraction: float = Field(gt=0, lt=1)
     one_way_bps: float = Field(ge=0, lt=10000)
     participation_cap: float = Field(gt=0, le=1)
-    median_dollar_volume: dict[Text, float]
+    median_dollar_volume: dict[Text, Annotated[float, Field(gt=0)] | None]
     history_source: Text
     assumptions_source: Text
     observed_on: str
@@ -60,16 +62,24 @@ class Case(Strict):
 
     @model_validator(mode="after")
     def consistent(self):
-        if not (date.fromisoformat(self.observed_on) < date.fromisoformat(self.as_of)
-                < date.fromisoformat(self.horizon_end)) or self.observed_on != self.sessions[-1]:
+        dates = (self.observed_on, self.as_of, self.horizon_end)
+        if (any(date.fromisoformat(day).isoformat() != day for day in dates)
+                or not self.observed_on < self.as_of < self.horizon_end
+                or self.observed_on != self.sessions[-1]):
             raise ValueError("inconsistent information cutoff")
         if self.issue == self.benchmark or not {self.issue, self.benchmark} <= self.current.keys():
             raise ValueError("distinct stock and market sleeve required")
         if fsum(self.current.values()) > 1 or self.market_condition not in self.stress:
             raise ValueError("unfunded book or missing regime stress")
         maps = [self.daily_returns, self.median_dollar_volume, *(s.returns for s in self.scenarios)]
-        if any(m.keys() != self.current.keys() for m in maps) or min(self.median_dollar_volume.values()) <= 0:
+        if any(m.keys() != self.current.keys() for m in maps):
             raise ValueError("missing liquidity or inconsistent scenario IDs")
+        for key, volume in self.median_dollar_volume.items():
+            if key == MARKET_PROXY:
+                if key != self.benchmark or volume is not None:
+                    raise ValueError("the market factor is a nontradable benchmark without volume")
+            elif volume is None:
+                raise ValueError("missing security liquidity")
         if len({s.name for s in self.scenarios}) != len(self.scenarios) or not isclose(
             fsum(s.probability for s in self.scenarios), 1., abs_tol=1e-12, rel_tol=0.
         ):
@@ -121,84 +131,152 @@ def _risk(case, current, proposed, budgets, **extra):
     )
 
 
+def _finish(row):
+    for field in ("hard_vetoes", "execution_blockers", "advisories"):
+        row[field] = sorted(set(row[field]))
+    row["vetoes"] = sorted(set(row["hard_vetoes"] + row["execution_blockers"]))
+    row["review_status"] = "BLOCKED" if row["hard_vetoes"] else row["exposure_change"]
+    row["budget_counts"] = budget_counts(row["budget_usage"])
+    return row
+
+
+def _costed_limits(case, row, risk):
+    """Express immediate costs plus remaining losses in original NAV units.
+
+    No cost is double counted. The issuer-specific test adds only that
+    sleeve's own cost. Portfolio tests include the entire transaction cost.
+    """
+    target = row["weights"]
+    cost = row["funding"]["assumed_cost"]
+    reserve = 1 - case.uncertainty_margin
+
+    def check(name, used, limit):
+        label = "all_in:" + name
+        row["budget_usage"][label] = dict(used=used, limit=limit, reserved_limit=reserve * limit)
+        if used > limit:
+            row["hard_vetoes"].append(label)
+        elif used > reserve * limit:
+            row["hard_vetoes"].append("reserve:" + label)
+
+    loss = row["all_in_loss"] = {
+        "stress_loss": {}, "weighted_standalone_es": {},
+    }
+    for key in ("joint_es", "bound_es"):
+        loss[key] = cost + (1 - cost) * max(0., risk[key])
+        check(key, loss[key], case.budgets["max_" + key])
+    for key, stressed in risk["stress_loss"].items():
+        amount = cost + (1 - cost) * stressed
+        loss["stress_loss"][key] = amount
+        check("stress:" + key, amount, case.budgets["max_stress_loss"])
+    for key, es in risk["weighted_standalone_es"].items():
+        own = abs(target[key] - case.current[key]) * case.one_way_bps / 10000
+        amount = own + (1 - cost) * es
+        loss["weighted_standalone_es"][key] = amount
+        check("contribution:" + key, amount, case.budgets["max_es_contribution"][key])
+
+
 def _alternative(case, name, base, evidence):
     target = _weights(case, name)
-    blockers = list(base["vetoes"]) + list(evidence["blockers"]) + list(UNIMPLEMENTED_GATES)
+    increase = any(target[k] > case.current[k] for k in target)
+    decrease = any(target[k] < case.current[k] for k in target)
+    hard = []
+    advisory = [*base["advisories"], *evidence.get("auxiliary", [])]
+    execution = [*base["execution_blockers"], *evidence["blockers"], *UNIMPLEMENTED_GATES]
     support, against = [], []
-    row = dict(weights=target, vetoes=blockers, support=support, against=against,
+    row = dict(weights=target, hard_vetoes=hard, advisories=advisory,
+               execution_blockers=execution, support=support, against=against,
+               exposure_change="EXPOSURE_INCREASE" if increase else
+                               ("EXPOSURE_REDUCTION" if decrease else "NO_CHANGE"),
                expected_return=None, expected_log_utility=None, market_gap=None,
-               opportunity_cost=None, loss_vs_wait=None, post_cost_risk=None)
+               opportunity_cost=None, loss_vs_wait=None, post_cost_risk=None,
+               budget_usage={}, all_in_loss=None, budget_scale_ceiling=None)
+    if increase:
+        hard.extend([*evidence["blockers"], "independent_security_edge_unverified"])
+    else:
+        # Lack of an investment thesis is not a reason to reject a risk cut.
+        # Independent execution gates remain in force for every alternative.
+        advisory.extend(evidence["blockers"])
+    if case.benchmark == MARKET_PROXY and target[MARKET_PROXY] != case.current[MARKET_PROXY]:
+        execution.append("nontradable_market_proxy")
+        advisory.append("nontradable_market_proxy")
     if not case.current[case.issue] and name in ("sell", "hold", "reduce"):
-        blockers.append("no_position")
-        return row
+        hard.append("no_position")
+        return _finish(row)
     try:
         ledger = funding(case.current, target, case.one_way_bps)
     except ValueError:
-        blockers.append("unfunded_including_cost")
-        return row
+        hard.append("unfunded_including_cost")
+        return _finish(row)
     row.update(funding=ledger, **_distribution(case, target, ledger))
     if row["log_utility_unbounded_below"]:
-        blockers.append("scenario_ruin")
-    if name == "buy":
+        hard.append("scenario_ruin")
+    if name in ("buy", "hold"):
         support.extend(evidence["for_ownership"])
         against.extend(evidence["against_ownership"])
     elif name in ("sell", "reduce"):
         support.extend(evidence["against_ownership"])
         against.extend(evidence["for_ownership"])
-    elif name == "hold":
-        support.extend(evidence["for_ownership"])
-        against.extend(evidence["against_ownership"])
-    if any(target[k] > case.current[k] for k in target):
-        blockers.append("independent_security_edge_unverified")
     if base["current"] is None:
-        blockers.append("unusable_risk_inputs")
-        return row
+        hard.extend([*base["hard_vetoes"], "unusable_risk_inputs"])
+        return _finish(row)
 
-    # The independent veto sees the remaining capital after costs. Current
-    # drift was reviewed once, before the counterfactual, at the actual NAV.
+    # Exposure changes use initial NAV. Post-cost concentration uses remaining
+    # NAV. The untouched sleeves may become overweight due to cost alone.
     b = case.budgets.copy()
     nav = b["nav_usd"]
-    participation = {k: abs(target[k] - case.current[k]) * nav / case.median_dollar_volume[k]
-                     for k in target}
+    participation = {k: abs(target[k] - case.current[k]) * nav / volume
+                     for k, volume in case.median_dollar_volume.items() if volume is not None}
     row["assumed_participation"] = participation
-    blockers.extend("participation:" + k for k, x in participation.items() if x > case.participation_cap)
+    for key, rate in participation.items():
+        label = "participation:" + key
+        row["budget_usage"][label] = dict(
+            used=rate, limit=case.participation_cap, reserved_limit=case.participation_cap)
+        if rate > case.participation_cap:
+            hard.append(label)
     cost = ledger["assumed_cost"]
     b["nav_usd"] = nav * (1 - cost)
-    b["current_drawdown"] = 1 - (1 - b["current_drawdown"]) * (1 - cost)
+    b["current_drawdown"] += (1 - b["current_drawdown"]) * cost
     remaining = b["loss_capacity_usd"] - nav * cost
     if remaining < 0:
-        blockers.append("cost_exceeds_loss_capacity")
+        hard.append("cost_exceeds_loss_capacity")
     b["loss_capacity_usd"] = max(0., remaining)
     post = ledger["post_cost_weights"]
     screen = _risk(case, post, post, b)
-    row["post_cost_risk"] = screen["proposed"]
+    risk = row["post_cost_risk"] = screen["proposed"]
     row["budget_scale_ceiling"] = screen["max_scale"]
-    blockers.extend("after_cost:" + x for x in screen["vetoes"] if not x.startswith("current:"))
-    if screen["proposed"] is not None:
-        # Standalone loss, stress and joint limits are budgets on the initial
-        # capital. Include known cost when translating the remaining headroom.
-        r = screen["proposed"]
-        for measure in ("joint_es", "bound_es"):
-            if cost + (1 - cost) * max(0., r[measure]) > case.budgets["max_" + measure]:
-                blockers.append("all_in:" + measure)
-        if cost + (1 - cost) * max(r["stress_loss"].values()) > case.budgets["max_stress_loss"]:
-            blockers.append("all_in:stress")
-        for k, es in r["weighted_standalone_es"].items():
-            own_cost = abs(target[k] - case.current[k]) * case.one_way_bps / 10000
-            if own_cost + (1 - cost) * es > case.budgets["max_es_contribution"][k]:
-                blockers.append("all_in:contribution:" + k)
-    return row
+    hard.extend("after_cost:" + x for x in screen["hard_vetoes"])
+    if risk is not None:
+        row["budget_usage"].update({"post_cost:" + k: v for k, v in risk["budget_usage"].items()})
+        _costed_limits(case, row, risk)
+        if decrease:
+            row["exposure_change"] = reduction_review(base["current"], row["all_in_loss"])
+            if row["exposure_change"] == "EXPOSURE_REDUCTION":
+                advisory.append("downside_reduction_unconfirmed")
+    return _finish(row)
 
 
 def compare(case: Case, evidence: dict):
-    """Compare assumptions. Never maximize over the realized path or choose an order."""
+    """Compare assumptions without selecting an action.
+
+    review_status is a diagnostic, never a permission. Necessary evidence is
+    required to increase risk. Advisory hypotheses and existing breaches are
+    reported separately. The proposed book must satisfy all applicable limits.
+    """
+    for key in ("observed_on", "issue", "cik", "accession"):
+        if key in evidence and evidence[key] != getattr(case, key):
+            raise ValueError("evidence and review identity or date mismatch")
+    if "filing_available_from" in evidence:
+        filing = date.fromisoformat(evidence["filing_available_from"])
+        if filing.isoformat() != evidence["filing_available_from"] or filing > date.fromisoformat(case.observed_on):
+            raise ValueError("filing unavailable at information cutoff")
+    payload = dict(case=case.model_dump(), evidence=evidence)
     # Caller constraints can tighten the archived single-stock limits only.
     budgets = case.budgets.copy()
     for key, limit in (("max_weight", CAP), ("max_es_contribution", BUDGET)):
         if not isinstance(budgets.get(key), dict):
             raise ValueError("missing issuer limits")
         caps = budgets[key].copy()
-        if isinstance(caps[case.issue], bool) or not 0 <= caps[case.issue] <= 1:
+        if type(caps.get(case.issue)) not in (float, int) or not 0 <= caps[case.issue] <= 1:
             raise ValueError("invalid issuer limit")
         caps[case.issue] = min(limit, caps[case.issue])
         budgets[key] = caps
@@ -229,8 +307,6 @@ def compare(case: Case, evidence: dict):
             row["support"].append("no_incremental_turnover")
             if market is not None and market > wait:
                 row["against"].append("market_alternative_has_higher_assumed_mean")
-        row["vetoes"] = sorted(set(row["vetoes"]))
-    payload = dict(case=case.model_dump(), evidence=evidence)
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return dict(
         policy=POLICY, status="UNVERIFIED", action="NO_ACTION", execution_allowed=False,
