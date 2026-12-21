@@ -1483,9 +1483,9 @@ fn write_chart_plan(folder: &RunFolder, payload: &ProviderPayload) -> Result<()>
     let chart_specs = [
         (
             "Figure_01",
-            "Price / Benchmark Performance",
+            "Observed Close Price History",
             "price_history",
-            "Did the stock outperform the benchmark with acceptable risk?",
+            "How did the observed close price behave without a benchmark?",
         ),
         (
             "Figure_02",
@@ -1708,7 +1708,11 @@ fn write_chart_observation_maps(
             blueprint.asset_profile,
             frame_reason
         );
-        let limitation = if figure == 5 {
+        let limitation = if figure == 1 {
+            "Single-security observed close price only; no benchmark, verified price adjustment, or verified trading calendar.".to_string()
+        } else if figure == 2 {
+            "Observed close-price drawdown only; not verified total-return drawdown or evidence of calendar completeness.".to_string()
+        } else if figure == 5 {
             "This chart cannot create an investment recommendation or fair-value conclusion without the missing valuation inputs.".to_string()
         } else {
             format!(
@@ -2794,7 +2798,7 @@ fn write_repro_manifest(
             "report_render": digest_str(&format!("{}:{}:report-v5", payload.ticker, provider_payload_digest))
         },
         "report_renderer_version": "research-report-v5.0.0",
-        "chart_renderer_version": "chart_provider-v5.0.0",
+        "chart_renderer_version": "chart_provider-v5.0.1",
         "command_used": command_used,
         "environment_summary": {
             "os": std::env::consts::OS,
