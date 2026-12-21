@@ -10,6 +10,8 @@ The project brings together corporate finance, statistical inference, market con
 
 [Research architecture](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/docs/architecture/research-core.md) · [Decision protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md) · [Historical results](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/results.json) · [Broad-panel protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md) · [Core development PR](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8)
 
+![Research architecture: observations, evidence, models, comparison, risk gates and paper review](docs/homepage/research-architecture.svg)
+
 ## 1. Investment thesis
 
 A price is an observation, not a verdict on a business. Market prices may reflect both fundamentals and market participants' expectations, liquidity and positioning. The research starts from five distinct dimensions rather than one composite stock score.
@@ -32,57 +34,15 @@ Three design principles govern the system:
 
 ## 2. System topology
 
-This is a **target architecture**, not a claim that every box is production-ready. Solid paths show the intended information flow; the feedback path repeats research without rewriting historical evidence.
+This is a **target architecture**, not a claim that every box is production-ready. The indicated paths show intended information flow. New or contradictory observations trigger a fresh review without rewriting historical evidence.
 
-```mermaid
-flowchart TB
-    subgraph INPUT["01 · Observations and conditions"]
-      direction LR
-      A["Market data<br/>Price · volume · actions"]
-      B["Corporate disclosures<br/>SEC filings · holdings"]
-      C["Macro conditions<br/>Rates · growth · credit"]
-    end
-    A --> Q
-    B --> Q
-    C --> Q
-    Q["02 · Evidence layer<br/>Identity · timestamps · independent checks · missingness"]
-    Q --> V["Business and value<br/>Cash flow · reverse DCF"]
-    Q --> S["Statistical inference<br/>Hypothesis · uncertainty"]
-    Q --> L["Capital and liquidity<br/>Holdings · turnover · impact"]
-    V --> P
-    S --> P
-    L --> P
-    P["03 · Candidate comparison<br/>Invest · hold · benchmark · cash"]
-    P --> R["04 · Independent risk gate<br/>Loss budget · liquidity · concentration · personal constraints"]
-    R --> T["05 · Out-of-time validation<br/>Costs · matched benchmarks · stress · evidence quality"]
-    T --> D{"06 · Deployment eligibility"}
-    D -->|"Evidence missing or limits fail"| N["NO_ACTION<br/>Record blocker and review trigger"]
-    D -->|"All research gates pass"| E["Eligible for paper review<br/>Not automatic execution"]
-    T -.->|"Contradictory evidence"| Q
-```
+The opening architecture figure maps the flow from three distinct observation categories to the evidence layer, shared research models, alternative comparison and risk gates. Unverified inputs must be revisited before deployment.
 
 ## 3. How a decision is derived
 
 The following decision tree is the intended **research eligibility policy**. The present engine implements a conservative negative gate; it does not yet generate eligible live or paper orders.
 
-```mermaid
-flowchart TD
-    A["Define the decision at time t<br/>Capital · horizon · alternatives"] --> B{"Identity, as-of data and<br/>independent evidence sufficient?"}
-    B -->|No| X["NO_ACTION<br/>Record reason; obtain evidence"]
-    B -->|Yes| C{"Business and valuation thesis<br/>consistent with observable conditions?"}
-    C -->|No| X
-    C -->|Yes| D{"Incremental expected utility<br/>over benchmark / cash / hold?"}
-    D -->|"Unknown or nonpositive"| X
-    D -->|"Evidence supports"| E{"Risk, liquidity and personal<br/>loss capacity within limits?"}
-    E -->|No| X
-    E -->|Yes| F{"Unseen-data validation and<br/>execution assumptions passed?"}
-    F -->|No| X
-    F -->|Yes| G["Paper-review candidate only"]
-    X --> H["Decision record<br/>Evidence · assumptions · falsifiers · review date"]
-    G --> H
-    H --> I["Evaluate process separately from outcome"]
-    I -.->|"New evidence or invalidated thesis"| A
-```
+![Decision tree: failed or unknown evidence, valuation, comparative utility, risk and validation conditions lead to NO_ACTION](docs/homepage/decision-policy.svg)
 
 The policy is deliberately asymmetric: it is easy to reject an opportunity, hard to establish a justified advantage. A statistical model may estimate an advantage but cannot override a failed evidence or risk condition. A Kelly allocation is meaningful only conditional on credible probability and payoff estimates; synthetic stress tests are not a real-security sizing model.
 
@@ -96,6 +56,23 @@ The policy is deliberately asymmetric: it is easy to reject an opportunity, hard
 | Liquidity has a cost | Test downside and impact proxies; require spread/depth and execution evidence before claiming tradeability. |
 | Risk comes first | Hold risk limits fixed and compare actual exposure, tail estimates, passive breaches, costs and net results. |
 | Outcomes are noisy | Use time-ordered tests, uncertainty, negative results and independent references. No parameter selection on the inspected holdout. |
+
+### Worked example — Microsoft, 31 December 2024
+
+![Microsoft historical DCF sensitivity: 341.36, 261.99 and 211.66 USD per share](docs/homepage/microsoft-valuation.svg)
+
+This is an actual **historical research result** from [EXP-004](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/results.json), not a current quote or an investment recommendation.
+
+| Step | Evidence and judgment |
+| --- | --- |
+| Observe | Historical risk-free-rate proxy 4.55%; price-only beta 1.184; reported common shares 7.435 billion. |
+| Model | Change the assumed equity risk premium from 3.5% to 5.0% to 6.5%; scenario values are $341.36, $261.99 and $211.66 per share. |
+| Challenge | Terminal value accounts for 70.48%–79.89% of enterprise value; valuation is highly assumption-sensitive. |
+| Compare | The separate matched-risk strategy experiment shows no reliable advantage; all three HAC intervals include zero. |
+| Veto | Independent quote reconciliation, complete corporate actions, historical as-of financial vintages and prospective validation are not established. |
+| Decide | **BLOCKED / NO_ACTION**. Record the missing evidence rather than manufacture a buy signal. |
+
+A second example tests the owner's market-activity hypothesis: in 72 company-month observations, unusually active declines (7) underperformed ordinary declines (12) by 1.66 percentage points on the defined subsequent relative-return measure; the bootstrap interval was −5.66 to +2.19 points. The hypothesis is **not established**, not silently discarded. [Read the frozen protocol and limitations](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md).
 
 ## 4. What distinguishes this research
 
