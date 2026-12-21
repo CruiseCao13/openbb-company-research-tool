@@ -1,0 +1,46 @@
+name: Offline financial kernel
+on:
+  pull_request:
+  push:
+    paths:
+      - "openbb_company_research_tool/**"
+      - "research/core/**"
+      - "research/verification.py"
+      - "pyproject.toml"
+      - ".github/workflows/kernel.yml"
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install a minimal wheel outside the checkout
+        run: |
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/artifacts" .
+          python -m venv "$RUNNER_TEMP/offline"
+          cd "$RUNNER_TEMP"
+          offline/bin/python -m pip install artifacts/*.whl
+          offline/bin/python -m pip check
+          offline/bin/python -I "$GITHUB_WORKSPACE/validation/wheel_smoke.py" "$GITHUB_WORKSPACE/examples/verify-returns.json"
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check formula contracts and independent calculations
+        run: |
+          python -m pip install -r requirements-review.txt pytest
+          if ! command -v Rscript >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends r-base-core
+          fi
+          python -m pytest -q validation/test_kernel_imports.py validation/test_metric_contracts.py validation/test_verification.py
+          Rscript --version

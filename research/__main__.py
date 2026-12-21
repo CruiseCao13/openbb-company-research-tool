@@ -37,6 +37,11 @@ def outside_checkout(value):
 
 
 def main(argv=None):
+    import sys
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] in (["verify"], ["capabilities"], ["schema"]) or not EXP004.is_dir():
+        from openbb_company_research_tool.__main__ import main as offline
+        return offline(args)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="show published research status (not a signal)")
