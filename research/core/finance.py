@@ -119,11 +119,43 @@ def risk(wealth, sessions, *, periods_per_year=252, annual_rf=0.0, annual_target
                 diagnostics=diagnostics)
 
 
+def _valuation_vector(value):
+    # Inspect sequences before NumPy promotes a mixed [float, True] to float.
+    if isinstance(value, (list, tuple)) and any(
+            isinstance(x, (bool, np.bool_)) or not isinstance(x, Real) for x in value):
+        raise ValueError("expected real numbers in a single dimension")
+    data = np.asarray(value)
+    if data.ndim > 1 or not data.size or data.dtype.kind not in "iuf" or np.ma.isMaskedArray(value):
+        raise ValueError("expected a scalar or a nonempty numeric vector")
+    with np.errstate(over="raise", invalid="raise"):
+        data = data.astype(float, copy=False)
+    if not np.isfinite(data).all():
+        raise ValueError("nonfinite valuation input")
+    return data
+
+
+def _scenarios(*values):
+    # Reject silent Cartesian products and positional joins of different labels.
+    indices = [v.index for v in values if isinstance(v, pd.Series)]
+    if any(not idx.is_unique or len(idx.dropna()) != len(idx) or not idx.equals(indices[0])
+           for idx in indices):
+        raise ValueError("scenario labels must be complete, unique and aligned")
+    arrays = [_valuation_vector(v) for v in values]
+    if len({len(v) for v in arrays if v.ndim}) > 1:
+        raise ValueError("scenario vectors must be the same length")
+    return np.broadcast_arrays(*arrays)
+
+
 def wacc(equity_cost, debt_cost, debt_weight, tax):
-    inputs = np.stack(np.broadcast_arrays(equity_cost, debt_cost, debt_weight, tax))
-    if not np.isfinite(inputs).all() or (inputs < 0).any() or (inputs > 1).any():
+    """Scalar or paired scenarios. Inputs are fractions and debt cost is pre-tax."""
+    e, d, w, t = _scenarios(equity_cost, debt_cost, debt_weight, tax)
+    if any(((x < 0) | (x > 1)).any() for x in (e, d, w, t)):
         raise ValueError("invalid cost, weight or tax")
-    return equity_cost * (1 - debt_weight) + debt_cost * debt_weight * (1 - tax)
+    costs = e * (1 - w) + d * w * (1 - t)
+    for value in (equity_cost, debt_cost, debt_weight, tax):
+        if isinstance(value, pd.Series):
+            return pd.Series(costs, index=value.index)
+    return costs
 
 
 def _discount(cash, growth, rate, terminal, years):
@@ -149,8 +181,8 @@ def dcf(cash, growth, rate, terminal, *, years=5):
     years = _positive_period_count(years, "years")
     if years > 1000:
         raise ValueError("explicit horizon exceeds 1000 years")
-    g = np.asarray(growth, dtype=float)
-    return _discount(cash, g, rate, terminal, years)
+    f, g, k, t = _scenarios(cash, growth, rate, terminal)
+    return _discount(f, g, k, t, years)
 
 
 def dcf_path(cash, growth_path, rate, terminal, *, cash_flow, discount_basis,
@@ -160,11 +192,11 @@ def dcf_path(cash, growth_path, rate, terminal, *, cash_flow, discount_basis,
         raise ValueError("cash flow and discount basis do not match")
     if cash_units not in ("nominal", "real") or cash_units != rate_units:
         raise ValueError("nominal/real bases do not match")
-    path = np.asarray(growth_path)
-    if (path.ndim != 1 or path.dtype.kind not in "iuf" or not 1 <= len(path) <= 1000
-            or any(isinstance(x, bool) or not isinstance(x, Real) for x in (cash, rate, terminal))):
-        raise ValueError("one numeric path of 1 to 1000 annual rates required")
-    value, tv = _discount(cash, path, rate, terminal, None)
+    path = _valuation_vector(growth_path)
+    f, k, t = (_valuation_vector(x) for x in (cash, rate, terminal))
+    if path.ndim != 1 or len(path) > 1000 or any(x.ndim for x in (f, k, t)):
+        raise ValueError("scalar inputs and one path of 1 to 1000 annual rates required")
+    value, tv = _discount(f, path, k, t, None)
     return dict(value=float(value), discounted_terminal=float(tv), years=len(path),
                 claim="enterprise" if cash_flow == "FCFF" else "equity")
 

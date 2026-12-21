@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from research.core.business import implied_growth
-from research.core.finance import dcf, dcf_path, path_metrics, risk, tail_loss
+from research.core.finance import dcf, dcf_path, path_metrics, risk, tail_loss, wacc
 from research.core.math import periodic_rate, period_returns, sharpe_ratio
 
 
@@ -81,3 +81,36 @@ def test_currency_rescaling_leaves_metrics_invariant():
                             annual_target=.01, confidence=.975)[0]
     for scale in (1e-6, 1e5):
         assert values(path * scale) == pytest.approx(values(path), abs=2e-12)
+
+
+@pytest.mark.parametrize("bad", [True, np.bool_(True), [0.10, True], [0.1, np.bool_(False)],
+                                 "0.1", 0.1j, np.nan, np.inf, [], [[0.1], [0.2]],
+                                 np.ma.array([0.1, 0.2], mask=[False, True])])
+def test_valuation_rejects_coercion_and_ambiguous_shapes(bad):
+    with pytest.raises(ValueError):
+        wacc(bad, .05, .4, .25)
+    with pytest.raises(ValueError):
+        dcf(100., bad, .1, .02)
+    with pytest.raises(ValueError):
+        dcf_path(100., bad, .1, .02, cash_flow="FCFE", discount_basis="cost_of_equity",
+                 cash_units="nominal", rate_units="nominal")
+
+
+def test_scenario_pairs_respect_labels_and_scalar_broadcasting():
+    assert wacc([.1, .2], .05, .4, [.25, .25]) == pytest.approx([.075, .135], abs=1e-15)
+    series = pd.Series([.1, .2], index=["base", "high"])
+    with pytest.raises(ValueError, match="labels"):
+        wacc(series, series[::-1], .4, .25)
+    with pytest.raises(ValueError, match="labels"):
+        dcf(100, series, series[::-1], 0.)
+    indexed = series.set_axis(pd.MultiIndex.from_tuples([("A", 1), ("B", 1)]))
+    assert wacc(indexed, .05, .4, .25).index.equals(indexed.index)
+    with pytest.raises(ValueError, match="labels"):
+        dcf(100, indexed.set_axis(pd.MultiIndex.from_tuples([("A", 1), ("B", None)])), .1, 0.)
+    with pytest.raises(ValueError, match="length"):
+        dcf([100, 120], [.05], .1, 0.)
+    with pytest.raises(FloatingPointError):
+        dcf(1e308, .1, .1, 0.)
+    # A rate exactly equal to terminal growth is inadmissible even in one scenario.
+    with pytest.raises(ValueError):
+        dcf(100, .1, [.02, .1], .02)

@@ -46,11 +46,12 @@
   {
     "id": "extremes",
     "priority": 0,
-    "status": "READY",
+    "status": "VERIFIED",
     "objective": "Check finite-number and type contracts in WACC, discounting and explicit paths. Test mixed booleans, overflow and dimensional errors without mutating historical outcomes.",
     "requires": [
       "definitions"
-    ]
+    ],
+    "evidence": "validation/test_metric_contracts.py"
   },
   {
     "id": "action-ledger",
