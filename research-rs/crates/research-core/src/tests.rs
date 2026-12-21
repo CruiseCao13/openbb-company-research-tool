@@ -8,7 +8,8 @@ use crate::provider::{discover_repo_root, discover_repo_root_from, resolve_provi
 use crate::run_folder::RunFolder;
 use crate::types::{
     AiSelfReview, CheckStatus, CompanyProfile, CompanyUnderstanding, Confidence,
-    FinancialInterpretation, PricePoint, ProviderPayload, ResearchBlueprint, RunContext, StatementRow,
+    FinancialInterpretation, PricePoint, ProviderPayload, ResearchBlueprint, RunContext,
+    StatementRow,
 };
 use crate::validation::{
     apply_framework_challenge_guard, detect_wrong_framework_conflicts, has_space_lunar_identity,
