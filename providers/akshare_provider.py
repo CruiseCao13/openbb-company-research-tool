@@ -18,7 +18,7 @@ import math
 import os
 import signal
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from provider_provenance import record_source
 from history_contract import SHORT_HISTORY_OBSERVATIONS, history_errors, provider_number, record_history_scope
@@ -344,6 +344,16 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
     # contaminate another price basis or prevent fallback.
     candidates = []
     diagnostics = []
+    # This is a coarse fallback trigger, not exchange-session verification.
+    cutoff = datetime.now(timezone.utc).date() - timedelta(days=10)
+
+    def recent(candidate):
+        rows = candidate["price_history"]
+        try:
+            return bool(rows) and cutoff <= date.fromisoformat(rows[-1]["date"]) <= datetime.now(timezone.utc).date()
+        except (ValueError, TypeError, KeyError):
+            return False
+
     for name, fetch in (("sina", _fetch_price_history_sina), ("eastmoney", _fetch_price_history_eastmoney)):
         candidate = deepcopy(payload)
         try:
@@ -356,12 +366,14 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
         failures = history_errors(rows)
         diagnostics.append(f"{name}_price_candidate: rows={len(rows)}; errors={','.join(failures) or 'none'}")
         candidates.append((candidate, failures))
-        if not failures and len(rows) >= SHORT_HISTORY_OBSERVATIONS:
+        if not failures and len(rows) >= SHORT_HISTORY_OBSERVATIONS and recent(candidate):
             break
     valid = [candidate for candidate, failures in candidates if not failures]
     # Prefer the largest valid observed series; never splice suppliers.
     options = valid or [candidate for candidate, _ in candidates]
-    chosen = max(options, key=lambda candidate: len(candidate["price_history"]))
+    chosen = max(options, key=lambda candidate: (recent(candidate), len(candidate["price_history"])))
+    if not recent(chosen):
+        diagnostics.append("price_history_stale_or_future_observed_end; market calendar coverage unverified")
     payload.update(chosen)
     payload["metadata"]["data_quality_warnings"].extend(diagnostics)
 
@@ -705,4 +717,5 @@ def _fetch_with_akshare_package(ticker: str) -> dict[str, Any]:
     payload["metadata"]["provider_adapter"] = "akshare_package"
     payload["metadata"]["source"] = "AKShare package"
     return payload
+
 

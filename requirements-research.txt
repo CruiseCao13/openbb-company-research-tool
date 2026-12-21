@@ -1,0 +1,7 @@
+# Dedicated first-dataset experiment dependencies; tested direct versions.
+exchange-calendars==4.11.1
+yfinance==0.2.66
+pandas==2.2.3
+pyarrow==21.0.0
+pydantic>=2,<3
+

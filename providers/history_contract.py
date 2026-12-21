@@ -83,6 +83,9 @@ def history_errors(rows):
         errors.append("price_history_insufficient_observations")
     previous = None
     for row in rows:
+        if not isinstance(row, dict):
+            errors.append("price_history_invalid_record")
+            continue
         try:
             PriceObservation.model_validate(row)
         except ValidationError as exc:
@@ -100,3 +103,4 @@ def history_errors(rows):
         except (TypeError, ValueError):
             errors.append("price_history_invalid_date")
     return sorted(set(errors))
+
