@@ -185,3 +185,26 @@ def test_review_block_must_be_pinned_and_cannot_repeat_an_issuer_day(tmp_path):
         pd.DataFrame(dict(cik=["test"],day=["2017-01-01"])).to_parquet(tmp_path/name/"candidates.parquet")
     with pytest.raises(ValueError,match="overlapping"):
         check_population(tmp_path)
+
+
+def test_missing_8k_detail_is_not_a_negative_earnings_label():
+    from gate_review import label
+    assert label(0,0,0)=="no_nearby_filing"
+    assert label(0,1,2)=="unknown_item"
+    assert label(0,0,1)=="other_8k"
+    assert label(1,1,2)=="results_item"
+
+
+def test_breach_date_requires_complete_reconciled_path():
+    from gate_review import limits
+    from types import SimpleNamespace
+    x = pd.DataFrame(dict(day=pd.bdate_range("2017-01-03",periods=21),stock=[-.06]+[0.]*20,
+                          market=[0.]*21,cash=[0.]*21))
+    a = SimpleNamespace(end=str(x.day.iloc[-1].date()),stock_weight=.1,market_weight=0.,
+                        cost=0.,worst_contribution=.006,miss=True)
+    assert limits(a,x)==x.day.iloc[0]
+    with pytest.raises(ValueError):
+        limits(a,x.iloc[1:])
+    a.miss=False
+    with pytest.raises(ValueError):
+        limits(a,x)

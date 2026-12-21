@@ -93,6 +93,9 @@ for tier in TIERS:
     PLAN["close_"+tier] = (tuple(tier+"_"+y for y in YEARS)+("pool_verify","vintages"),
         "closeout.py score.py confirm.py extension.R ../../docs/runtime/"+tier+"-lock.json")
 PLAN["roster_totals"] = (("close_tier1","close_tier2","issue_scope"),"closeout.py")
+PLAN["breach_dates"] = (("roster_totals","primary_clocks","filing_index","master"),"gate_review.py")
+PLAN["statement_gaps"] = (("statement_review","fundamentals"),"gate_review.py census.py")
+PLAN["exit_coverage"] = (("notice_scope",),"gate_review.py")
 
 
 def digest(path):
@@ -342,6 +345,15 @@ def child(name, tmp):
     elif name=="roster_totals":
         import closeout
         result = closeout.totals(DATA,tmp)
+    elif name=="breach_dates":
+        import gate_review
+        result = gate_review.events(DATA,tmp)
+    elif name=="statement_gaps":
+        import gate_review
+        result = gate_review.missing_facts(DATA,RAW,tmp)
+    elif name=="exit_coverage":
+        import gate_review
+        result = gate_review.exits(DATA,RAW,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
