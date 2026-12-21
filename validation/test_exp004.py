@@ -92,7 +92,8 @@ def test_vintage(tmp_path):
     assert observable(df, "2024-10-01").level.item() == 2
 
 
-def test_future_changes_never_select_targets(tmp_path):
+@pytest.mark.parametrize("reserve", [0.0, 0.2])
+def test_future_changes_never_select_targets(tmp_path, reserve):
     ix = pd.bdate_range(end="2022-12-30", periods=135).append(
         pd.bdate_range("2023-01-03", periods=12)
     )
@@ -102,7 +103,7 @@ def test_future_changes_never_select_targets(tmp_path):
     )
 
     def get():
-        replay({k: frame for k in "ABC"}, tmp_path)
+        replay({k: frame for k in "ABC"}, tmp_path, reserve=reserve)
         return pd.read_json(tmp_path / "decisions.jsonl", lines=True)
 
     a = get()
@@ -111,3 +112,16 @@ def test_future_changes_never_select_targets(tmp_path):
     assert a.target.tolist() == b.target.tolist()
     assert a.p_up.tolist() == b.p_up.tolist()
     assert not a.end_nav.equals(b.end_nav)
+
+
+def test_reserve_targets_do_not_relax_hard_limits(win):
+    from research.experiments.exp004.ledger import LIMIT
+
+    for reserve in (0.0, 0.1, 0.2, 0.3):
+        plans = win.plans([True, False, True], reserve=reserve)
+        for w in plans.values():
+            assert np.all(win.risk(w) <= LIMIT * (1 - reserve) + 1e-10)
+            assert not breaches(win.risk(w))
+    for bad in (-0.1, 1, np.nan, True):
+        with pytest.raises(ValueError):
+            win.fit(np.full(3, .25), reserve=bad)

@@ -864,15 +864,7 @@ fn write_sample_gallery() -> Result<()> {
     let samples = samples_dir()?;
     fs::create_dir_all(&samples)?;
     let mut rows = String::new();
-    let sample_tickers = [
-        "AAPL",
-        "GOOGL",
-        "CAT",
-        "ISRG",
-        "AMD",
-        "600519.SH",
-        "000001.SZ",
-    ];
+    let sample_tickers = ["AAPL", "GOOGL", "CAT", "ISRG", "AMD"];
     for ticker in sample_tickers {
         let dir = samples.join(ticker);
         let status = if dir.exists() {
@@ -890,7 +882,7 @@ fn write_sample_gallery() -> Result<()> {
     write_if_changed(&samples.join("index.html"), &html)?;
     write_if_changed(
         &samples.join("README.md"),
-        "# v5 Sample Gallery\n\nOpen `index.html` for the static sample gallery. Samples are generated reports and dashboards used to inspect product quality, not investment advice.\n\nExpected showcase names: AAPL, GOOGL, CAT, ISRG, AMD, 600519.SH, and 000001.SZ. A sample may be marked missing until its run has been generated and copied into this folder.\n",
+        "# v5 Sample Gallery\n\nOpen `index.html` for the static sample gallery. Samples are generated reports and dashboards used to inspect product quality, not investment advice.\n\nExpected showcase names: AAPL, GOOGL, CAT, ISRG and AMD. A sample may be marked missing until its run has been generated and copied into this folder.\n",
     )?;
     println!("Sample gallery: {}", samples.join("index.html").display());
     Ok(())

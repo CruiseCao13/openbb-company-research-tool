@@ -80,3 +80,10 @@ Follow [the research and decision science roadmap](docs/roadmap/research-and-dec
   data gates, passive risk breaches and independent prospective evidence
   over new metrics or more experimental directories.
 - Follow [the integration architecture](docs/architecture/research-core.md).
+
+Do not reintroduce the retired generated A-share sample directories.
+Retain their pinned historical archive and the core provider regression
+tests. Risk-reserve sensitivity must keep hard limits unchanged, publish
+all predeclared scenarios and remain retrospective until independently
+validated. Do not select a buffer by maximizing outcomes on the inspected
+panel.

@@ -69,3 +69,36 @@ and 12 ordinary declines. High minus ordinary averaged -1.66 percentage
 points, percentile interval [-5.66, 2.19], with 4999 defined resamples.
 The remaining 53 observations were not declines. Historical data and a
 selected panel cannot establish a generalizable trading advantage.
+
+## Risk reserve sensitivity (retrospective, not a chosen policy)
+
+Keep the original EXP-004 hard limits and frozen published output. Compare
+four fixed target reserves: 0%, 10%, 20%, 30% of each limit. Use the existing
+monthly eligibility and unified fee-aware ledger; scale only the target
+limits. Count actual breaches against the original hard limits at the close
+after updating the risk window. Report all scenarios, both active and capped
+basket, net return, fees and exposure. Do not select a reserve using these
+previously inspected observations. No intraday proof, no guarantee against
+gaps, no prospective risk validation.
+
+    python -m research assess --snapshot "$SNAPSHOT" --external "$EXT" --output "$NEW" --review-risk
+
+Private per-session ledgers remain outside the checkout. The original
+EXP-004 replay with the default zero reserve must reproduce exactly.
+
+Historical results from the same 502 sessions (active / capped basket):
+
+| Target reserve | Close-update breach days | Net return (active / basket) | Mean gross exposure (active / basket) |
+| --- | ---: | ---: | ---: |
+| 0% | 248 / 272 | 50.93% / 55.86% | 38.52% / 38.80% |
+| 10% | 0 / 0 | 44.99% / 49.24% | 34.67% / 34.92% |
+| 20% | 0 / 0 | 39.25% / 42.87% | 30.81% / 31.04% |
+| 30% | 0 / 0 | 33.70% / 36.74% | 26.96% / 27.16% |
+
+All arms had zero post-rebalance hard-limit breaches. These are observed
+close marks (not continuous control); lower exposure changes both return
+and loss opportunity. The active arm trailed its capped fixed basket at
+all four reserves. No reserve was selected; next acceptance requires an
+untouched sample and realistic execution/friction. The local replay used
+the earlier EXP-004 external capture (Q2 holdings file absent, so only
+one manager disclosure was available); no institutional flow claim.

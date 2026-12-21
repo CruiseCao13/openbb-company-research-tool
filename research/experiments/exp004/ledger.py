@@ -35,12 +35,15 @@ class Window:
             ]
         )
 
-    def fit(self, w):
-        return w / max(1.0, max(self.risk(w) / LIMIT))
+    def fit(self, w, *, reserve=0.0):
+        # A buffer changes target thresholds, never hard risk limits.
+        if isinstance(reserve, (bool, np.bool_)) or not np.isfinite(reserve) or not 0 <= reserve < 1:
+            raise ValueError("risk reserve must be a fraction in [0, 1)")
+        return w / max(1.0, max(self.risk(w) / (LIMIT * (1 - reserve))))
 
-    def plans(self, eligible):
-        a = self.fit(0.25 * np.asarray(eligible, float))
-        b = self.fit(np.full(3, 0.25))
+    def plans(self, eligible, *, reserve=0.0):
+        a = self.fit(0.25 * np.asarray(eligible, float), reserve=reserve)
+        b = self.fit(np.full(3, 0.25), reserve=reserve)
         result = {"active": a, "fixed_capped": b, "cash": np.zeros(3)}
         for idx, kind in [(1, "gross"), (2, "joint")]:
             x, y = self.risk(a)[idx], self.risk(b)[idx]

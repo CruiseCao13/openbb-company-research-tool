@@ -11,6 +11,41 @@ from research.experiments.exp004.evidence import corroborate, verify
 
 CUTOFF = "2024-12-31T21:00:00+00:00"
 
+# Fixed sensitivity grid; no winner selection on retrospective data.
+RISK_RESERVES = (0.0, 0.10, 0.20, 0.30)
+
+
+def compare_risk_reserves(frames, out):
+    """Reuse the EXP-004 ledger. No change to hard limits or base protocol."""
+    from research.experiments.exp004.study import replay
+
+    outcomes = []
+    for reserve in RISK_RESERVES:
+        path = out / f"reserve_{int(reserve * 100):02d}"
+        path.mkdir(parents=True, exist_ok=False)
+        result = replay(frames, path, reserve=reserve)
+        arms = {}
+        for name in ("active", "fixed_capped"):
+            model = result["models"][name]
+            arms[name] = {
+                "net": model["net"],
+                "fees": model["fees"],
+                "mean_gross": model["mean_gross"],
+                "close_drawdown": model["close_drawdown"],
+                "post_breaches": model["breach_counts"]["post"],
+                "close_updated_breaches": model["breach_counts"]["updated"],
+                "close_updated_by_limit": model["by_limit"]["updated"],
+            }
+        outcomes.append({"reserve": reserve, "days": result["days"], **arms})
+    return {
+        "scope": "retrospective sensitivity; same previously inspected three-stock panel",
+        "hard_limits": dict(zip(KEYS, LIMIT)),
+        "selected_reserve": None,
+        "continuous_risk_validated": False,
+        "execution_allowed": False,
+        "outcomes": outcomes,
+    }
+
 
 def screen(company, market, checks, prior, position):
     flags = []
@@ -38,7 +73,7 @@ def screen(company, market, checks, prior, position):
     return flags
 
 
-def evaluate(snapshot, external, out):
+def evaluate(snapshot, external, out, *, review_risk=False):
     frames, gate, load = inputs(snapshot)
     if gate["execution_allowed"] is not False or gate["research_ready"] is not False:
         raise ValueError("offline evidence gate required")
@@ -117,8 +152,10 @@ def evaluate(snapshot, external, out):
             action="NO_ACTION",
         )
     result["trailing_252_correlation"] = metrics["correlation"]
-    payload = json.dumps(result, allow_nan=False, indent=2) + "\n"
     out.mkdir(parents=True, exist_ok=False)
+    if review_risk:
+        result["risk_reserve_review"] = compare_risk_reserves(frames, out / "risk_review")
+    payload = json.dumps(result, allow_nan=False, indent=2) + "\n"
     (out / "decision.json").write_text(payload)
     pd.DataFrame(events).to_csv(out / "activity.csv", index=False)
     return result

@@ -46,6 +46,7 @@ def main(argv=None):
         cmd.add_argument("--snapshot", required=True, type=outside_checkout)
         cmd.add_argument("--external", type=outside_checkout)
         cmd.add_argument("--output", required=True, type=outside_checkout)
+    assess.add_argument("--review-risk", action="store_true", help="compare fixed risk reserve scenarios offline")
     run.add_argument("--verify", action="store_true", help="require exact published aggregates")
     args = parser.parse_args(argv)
     if args.command == "status":
@@ -62,7 +63,7 @@ def main(argv=None):
             parser.error("output must not be inside an evidence input directory")
     if args.command == "assess":
         from research.core.decision import evaluate
-        result = evaluate(args.snapshot, args.external, args.output)
+        result = evaluate(args.snapshot, args.external, args.output, review_risk=args.review_risk)
         print(json.dumps({"asof": result["asof"], "action": result["action"],
                           "execution_allowed": False, "diagnostic": result["activity_diagnostic"],
                           "flags": {s: row["flags"] for s, row in result["companies"].items()}}, indent=2))

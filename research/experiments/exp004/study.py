@@ -96,7 +96,7 @@ def decompose(df, ref):
     return result
 
 
-def replay(prices, root):
+def replay(prices, root, *, reserve=0.0):
     bars = {n: index_bars(f) for n, f in prices.items()}
     op = pd.DataFrame({s: b.Open for s, b in bars.items()})
     cl = pd.DataFrame({s: b.Close for s, b in bars.items()})
@@ -121,7 +121,7 @@ def replay(prices, root):
             signal_es = window.individual.copy()
             eligible = (signal > 0) & (window.individual <= 0.06)
             signal_at = dates[t].date().isoformat()
-        plans = window.plans(eligible)
+        plans = window.plans(eligible, reserve=reserve)
         opening = opens[t + 1]
         final = t + 2 == len(dates)
         end = closes[t + 1] if final else opens[t + 2]

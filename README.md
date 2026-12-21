@@ -9,7 +9,7 @@ A reproducible Python research engine for testing financial hypotheses with hist
 > Research prototype — not a validated investment strategy or trading system.
 > All decisions are **BLOCKED / NO_ACTION**; live trading is prohibited. No brokerage connection or orders.
 
-[Architecture](docs/architecture/research-core.md) · [Research methods](research/experiments/exp004/METHODS.md) · [Published results](research/experiments/exp004/results.json) · [Legacy CLI](README.v5.md)
+[Architecture](docs/architecture/research-core.md) · [Decision evidence](research/DECISION.md) · [Research methods](research/experiments/exp004/METHODS.md) · [Published results](research/experiments/exp004/results.json) · [Legacy CLI](README.v5.md)
 
 ## What the system does
 
@@ -73,6 +73,8 @@ Reproduce the full experiment with the original **private** EXP-001 snapshot and
 
 ```bash
 python -m research replay --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$OUT" --verify
+# Use a different new output directory for assessment.
+python -m research assess --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$ASSESS" --review-risk
 ```
 
 Verification compares both aggregate JSON outputs byte-for-byte with the committed results. Original data is not included in this repository; do not redistribute third-party quote data or private files. Versions, assumptions and replay limits are in [METHODS.md](research/experiments/exp004/METHODS.md). A public test run is not the full private replay.
@@ -94,7 +96,7 @@ tests/               Regression and entry-point tests
 docs/architecture/   Contracts, component ownership and retirement plan
 ```
 
-The older imports and CLI remain compatible; existing experiments continue to use their original protocol. A-share adapters, UI/report expansion and AI report scoring are outside the new research roadmap. See the [scope and migration decision](docs/architecture/research-core.md).
+The older imports and CLI remain compatible; existing experiments continue to use their original protocol. A-share generated showcase reports are retired from the active checkout; historical artifacts are archived by commit. A-share adapters, UI/report expansion and AI report scoring are outside the new research roadmap. See the [scope and migration decision](docs/architecture/research-core.md).
 
 ## Next acceptance gates
 

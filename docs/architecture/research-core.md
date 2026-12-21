@@ -65,3 +65,13 @@ CI validates the integration. Keep the main branch protection enabled.
 Private data stays outside the checkout. CI tests only public material;
 private replay is a separately recorded test. No further indicators should
 be added ahead of these gates.
+
+## Retired generated artifacts
+
+The 100 generated A-share sample files (72 for 000001.SZ, 28 for
+600519.SH) are removed from the active checkout, not from Git history.
+Their contents remain at the pinned [historical sample archive](https://github.com/CruiseCao13/openbb-company-research-tool/tree/247d34ba050c9fbce921364938516edfbdf1ed7c/reports/samples).
+The legacy sample gallery, its generator, and its artifact-link assertions
+now distinguish active US samples from archived A-share examples. Existing
+provider, report generation and mathematical tests remain; the old
+A-share providers are compatibility-only (no new work).

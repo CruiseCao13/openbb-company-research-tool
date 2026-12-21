@@ -46,3 +46,7 @@ data/processed/*
 .env.*
 !.env.example
 *.log
+
+# Retired generated A-share samples; historical archives remain in Git.
+reports/samples/600519.SH/
+reports/samples/000001.SZ/

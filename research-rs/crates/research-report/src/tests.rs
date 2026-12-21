@@ -561,7 +561,7 @@ fn docs_history_v2_v4_exists() {
 }
 
 #[test]
-fn legacy_v5_readme_has_us_and_cn_sample_gallery() {
+fn legacy_v5_readme_has_us_sample_gallery_and_archived_cn_examples() {
     let readme = include_str!("../../../../README.v5.md");
     for needle in [
         "## v5 Sample Gallery",
@@ -569,9 +569,9 @@ fn legacy_v5_readme_has_us_and_cn_sample_gallery() {
         "reports/samples/GOOGL/dashboard.html",
         "reports/samples/CAT/metadata/research_blueprint.json",
         "reports/samples/AMD/metadata/ai_usage.json",
-        "reports/samples/600519.SH/report/600519.SH_research_report.md",
-        "reports/samples/000001.SZ/dashboard.html",
         "local fallback sample",
+        "247d34ba050c9fbce921364938516edfbdf1ed7c/reports/samples/600519.SH",
+        "247d34ba050c9fbce921364938516edfbdf1ed7c/reports/samples/000001.SZ",
     ] {
         assert!(readme.contains(needle), "README missing {needle}");
     }
@@ -644,20 +644,6 @@ fn legacy_v5_readme_links_existing_v5_samples() {
         "reports/samples/AMD/metadata/research_blueprint.json",
         "reports/samples/AMD/metadata/ai_usage.json",
         "reports/samples/AMD/self_review/ai_self_review.md",
-        "reports/samples/600519.SH/report/600519.SH_research_report.md",
-        "reports/samples/600519.SH/dashboard.html",
-        "reports/samples/600519.SH/report/600519.SH_research_report.pdf",
-        "reports/samples/600519.SH/metadata/company_understanding.json",
-        "reports/samples/600519.SH/metadata/research_blueprint.json",
-        "reports/samples/600519.SH/metadata/ai_usage.json",
-        "reports/samples/600519.SH/self_review/ai_self_review.md",
-        "reports/samples/000001.SZ/report/000001.SZ_research_report.md",
-        "reports/samples/000001.SZ/dashboard.html",
-        "reports/samples/000001.SZ/report/000001.SZ_research_report.pdf",
-        "reports/samples/000001.SZ/metadata/company_understanding.json",
-        "reports/samples/000001.SZ/metadata/research_blueprint.json",
-        "reports/samples/000001.SZ/metadata/ai_usage.json",
-        "reports/samples/000001.SZ/self_review/ai_self_review.md",
     ] {
         assert!(repo.join(path).exists(), "sample link missing: {path}");
     }
@@ -666,6 +652,10 @@ fn legacy_v5_readme_links_existing_v5_samples() {
 #[test]
 fn legacy_v5_readme_sample_links_exist() {
     legacy_v5_readme_links_existing_v5_samples();
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../");
+    for symbol in ["600519.SH", "000001.SZ"] {
+        assert!(!repo.join("reports/samples").join(symbol).exists());
+    }
 }
 
 #[test]
