@@ -47,10 +47,13 @@ For any significant task, document investigated solutions, selected upstream (or
 
 ## Ordered backlog
 
-- P0: math correctness (rolling return, Sortino, Sharpe and Information Ratio definitions); Python regression CI; actual-provider provenance and truthful fallback; remove fixed history truncation without breaking the report contract; point-in-time financial statements; cache/validation checks.
-- P1: versioned Parquet/DuckDB research datasets; DCF/reverse DCF, sensitivity and Monte Carlo valuation; Value, Quality, Momentum research; time-series baselines and walk-forward backtesting.
-- P2: constrained portfolio risk and stress scenarios; probability calibration and decision journals; performance attribution; paper-trading ledger and reconciliation.
-- Implement one narrow change per round. Do not advance a dependent phase before prerequisite evidence and tests pass. Avoid claiming milestones deliver predictive performance.
+Follow [the research and decision science roadmap](docs/roadmap/research-and-decision-science.md). P0 data and independent risk work may proceed in parallel. Prioritize independent upstream quote reconciliation, full corporate-action/total-return validation, historical PIT fundamentals, evidence contracts and deterministic vetoes. P1 statistical inference, Bayesian research, DCF and Monte Carlo, causal identification and strict backtesting require question-specific data acceptance. P2 decision review and paper execution require independent strategy and portfolio/execution risk validation.
+
+- Consolidate related changes into reviewable milestones and demonstrate an end-to-end reproducible result. Do not repeatedly audit or reimplement accepted components absent a concrete regression or changed assumption.
+- Prioritize falsifiable hypotheses and negative cases; do not evaluate progress by test count, report length, commit count or code volume.
+- Freeze PDF, decorative dashboards, report-training and desktop UI expansion. Documentation graphics may communicate verified results and clearly labeled planned architecture without introducing a UI product.
+- Do not advance dependent phases before their prerequisites pass; clearly distinguish an observed result, an unverified assumption and an unavailable capability.
+
 
 ## Required work report
 
