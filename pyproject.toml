@@ -1,28 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "openbb-company-research-tool"
-version = "4.3.0"
-description = "A human-readable, thesis-driven, bilingual first-pass equity research workflow generator."
+version = "4.4.0"
+description = "Offline financial mathematics, analytics and calculation verification."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Cruise Cao" }]
-dependencies = [
-    "openbb",
-    "openbb-yfinance",
-    "yfinance",
-    "pandas",
-    "matplotlib",
-    "plotly",
-    "openai",
-    "pydantic",
-    "rich",
-    "pytest",
-]
+dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3"]
+
+[project.optional-dependencies]
+valuation = ["scipy>=1.11,<2"]
+calendars = ["exchange-calendars>=4.11,<5"]
+providers = ["openbb", "openbb-yfinance", "yfinance"]
+ai = ["openai", "pydantic>=2"]
+visualization = ["matplotlib", "plotly", "rich"]
+legacy = ["yfinance", "matplotlib", "plotly", "pydantic>=2", "rich", "tabulate", "openai"]
+dev = ["pytest>=8", "wheel"]
 
 [project.scripts]
 openbb-research = "openbb_company_research_tool.__main__:main"
 cresearch = "openbb_company_research_tool.__main__:main"
 
-[tool.setuptools.packages.find]
-include = ["openbb_company_research_tool*"]
-exclude = ["data*", "reports*", "examples*", "tests*"]
+[tool.setuptools]
+include-package-data = false
+packages = [
+    "openbb_company_research_tool",
+    "openbb_company_research_tool._reports",
+    "research",
+    "research.core",
+    "research.legacy",
+    "research.execution",
+]
+
+[tool.setuptools.package-dir]
+"openbb_company_research_tool._reports" = "scripts"

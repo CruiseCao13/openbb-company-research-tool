@@ -36,6 +36,7 @@ os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "openbb_
 
 import pandas as pd
 from research_math import drawdown_path, max_drawdown, rolling_return, sortino_ratio
+from research.core.math import period_returns, sample_volatility, sharpe_ratio as arithmetic_sharpe
 import matplotlib
 
 matplotlib.use("Agg")
@@ -625,19 +626,16 @@ def select_price_series(price: pd.DataFrame, field: str) -> pd.Series:
 
 
 def daily_returns(close: pd.Series) -> pd.Series:
-    return close.dropna().pct_change().dropna()
+    """Observed periods only. Never drop a missing close before differencing."""
+    return period_returns(close, expected_index=close.index)
 
 
 def total_return(close: pd.Series) -> float:
-    close = close.dropna()
-    if len(close) < 2:
-        return float("nan")
-    return float(close.iloc[-1] / close.iloc[0] - 1)
+    return rolling_return(close, len(close) - 1) if len(close) >= 2 else float("nan")
 
 
 def cagr(close: pd.Series) -> float:
-    close = close.dropna()
-    if len(close) < 2:
+    if len(close) < 2 or not math.isfinite(total_return(close)):
         return float("nan")
 
     days = (close.index[-1] - close.index[0]).days
@@ -648,13 +646,20 @@ def cagr(close: pd.Series) -> float:
 
 
 def annualized_volatility(close: pd.Series, annualization_days: int = 252) -> float:
-    r = daily_returns(close)
-    if r.empty:
+    if len(close) < 3:
         return float("nan")
-    return float(r.std() * math.sqrt(annualization_days))
+    return sample_volatility(daily_returns(close), annualization_days)
 
 
 def sharpe_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
+    """Legacy input has no independent calendar. Report on supplied observations only."""
+    if len(close) < 3:
+        return float("nan")
+    return arithmetic_sharpe(close, risk_free_rate, annualization_days, expected_index=close.index)
+
+
+def sharpe_cagr_legacy_v1(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252) -> float:
+    """Historical CAGR spread divided by sample volatility. Reproduction only."""
     vol = annualized_volatility(close, annualization_days)
     if vol == 0 or pd.isna(vol):
         return float("nan")

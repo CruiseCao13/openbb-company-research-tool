@@ -1,0 +1,93 @@
+{
+  "source": "synthetic arithmetic fixture",
+  "basis": "raw",
+  "frequency": "daily",
+  "periods_per_year": 252,
+  "annual_rf": 0.04,
+  "annual_target": 0,
+  "confidence": 0.95,
+  "expected_sessions": [
+    "2024-01-02",
+    "2024-01-03",
+    "2024-01-04",
+    "2024-01-05",
+    "2024-01-08"
+  ],
+  "observations": [
+    {
+      "date": "2024-01-02",
+      "close": 100,
+      "dividend": 0,
+      "split_ratio": 1
+    },
+    {
+      "date": "2024-01-03",
+      "close": 50,
+      "dividend": 0,
+      "split_ratio": 2
+    },
+    {
+      "date": "2024-01-04",
+      "close": 55,
+      "dividend": 0,
+      "split_ratio": 1
+    },
+    {
+      "date": "2024-01-05",
+      "close": 49.5,
+      "dividend": 0,
+      "split_ratio": 1
+    },
+    {
+      "date": "2024-01-08",
+      "close": 50,
+      "dividend": 1,
+      "split_ratio": 1
+    }
+  ],
+  "claims": {
+    "total_return": {
+      "value": 0.02,
+      "method": "reinvested_wealth",
+      "unit": "decimal_return",
+      "formula_version": "1.0.0",
+      "parameters": {
+        "basis": "raw",
+        "frequency": "daily"
+      }
+    },
+    "max_drawdown": {
+      "value": -0.05,
+      "method": "running_peak",
+      "unit": "decimal_return",
+      "formula_version": "1.0.0",
+      "parameters": {
+        "basis": "raw",
+        "frequency": "daily"
+      }
+    },
+    "sharpe": {
+      "value": 1.52,
+      "method": "cagr_spread_legacy_v1",
+      "unit": "ratio",
+      "formula_version": "1.0.0",
+      "parameters": {
+        "basis": "raw",
+        "frequency": "daily",
+        "periods_per_year": 252,
+        "annual_rf": 0.04
+      }
+    },
+    "expected_shortfall": {
+      "value": 0.1,
+      "method": "empirical_fractional_tail",
+      "unit": "decimal_loss",
+      "formula_version": "1.0.0",
+      "parameters": {
+        "basis": "raw",
+        "frequency": "daily",
+        "confidence": 0.95
+      }
+    }
+  }
+}

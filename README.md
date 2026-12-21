@@ -1,5 +1,48 @@
 # OpenBB Company Research Tool
 
+## AI-Native Financial Mathematics, Analytics and Verification Engine
+
+Check a historical return or risk calculation from the underlying observations. The engine reports the recomputed value, definition, units, assumptions, input digest and comparison for each claim. The caller supplies the data and interprets the result. The core works offline without a model, vendor account, database or Git checkout.
+
+### Run a verification
+
+Use Python 3.10 or later in a clean environment. Install from this revision or a wheel built from it. Only NumPy and pandas are direct runtime dependencies for the base calculation.
+
+```sh
+python -m pip install .
+cresearch verify < examples/verify-returns.json
+cresearch capabilities
+cresearch schema
+```
+
+`openbb-research` accepts the same commands. With dependencies already installed, `python -m research verify` also works from the checkout. To work completely offline at installation time, supply a wheel directory including dependencies to `pip install --no-index --find-links`.
+
+```python
+import json
+from pathlib import Path
+from openbb_company_research_tool import verify_returns
+
+data = json.loads(Path("examples/verify-returns.json").read_text())
+result = verify_returns(data)
+for metric, check in result["comparisons"].items():
+    print(metric, result["metrics"][metric]["value"], check["status"])
+```
+
+In the [synthetic example](examples/verify-returns.json), a split and cash distribution produce a 2% total return. A claim of −5% drawdown disagrees with the −10% recomputation. The submitted Sharpe uses a different definition. The comparison flags that difference before comparing numbers. Remove `claims` to calculate without comparing.
+
+**Data quality and computation have separate outcomes.** A successful calculation on externally supplied prices remains `LIMITED`. A matching claim says nothing about the authenticity of the inputs, the economic assumptions or future performance. Investment decisions remain with the caller. No broker integration or order authorization.
+
+- [Data, formulas and error handling](docs/architecture/return-risk.md) · [Architecture](docs/architecture/research-core.md) · [Source audit](docs/architecture/kernel-audit.md)
+- [Development rules](AGENTS.md) · [Queue and roadmap](docs/roadmap/research-and-decision-science.md) · [Independent R reference](validation/return_risk.R)
+- Optional extras include `calendars` for daily XNYS, `valuation` for the historical root solver, and `legacy` for earlier report arguments. Python exposes `dcf_path` and `wacc` separately. The JSON verification service currently covers returns and risk. MCP and REST are future work.
+
+### Research archive
+
+The older research protocols, evidence and negative results remain available for reproduction. Historical decision rules apply only to their respective studies. For current development use the architecture and roadmap above.
+
+<details>
+<summary>Earlier scope, study results and compatibility instructions at cda18ec</summary>
+
 ## Evidence-first investing · Quantitative Research & Decision Science Engine
 
 A research system for a deceptively difficult question: **when does available evidence justify committing capital, and when is doing nothing the better decision?**
@@ -188,3 +231,5 @@ The [US historical panel](research/panel/README.md) covers 320 linked issuers. T
 4. Demonstrate portfolio-risk and decision quality under unseen conditions before any paper-execution review.
 
 **Research status: NO_ACTION.** This is a learning and evidence-driven investment research project; it does not provide an investment recommendation or operate a brokerage account.
+
+</details>

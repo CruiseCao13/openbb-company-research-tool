@@ -6,7 +6,7 @@ from math import log1p
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.stats import binomtest
 
-from research.experiments.exp004.kelly import bounded
+from .binary import bounded
 
 
 class BinaryEvidence(BaseModel):

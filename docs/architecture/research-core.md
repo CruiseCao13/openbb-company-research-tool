@@ -1,3 +1,39 @@
+# Financial computing architecture
+
+The installed Python API and JSON CLI share one implementation. All computations accept caller inputs. No production formula consults a model, a provider, a private directory or a Git revision.
+
+```mermaid
+flowchart TD
+    A[Python API] --> C[Validation and calculation interface]
+    B[JSON CLI] --> C
+    F[Future read-only MCP and REST adapters] -.-> C
+    D[Caller or optional data provider] --> E[Normalized observations and provenance]
+    E --> C
+    C --> H[Python financial mathematics]
+    H --> I[Unit, method and claim checks]
+    I --> J[Structured results and diagnostics]
+    R[Independent R verification] -.-> J
+```
+
+| Boundary | Owns | Constraints |
+| --- | --- | --- |
+| `openbb_company_research_tool` | Installed API, stdin, JSON serialization | Both console names route to the same entry point. Legacy ticker arguments explicitly load the old reporting stack. |
+| `research/verification.py` | Schema, input validation, schedule, digest, provenance and typed comparisons | No dynamic formula evaluation or provider retrieval. [Contract](return-risk.md). |
+| `research/core/math.py` and `finance.py` | Periodic returns, rates, risk, share ledger, WACC, enterprise-to-equity bridge, annual discounting | No experiment data, threshold, recommendation or distribution chosen by an AI. |
+| `research/core/activity.py` and `business.py` | Reusable bar functions and bracketed reverse valuation | Data assembly is historical. SciPy loads only for a root. |
+| `research/legacy`, `experiments` and `panel` | Policy assumptions, vetoes, earlier company selection, protocol replay and results | Compatibility aliases may load these on explicit historical calls. Replay needs a source checkout and its original evidence. |
+| `research/statistics`, `valuation`, `risk` and `execution` | Existing studies and accounting primitives | Review and expose individual formulas after isolating assumptions. Study-level APIs remain outside the base verification contract. |
+| `research-rs`, `validation` and `maintenance` | Rust orchestration, independent reference checks and local development state | No second production implementation. No execution path from submitted data into development tasks. |
+
+Preserve `research/finance.py`, `scripts/research_math.py` and `research/decision_gate.py` as adapters. Keep ledger, policy and eligibility checks on historical paths. The compact wheel excludes experimental datasets and replay packages. Its public import is `openbb_company_research_tool`. The bundled `research` namespace remains a compatibility risk when a different distribution already owns that name, so use an isolated environment.
+
+A first-party adapter may retrieve data only on an explicit request. Record instrument identity, point-in-time availability, unit, currency, upstream, transformations and digest before claiming independent verification. Two connectors to one feed count as one source. Never grant a future MCP client unrestricted paths, shell commands, network requests or credentials.
+
+See the [pre-change audit](kernel-audit.md), [active roadmap](../roadmap/research-and-decision-science.md) and [independent import guards](../../validation/test_kernel_imports.py).
+
+<details>
+<summary>Superseded integration design and original historical gates at cda18ec</summary>
+
 # Research core integration and scope
 
 Status: incremental migration from EXP-004 (64b4638). This is a research
@@ -75,3 +111,5 @@ The legacy sample gallery, its generator, and its artifact-link assertions
 now distinguish active US samples from archived A-share examples. Existing
 provider, report generation and mathematical tests remain; the old
 A-share providers are compatibility-only (no new work).
+
+</details>

@@ -3,27 +3,14 @@
 import numpy as np
 import pandas as pd
 from backtesting import Backtest, Strategy
-from research.finance import tail_loss, total_wealth
+from research.finance import tail_loss
+from research.core.activity import index_bars
 from statsmodels.regression.linear_model import OLS
 from statsmodels.stats.multitest import multipletests
 
 from .vintages import SHARES, asof
 
 COST = 0.001
-
-
-def index_bars(frame):
-    # Index units. Ex-date buyers do not collect the overnight distribution.
-    path = 100 * total_wealth(frame, basis="split_adjusted")
-    opening = path.shift(1) * (frame.open + frame.dividend) / frame.close.shift(1)
-    return pd.DataFrame(
-        dict(
-            Open=opening,
-            Close=path,
-            High=np.maximum(opening, path),
-            Low=np.minimum(opening, path),
-        )
-    ).iloc[1:]
 
 
 def budget(mom, es):

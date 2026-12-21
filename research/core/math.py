@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import sys
-from numbers import Integral
+from numbers import Integral, Real
 
 import pandas as pd
 
@@ -74,6 +74,57 @@ def rolling_return(close: pd.Series, trading_days: int, *, expected_index: pd.In
     result = float(prices.iloc[-1]) / float(prices.iloc[0]) - 1
     return result if math.isfinite(result) else float("nan")
 
+def periodic_rate(annual_rate: float, periods_per_year: int) -> float:
+    """Constant compound-equivalent period rate from an effective annual rate."""
+    periods = _positive_period_count(periods_per_year, "periods_per_year")
+    if (isinstance(annual_rate, bool) or not isinstance(annual_rate, Real)
+            or not math.isfinite(annual_rate) or annual_rate <= -1):
+        raise ValueError("annual rate must be finite and greater than -1")
+    return math.expm1(math.log1p(annual_rate) / periods)
+
+
+def period_returns(close: pd.Series, *, expected_index: pd.Index) -> pd.Series:
+    """Simple returns without imputation. The caller supplies the schedule."""
+    if (len(close) < 2 or expected_index is None
+            or not _valid_price_index(close.index, expected_index)):
+        raise ValueError("requires matching ordered sessions and two or more observations")
+    prices = _validated_prices(close)
+    if prices is None:
+        raise ValueError("positive finite prices required")
+    returns = prices.pct_change(fill_method=None).iloc[1:]
+    if not returns.map(math.isfinite).all() or (returns <= -1).any():
+        raise ValueError("price ratio outside representable range")
+    return returns
+
+
+def sample_volatility(returns, periods_per_year):
+    """Sample standard deviation scaled to the supplied observation frequency."""
+    periods = _positive_period_count(periods_per_year, "periods_per_year")
+    if len(returns) < 2:
+        return float("nan")
+    scale = float(returns.abs().max())
+    if scale == 0:
+        return 0.0
+    return float((returns / scale).std(ddof=1)) * scale * math.sqrt(periods)
+
+
+def sharpe_ratio(close, risk_free_rate, annualization_days, *, expected_index):
+    """Annualized arithmetic differential return divided by sample volatility."""
+    rf = periodic_rate(risk_free_rate, annualization_days)
+    returns = period_returns(close, expected_index=expected_index)
+    if len(returns) < 2:
+        return float("nan")
+    scale = float(returns.abs().max())
+    if scale == 0:
+        return float("nan")
+    normalized = returns / scale
+    sigma = sample_volatility(normalized, 1)
+    if sigma == 0:
+        return float("nan")
+    value = (float(normalized.mean()) - rf / scale) * math.sqrt(annualization_days) / sigma
+    return value if math.isfinite(value) else float("nan")
+
+
 def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_days: int = 252, *, expected_index: pd.Index | None = None) -> float:
     """Annualized arithmetic excess return / target downside deviation.
 
@@ -85,8 +136,7 @@ def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_d
     must correspond to its observation frequency.
     """
     annualization_days = _positive_period_count(annualization_days, "annualization_days")
-    if not math.isfinite(risk_free_rate) or risk_free_rate <= -1:
-        raise ValueError("risk_free_rate must be finite and greater than -1")
+    target = periodic_rate(risk_free_rate, annualization_days)
     if len(close) < 2 or not _valid_price_index(close.index, expected_index):
         return float("nan")
     if expected_index is None:
@@ -102,7 +152,6 @@ def sortino_ratio(close: pd.Series, risk_free_rate: float = 0.0, annualization_d
     if not returns.map(math.isfinite).all():
         return float("nan")
     try:
-        target = math.expm1(math.log1p(risk_free_rate) / annualization_days)
         excess = returns - target
         scale = float(excess.abs().max())
         if scale == 0 or not math.isfinite(scale):

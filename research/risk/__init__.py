@@ -1,5 +1,11 @@
-"""Offline portfolio review. No trade approval, order objects or broker interfaces."""
+"""Risk policy and synthetic subproblem have separate dependencies."""
 
-from .review import POLICY_VERSION, assess_risk
+
+def __getattr__(name):
+    if name in {"POLICY_VERSION", "assess_risk"}:
+        from . import review
+        return getattr(review, name)
+    raise AttributeError(name)
+
 
 __all__ = ["POLICY_VERSION", "assess_risk"]

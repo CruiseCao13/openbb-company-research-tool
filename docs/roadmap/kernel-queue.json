@@ -1,0 +1,106 @@
+[
+  {
+    "id": "audit",
+    "priority": 0,
+    "status": "VERIFIED",
+    "evidence": "docs/architecture/kernel-audit.md",
+    "requires": []
+  },
+  {
+    "id": "isolation",
+    "priority": 0,
+    "status": "VERIFIED",
+    "evidence": "validation/test_kernel_imports.py",
+    "requires": [
+      "audit"
+    ]
+  },
+  {
+    "id": "definitions",
+    "priority": 0,
+    "status": "VERIFIED",
+    "evidence": "validation/test_metric_contracts.py",
+    "requires": [
+      "isolation"
+    ]
+  },
+  {
+    "id": "install",
+    "priority": 0,
+    "status": "VERIFIED",
+    "evidence": "validation/wheel_smoke.py",
+    "requires": [
+      "isolation"
+    ]
+  },
+  {
+    "id": "returns",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/test_verification.py",
+    "requires": [
+      "definitions",
+      "install"
+    ]
+  },
+  {
+    "id": "extremes",
+    "priority": 0,
+    "status": "VERIFIED",
+    "objective": "Check finite-number and type contracts in WACC, discounting and explicit paths. Test mixed booleans, overflow and dimensional errors without mutating historical outcomes.",
+    "requires": [
+      "definitions"
+    ],
+    "evidence": "validation/test_metric_contracts.py"
+  },
+  {
+    "id": "action-ledger",
+    "priority": 1,
+    "status": "VERIFIED",
+    "objective": "Expose auditable split and dividend contributions with explicit event completeness and timing limitations. Compare against a separate cash ledger on public fixtures and an opt-in historical replay.",
+    "requires": [
+      "returns"
+    ],
+    "evidence": "validation/replay_returns.py"
+  },
+  {
+    "id": "provenance",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Bind optional currency, instrument identity, observation window and upstream lineage to verification. Test stale and same-upstream claims, provide a replayable user-data example.",
+    "requires": [
+      "returns"
+    ]
+  },
+  {
+    "id": "valuation",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Add explicit DCF claim verification, terminal sensitivity and bracketed reverse DCF diagnostics. Reject mismatched basis and compare to an independent R reference.",
+    "requires": [
+      "extremes",
+      "returns"
+    ]
+  },
+  {
+    "id": "distribution",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Audit the built distribution for namespace collisions and CLI error behavior across supported Python versions. Preserve source-only replay and legacy entry points.",
+    "requires": [
+      "install"
+    ]
+  },
+  {
+    "id": "mcp",
+    "priority": 2,
+    "status": "READY",
+    "objective": "Evaluate a read-only bounded MCP adapter only after the verification contracts stabilize. No user paths, code evaluation, credentials or network access.",
+    "requires": [
+      "provenance",
+      "valuation",
+      "distribution",
+      "action-ledger"
+    ]
+  }
+]

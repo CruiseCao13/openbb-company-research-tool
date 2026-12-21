@@ -19,10 +19,10 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from research.core.finance import tail_loss
-from research.experiments.exp004.ledger import EPS
 
 from .edge import compare_binary
 
+EPS = 1e-10  # Historical portfolio limit slack, not a general metric tolerance.
 POLICY_VERSION = "portfolio-veto-v2"
 Fraction = Annotated[float, Field(ge=0, le=1)]
 Exposure = dict[str, Fraction]
