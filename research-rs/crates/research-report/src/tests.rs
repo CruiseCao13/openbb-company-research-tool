@@ -1094,6 +1094,9 @@ fn research_readme_links_docs_and_figures() {
         "AGENTS.md",
     ] {
         assert!(readme.contains(path), "README missing link {path}");
-        assert!(repo.join(path).is_file(), "missing documentation file {path}");
+        assert!(
+            repo.join(path).is_file(),
+            "missing documentation file {path}"
+        );
     }
 }
