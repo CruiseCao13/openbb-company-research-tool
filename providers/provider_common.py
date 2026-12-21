@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from provider_provenance import finalize_provenance, record_source
-from history_contract import history_errors, record_history_scope
+from history_contract import history_errors, provider_number, record_history_scope
 
 
 def _base_payload(ticker: str, market: str, provider: str) -> dict[str, Any]:
@@ -84,11 +84,7 @@ def _error_payload(ticker: str, market: str, provider: str, error_type: str, mes
 
 
 def _finite_number(value: Any) -> float | None:
-    try:
-        number = float(value)
-        return number if math.isfinite(number) else None
-    except (TypeError, ValueError, OverflowError):
-        return None
+    return provider_number(value)
 
 
 def _statement_rows(frame: Any, unit: str) -> list[dict[str, Any]]:
@@ -218,6 +214,10 @@ def fetch_cn_placeholder(ticker: str, market: str, provider: str) -> dict[str, A
             payload = module.fetch(ticker)
             if payload.get("error") or payload.get("provider_status") != "PASS":
                 messages.append(module_name + ": returned failed payload")
+                attempts.append({"adapter": module_name, "status": "FAILED"})
+                continue
+            if history_errors(payload["price_history"]):
+                messages.append(module_name + ": invalid or insufficient price history")
                 attempts.append({"adapter": module_name, "status": "FAILED"})
                 continue
             if not payload["metadata"].get("dataset_sources", {}).get("price_history"):

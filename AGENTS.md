@@ -13,6 +13,23 @@ Develop a reproducible financial data science and decision research engine. Pres
 - Keep AI interpretation separate from deterministic calculations. Do not treat a heuristic score as a calibrated probability, a valuation as a target price, or a backtest as a forecast.
 - No live trading, broker connections, real orders, brokerage credentials, secret exposure, or financial transfers. Paper trading only with clearly labeled virtual capital. Include a no-action decision option and document limitations.
 
+## Reuse-first engineering policy
+
+1. Before implementing any component, inspect existing repository code and evaluate established open-source alternatives.
+2. Do not reimplement mature numerical algorithms, exchange calendars, data adapters, storage engines, statistical methods, optimizers or backtesting frameworks without documented justification.
+3. Integrate upstream libraries through thin, tested adapters; do not copy upstream code.
+4. Record upstream repository, version, license, dependencies, data-access/usage restrictions, supported capabilities, limitations and integration tests.
+5. Independently verify financial definitions, units, assumptions, missing-data semantics and numerical tolerances. Library adoption is not scientific verification.
+6. Keep one canonical production implementation per metric; independent references are for scientific validation.
+7. Benchmark existing solutions before native Rust acceleration or adding languages.
+8. Prioritize original research: reproducibility, uncertainty, hypothesis tests, evidence traceability and decision evaluation.
+9. Consolidate related work into reviewable milestones; avoid unnecessary stacked PRs, duplicate frameworks and cosmetic development.
+10. Never weaken gates to accelerate delivery; preserve core functions and regression coverage. No unauthorized merges, destructive changes or live trading.
+
+### Mandatory reuse review
+
+For any significant task, document investigated solutions, selected upstream (or reason for rejection), integration and compatibility requirements, independent validation, maintenance/licensing/data-access risks, and original project contribution. If a mature solution is rejected, explain the unmet requirement and evidence. Keep dependency additions scoped and justified; record the exact tested version and lock research environments before asserting reproducibility.
+
 ## Validation gates
 
 1. Math: define variables, units, horizon, annualization, missing-data behavior, edge cases and formula. Use hand-calculable fixtures; where practical verify independent implementations (Python/R or trusted numerical libraries). Record tolerance and any definition differences.

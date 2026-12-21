@@ -80,7 +80,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_cn_sources_can_differ_by_dataset(self):
         payload = cn._base_payload("000001.SZ", "eastmoney_public")
-        with patch.object(cn, "_fetch_json", return_value=[{"day": "2026-01-02", "close": "10", "volume": "20"}]):
+        with patch.object(cn, "_fetch_json", return_value=[{"day": "2026-01-02", "close": "10", "volume": "20"}, {"day": "2026-01-05", "close": "11", "volume": "20"}]):
             cn._fetch_price_history_sina(payload, "000001.SZ")
         cn.record_source(payload, "income_statement", "eastmoney_public", "NewFinanceAnalysis/ZYZBAjaxNew")
         with patch.object(bridge.importlib, "import_module", return_value=SimpleNamespace(fetch=lambda _: payload)):

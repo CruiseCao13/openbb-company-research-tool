@@ -146,8 +146,8 @@ fn history_contract_valid(payload: &ProviderPayload) -> bool {
         return false;
     };
     let rows = &payload.price_history;
-    if rows.is_empty()
-        || scope.contract_version != "observed-history-v1"
+    if rows.len() < 2
+        || scope.contract_version != "observed-history-v2"
         || scope.returned_count != rows.len()
         || scope.first_date.as_deref() != rows.first().map(|row| row.date.as_str())
         || scope.last_date.as_deref() != rows.last().map(|row| row.date.as_str())
@@ -170,6 +170,27 @@ fn history_contract_valid(payload: &ProviderPayload) -> bool {
                 .is_some_and(|close| close.is_finite() && close > 0.0)
         {
             return false;
+        }
+        if [row.open, row.high, row.low, row.adjusted_close]
+            .into_iter()
+            .flatten()
+            .any(|value| !value.is_finite() || value <= 0.0)
+            || row
+                .volume
+                .is_some_and(|value| !value.is_finite() || value < 0.0)
+            || row
+                .split_ratio
+                .is_some_and(|value| !value.is_finite() || value < 0.0)
+            || row.dividend.is_some_and(|value| !value.is_finite())
+        {
+            return false;
+        }
+        for value in [row.open, row.close, row.high, row.low].into_iter().flatten() {
+            if row.high.is_some_and(|high| high < value)
+                || row.low.is_some_and(|low| low > value)
+            {
+                return false;
+            }
         }
         previous = Some(date);
     }
@@ -337,16 +358,23 @@ mod provenance_tests {
             fetched_at: "2026-01-01T00:00:00Z".into(),
             ..Default::default()
         };
-        payload.price_history = vec![PricePoint {
-            date: "2025-12-31".into(),
-            close: Some(100.0),
-            ..Default::default()
-        }];
+        payload.price_history = vec![
+            PricePoint {
+                date: "2025-12-30".into(),
+                close: Some(101.0),
+                ..Default::default()
+            },
+            PricePoint {
+                date: "2025-12-31".into(),
+                close: Some(100.0),
+                ..Default::default()
+            },
+        ];
         payload.metadata.price_history_scope = Some(PriceHistoryScope {
-            contract_version: "observed-history-v1".into(),
+            contract_version: "observed-history-v2".into(),
             requested_range: "5y".into(),
-            returned_count: 1,
-            first_date: Some("2025-12-31".into()),
+            returned_count: 2,
+            first_date: Some("2025-12-30".into()),
             last_date: Some("2025-12-31".into()),
             price_basis: "provider_close_auto_adjust_false".into(),
             ..Default::default()
@@ -416,7 +444,16 @@ mod provenance_tests {
         let mut payload = verified_payload();
         payload.price_history.push(payload.price_history[0].clone());
         let scope = payload.metadata.price_history_scope.as_mut().unwrap();
-        scope.returned_count = 2;
+        scope.returned_count = 3;
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
+    }
+
+    #[test]
+    fn malformed_ohlcv_cannot_pass_cached_history_gate() {
+        let mut payload = verified_payload();
+        payload.price_history[0].high = Some(50.0);
+        payload.price_history[0].low = Some(150.0);
+        payload.price_history[0].volume = Some(-2.0);
         assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
     }
 

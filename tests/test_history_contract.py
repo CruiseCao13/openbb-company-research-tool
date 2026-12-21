@@ -20,7 +20,8 @@ class HistoryContractTests(unittest.TestCase):
         dates = pd.bdate_range("2020-01-01", periods=1250)
         frame = pd.DataFrame({
             "Close": [200.] + [100.] * 1249,
-            "Volume": 100, "Open": 101, "High": 103, "Low": 99,
+            "Volume": 100, "Open": [200.] + [101.] * 1249,
+            "High": [203.] + [103.] * 1249, "Low": 99,
             "Adj Close": 98, "Dividends": 0., "Stock Splits": 0.,
         }, index=dates)
         frame.iloc[10, frame.columns.get_loc("Dividends")] = 0.5
@@ -65,6 +66,53 @@ class HistoryContractTests(unittest.TestCase):
                 self.assertIn(expected, history_errors([{"date": d, "close": 100} for d in dates]))
         for bad in (0, -1, None, True, float("inf")):
             self.assertIn("price_history_invalid_close", history_errors([{"date": "2025-01-01", "close": bad}]))
+
+    def test_one_row_and_boolean_close_fail_provider_gate(self):
+        for values in ([100.], [True, 100.]):
+            frame = pd.DataFrame({"Close": values}, index=pd.date_range("2025-01-01", periods=len(values)))
+            with self.subTest(values=values), patch.dict(sys.modules, {"yfinance": fake_yfinance(frame)}):
+                payload = bridge.fetch_yfinance("TEST", "US", "auto")
+                self.assertEqual(payload["provider_status"], "PROVIDER_ERROR")
+                self.assertFalse(payload["data_coverage"]["price_history"])
+        self.assertIsNone(bridge._finite_number(True))
+        self.assertIsNone(cn._num(True))
+
+    def test_invalid_ohlcv_and_impossible_dates_fail(self):
+        rows = [
+            {"date": "2025-01-01", "close": 100., "high": 50., "low": 150., "volume": -2.},
+            {"date": "2025-01-02", "close": 102.},
+        ]
+        self.assertIn("price_history_invalid_volume", history_errors(rows))
+        rows[0]["volume"] = 2.
+        self.assertIn("price_history_invalid_ohlc", history_errors(rows))
+        rows[0] = {"date": "2025-01-01", "close": 100., "open": 101., "high": 100., "low": 99.}
+        self.assertIn("price_history_invalid_ohlc", history_errors(rows))
+        rows[0] = {"date": "2025-02-30", "close": 100.}
+        self.assertIn("price_history_invalid_date", history_errors(rows))
+
+    def test_short_or_invalid_sina_attempts_eastmoney_without_mixing(self):
+        dates = pd.bdate_range("2020-01-01", periods=1200)
+        east = {"data": {"klines": [f"{d.date()},99,100,101,98,10" for d in dates]}}
+        for sina in ([{"day": "2025-01-02", "close": "10"}],
+                     [{"day": "2025-01-02", "close": "-10"}, {"day": "2025-01-03", "close": "10"}],
+                     [{"day": "2025-01-02", "close": "10"}, {"day": "2025-01-03", "close": "11"}]):
+            with self.subTest(sina=sina):
+                payload = cn._base_payload("000001.SZ", "eastmoney_public")
+                with patch.object(cn, "_fetch_json", side_effect=[sina, east]):
+                    cn._fetch_price_history(payload, "000001.SZ")
+                self.assertEqual(len(payload["price_history"]), 1200)
+                self.assertEqual(payload["price_history"][0]["close"], 100.)
+                self.assertEqual(payload["metadata"]["dataset_sources"]["price_history"]["provider"], "eastmoney_public")
+                self.assertTrue(any("sina_price_candidate" in w for w in payload["metadata"]["data_quality_warnings"]))
+
+    def test_short_valid_sina_retained_if_alternate_unavailable(self):
+        sina = [{"day": "2025-01-02", "close": "10"}, {"day": "2025-01-03", "close": "11"}]
+        payload = cn._base_payload("000001.SZ", "eastmoney_public")
+        with patch.object(cn, "_fetch_json", side_effect=[sina, RuntimeError("offline")]), patch.object(cn, "_fetch_jsonp", side_effect=RuntimeError("offline")):
+            cn._fetch_price_history(payload, "000001.SZ")
+        self.assertEqual(len(payload["price_history"]), 2)
+        self.assertFalse(payload["metadata"]["price_history_scope"]["calendar_verified"])
+        self.assertTrue(any("short_observed_window" in w for w in payload["metadata"]["data_quality_warnings"]))
 
     def test_sina_response_is_not_locally_truncated(self):
         dates = pd.bdate_range("2020-01-01", periods=1250)

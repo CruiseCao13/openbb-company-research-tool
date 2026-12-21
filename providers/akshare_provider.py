@@ -10,6 +10,7 @@ payload, not a mock fixture.
 
 from __future__ import annotations
 
+from copy import deepcopy
 import gzip
 import importlib.util
 import json
@@ -20,7 +21,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 from provider_provenance import record_source
-from history_contract import history_errors, record_history_scope
+from history_contract import SHORT_HISTORY_OBSERVATIONS, history_errors, provider_number, record_history_scope
 from urllib.request import Request, urlopen
 
 SCHEMA_VERSION = "v5.0.0"
@@ -195,15 +196,7 @@ def _ticker_code(ticker: str) -> str:
 
 
 def _num(value: Any) -> float | None:
-    if value is None or value == "":
-        return None
-    try:
-        parsed = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(parsed):
-        return None
-    return parsed
+    return provider_number(value)
 
 
 def _add_row(rows: list[dict[str, Any]], period: str, metric: str, value: Any, unit: str) -> None:
@@ -347,12 +340,33 @@ def _fetch_price_history_akshare(payload: dict[str, Any], ticker: str, ak: Any) 
 
 
 def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
-    try:
-        _fetch_price_history_sina(payload, ticker)
-    except Exception as exc:
-        payload["metadata"]["data_quality_warnings"].append(f"sina_price_endpoint_failed: {type(exc).__name__}")
-    if payload["price_history"]:
-        return
+    # Evaluate separate candidates so a bad or abbreviated source cannot
+    # contaminate another price basis or prevent fallback.
+    candidates = []
+    diagnostics = []
+    for name, fetch in (("sina", _fetch_price_history_sina), ("eastmoney", _fetch_price_history_eastmoney)):
+        candidate = deepcopy(payload)
+        try:
+            fetch(candidate, ticker)
+        except Exception as exc:
+            diagnostics.append(f"{name}_price_endpoint_failed: {type(exc).__name__}")
+            # Do not accept partial rows from a failed adapter call.
+            candidate = deepcopy(payload)
+        rows = candidate["price_history"]
+        failures = history_errors(rows)
+        diagnostics.append(f"{name}_price_candidate: rows={len(rows)}; errors={','.join(failures) or 'none'}")
+        candidates.append((candidate, failures))
+        if not failures and len(rows) >= SHORT_HISTORY_OBSERVATIONS:
+            break
+    valid = [candidate for candidate, failures in candidates if not failures]
+    # Prefer the largest valid observed series; never splice suppliers.
+    options = valid or [candidate for candidate, _ in candidates]
+    chosen = max(options, key=lambda candidate: len(candidate["price_history"]))
+    payload.update(chosen)
+    payload["metadata"]["data_quality_warnings"].extend(diagnostics)
+
+
+def _fetch_price_history_eastmoney(payload: dict[str, Any], ticker: str) -> None:
     url = (
         "https://push2his.eastmoney.com/api/qt/stock/kline/get?"
         f"secid={_secid(ticker)}&fields1=f1,f2,f3,f4,f5,f6&"
@@ -371,7 +385,6 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
             )
             data = _fetch_jsonp(jsonp_url).get("data") or {}
         except Exception:
-            _fetch_price_history_sina(payload, ticker)
             return
     for line in (data.get("klines") or []):
         fields = str(line).split(",")

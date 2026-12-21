@@ -324,7 +324,7 @@
               "type": "boolean"
             },
             "contract_version": {
-              "const": "observed-history-v1"
+              "const": "observed-history-v2"
             }
           }
         }
