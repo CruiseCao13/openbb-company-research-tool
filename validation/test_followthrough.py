@@ -174,3 +174,14 @@ def test_manager_tiers_reuse_only_the_correct_inputs(tmp_path):
     assert roster.earlier("tier2")==["pool","tier1"]
     with pytest.raises(ValueError):
         roster.paths(tmp_path,"tier3")
+
+
+def test_review_block_must_be_pinned_and_cannot_repeat_an_issuer_day(tmp_path):
+    from closeout import release,check_population
+    with pytest.raises(ValueError,match="unregistered"):
+        release(tmp_path,"unknown")
+    for name in ("candidates","additional_candidates","pool_candidates","tier1_candidates","tier2_candidates"):
+        (tmp_path/name).mkdir()
+        pd.DataFrame(dict(cik=["test"],day=["2017-01-01"])).to_parquet(tmp_path/name/"candidates.parquet")
+    with pytest.raises(ValueError,match="overlapping"):
+        check_population(tmp_path)

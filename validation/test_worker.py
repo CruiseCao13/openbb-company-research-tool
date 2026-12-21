@@ -141,3 +141,11 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(result["pending"],1)
         self.assertEqual(result["running"],["b"])
         self.assertEqual(result["last_pass"],"DEVELOPMENT_READY")
+
+    def test_noop_probe_does_not_change_last_completed_time(self):
+        w.save(self.root/"last.json",dict(status="DEVELOPMENT_READY",time=321,ran=[]))
+        w.save(self.root/"ledger.json",dict(a=dict(status="DONE",time=123)))
+        result = w.brief()
+        self.assertEqual(result["last_check_unix"],321)
+        self.assertEqual(result["last_completion_unix"],123)
+        self.assertEqual(result["running"],[])

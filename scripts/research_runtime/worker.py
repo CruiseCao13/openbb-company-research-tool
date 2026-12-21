@@ -89,6 +89,12 @@ for tier, before in zip(TIERS,("pool","tier1")):
         PLAN[tier+"_"+year] = ((tier+"_prices",),"roster.py pool.py origins.py")
 
 
+for tier in TIERS:
+    PLAN["close_"+tier] = (tuple(tier+"_"+y for y in YEARS)+("pool_verify","vintages"),
+        "closeout.py score.py confirm.py extension.R ../../docs/runtime/"+tier+"-lock.json")
+PLAN["roster_totals"] = (("close_tier1","close_tier2","issue_scope"),"closeout.py")
+
+
 def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -330,6 +336,12 @@ def child(name, tmp):
     elif name=="selection_update":
         import contrast
         result = contrast.pooled(DATA,tmp)
+    elif name in {"close_tier1","close_tier2"}:
+        import closeout
+        result = closeout.run(DATA,RAW,tmp,name.removeprefix("close_"))
+    elif name=="roster_totals":
+        import closeout
+        result = closeout.totals(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -511,6 +523,7 @@ def status():
     extra = read(DATA / "extended_score/result.json")
     pool = read(DATA / "pool_score/result.json")
     latest = read(DATA / "pool_review/result.json")
+    totals = read(DATA/"roster_totals/result.json") if ledger.get("roster_totals",{}).get("status")=="DONE" else {}
     resolved = read(DATA / "issue_scope/result.json")
     counts = pool.get("distinct_counts",extra.get("distinct_counts",{}))
     previous = read(DATA / "primary_clocks/result.json")
@@ -519,20 +532,22 @@ def status():
     unknown = resolved.get("still_unresolved",review.get("unknown_windows",0))
     return dict(last_check=last, next_work=development(), checkpoints={k:ledger.get(k,{}).get("status","pending") for k,_ in work()},
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
-                outcomes=counts.get("observations",score.get("observed")),
-                firms=counts.get("issuers",score.get("issuers")),
-                actions=sum(r.get("actions",0) for r in (score,extra,pool)),
+                outcomes=totals.get("observed",counts.get("observations",score.get("observed"))),
+                firms=totals.get("firms",counts.get("issuers",score.get("issuers"))),
+                candidate_firms=totals.get("candidate_issuers",counts.get("screened_issuers")),
+                roster_r=totals.get("r_check"),
+                actions=totals.get("actions",sum(r.get("actions",0) for r in (score,extra,pool))),
                 pool_r=read(DATA/"pool_verify/result.json").get("status"),
                 extension_r=read(DATA/"extended_verify/result.json").get("status"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
                 selection_controls=read(DATA/"selection_update/result.json").get("control_observations",
                     read(DATA / "selection/result.json").get("control",{}).get("observed")),
-                budget_misses=sum(r.get("missed_holds",0) for r in (score,extra,pool)),
+                budget_misses=totals.get("missed_holds",sum(r.get("missed_holds",0) for r in (score,extra,pool))),
                 missing_primary_times=read(DATA/"vintages/result.json").get(
                     "missing_windows",clocks.get("missing_primary",0)+fresh.get("missing_primary",0)),
                 conflicting_time_windows=previous.get("conflicts",0)+sum(
                     c.get("wall_clock_conflict",0) for c in (clocks,fresh)),
-                unresolved_notice_windows=unknown+latest.get("remaining_windows",0),
+                unresolved_notice_windows=unknown+latest.get("remaining_windows",0)+totals.get("new_notice_windows",0),
                 authenticated_exit_returns=resolved.get("authenticated_exit_returns"),
                 independent_certifications=read(DATA/"triangulation/result.json").get("independent_certifications"),
                 scientific_review="BLOCKED", scientifically_validated=False, action="NO_ACTION")
@@ -546,6 +561,10 @@ def brief():
     record["running"] = [k for k,v in checkpoints.items() if v=="RUNNING"]
     record["failed"] = [k for k,v in checkpoints.items() if v=="FAILED"]
     record["pending"] = sum(v=="pending" for v in checkpoints.values())
+    completed = [r["time"] for r in read(STATE/"ledger.json").values()
+                 if r.get("status")=="DONE" and "time" in r]
+    record["last_completion_unix"] = max(completed,default=None)
+    record["last_check_unix"] = last.get("time")
     record["last_pass"] = last.get("status")
     record["last_blocks"] = last.get("blocked",{})
     return record
