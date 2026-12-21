@@ -185,10 +185,11 @@ fn history_contract_valid(payload: &ProviderPayload) -> bool {
         {
             return false;
         }
-        for value in [row.open, row.close, row.high, row.low].into_iter().flatten() {
-            if row.high.is_some_and(|high| high < value)
-                || row.low.is_some_and(|low| low > value)
-            {
+        for value in [row.open, row.close, row.high, row.low]
+            .into_iter()
+            .flatten()
+        {
+            if row.high.is_some_and(|high| high < value) || row.low.is_some_and(|low| low > value) {
                 return false;
             }
         }
