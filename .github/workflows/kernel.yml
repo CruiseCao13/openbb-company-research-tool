@@ -28,7 +28,7 @@ jobs:
           offline/bin/python -m pip check
           offline/bin/python -I "$GITHUB_WORKSPACE/validation/wheel_smoke.py" "$GITHUB_WORKSPACE/examples/verify-returns.json"
   reference:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -39,8 +39,10 @@ jobs:
         run: |
           python -m pip install ".[calendars,valuation,dev]"
           if ! command -v Rscript >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends r-base-core
+            # Only the signed Ubuntu archive is required for base R.
+            sources=(-o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${sources[@]}" update
+            sudo apt-get "${sources[@]}" install -y --no-install-recommends r-base-core
           fi
           python -m pytest -q validation/test_kernel_imports.py validation/test_metric_contracts.py validation/test_verification.py tests
           Rscript --version
@@ -61,4 +63,4 @@ jobs:
           python -m pytest -q validation/monitor validation/test_study.py
           cd "$RUNNER_TEMP"
           openbb-research doctor --json
-          openbb-research monitor once --offline
+          python -I "$GITHUB_WORKSPACE/validation/monitor/installed.py"
