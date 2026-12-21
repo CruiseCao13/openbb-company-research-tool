@@ -1,0 +1,55 @@
+{
+  "policy": "conditional-review-v2",
+  "base": "edb25d263db76c398d3f475cde8c1de77bc0bc6c",
+  "mode": "offline_only",
+  "action": "NO_ACTION",
+  "history": "Inspected, selected archive. Retrospective only. Not an unobserved test.",
+  "origin": "Every reported original with an operating forecast, at least one finite ordered valuation interval, a dated issue and filing link, all 126 previous session returns through the signal close and an aligned market and cash path. Never use future label availability.",
+  "quality": "Reject a material dispute on any lookback session. Separate other gaps explicitly as diagnostic only. Strict additionally requires every prior linked day, full information clocks and independent certification.",
+  "blocked": "No override. Incomplete history, share discontinuity, absent distributions or missing terminal value cannot be filled. Keep failed origins.",
+  "horizon": "Signal after t close. Counterfactual at next XNYS close. Then 21 complete close-to-close sessions. No same-close fill. No terminal sale fee. Report missing outcomes.",
+  "distribution": "Last 126 joint returns in six consecutive nonoverlapping blocks of 21 with equal mass. Not calibrated. H5 is auxiliary only. Frozen annual-valuation-v1. No re-estimation on observed outcomes.",
+  "data": "Historical adjusted closes by dated security_id, CIK and filing accession, checked at the signal. French market excess plus RF and RF. No benchmark volume assumed. No live order.",
+  "capital": {
+    "nav_usd": 100000,
+    "cash_reserve_usd": 25000,
+    "obligations_usd": 0,
+    "loss_capacity_usd": 5000,
+    "max_gross": 0.75,
+    "max_joint_es": 0.015,
+    "max_bound_es": 0.015,
+    "max_drawdown": 0.15,
+    "current_drawdown": 0,
+    "max_stress_loss": 0.05
+  },
+  "issuer_cap": 0.25,
+  "asset_es_limit": 0.005,
+  "opening_weight": 0.1,
+  "increment": 0.1,
+  "reduce_fraction": 0.5,
+  "one_way_bps": 10,
+  "participation_cap": 0.01,
+  "uncertainty_margin": 0.1,
+  "probability_radius": 0.16666666666666666,
+  "stress_stock_market": {
+    "gap": [
+      -0.2,
+      -0.2
+    ],
+    "illiquidity": [
+      -0.1,
+      -0.05
+    ]
+  },
+  "comparators": "Separate flat-start alternatives 100% cash, fixed 10% stock, fixed 10% market. Also compare six alternatives from the same existing 10% stock. Net horizon returns averaged across paired observations without compounding overlapping windows.",
+  "failure": "Ex ante count hard and reserve vetoes separately. Ex post count a stock budget miss if the worst single-day loss from that holding alone exceeds 0.5% of prior portfolio NAV at drifted opening weights. Include vetoed counterfactuals separately. A tail expectation is not a realized-loss guarantee.",
+  "forward": {
+    "cik": "0000106640",
+    "class": "NYSE common only",
+    "symbol_hint": "WHR",
+    "selection": "Only historical origin with both FCFF and FCFE. Follow this issuer prospectively for feasibility, not as a recommendation or representative sample.",
+    "clock": "First capture after public freeze. Then each XNYS close before the next open, append only. Never reconstruct missed forecasts. Future outcomes are scored only after maturity. Skip histories without 127 completed closes. Keep exact input hashes, capture time and policy SHA.",
+    "primary": "Precommit a conditional 21-session equity loss frequency from the same six historical blocks versus a constant 0.5 loss-frequency benchmark. A realized zero is not a loss. Compare paired Brier errors only after maturity. Overlapping windows are dependent. A zero or negative error improvement fails. This auxiliary forecast never substitutes for portfolio validation.",
+    "evidence": "Keep all observations private. Retain explicit exclusions. An isolated public quote or a filing is not independent evidence. Require full joint market history, corporate actions, a valid valuation, portfolio and risk gates before a complete review. Until then register the data gap and NO_ACTION. Never switch to preferred shares, substitute issuers, purchase data or send orders."
+  }
+}
