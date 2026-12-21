@@ -10,6 +10,16 @@ text, filing dates, periods and item lists. Discard contact details. These
 mirrors have common underlying filings. A match supplies no independent quote
 confirmation or assurance that vintage data were available at the time.
 
+The detail index had zero exact original 10-K matches for 30,609 driver
+observations. Separate 10-K and 8-K extracts on the same host reproduced the
+overlap problem. The first aggregation failed on an undefined count. An
+explicit filtered count now preserves the missing denominator. The master
+index is checked separately using the 20 shards in master.json under
+data/raw/SEC_filings_1994_2024 from the [public EDGAR master mirror](https://huggingface.co/datasets/kapilrao/SEC_filings_1994_2024).
+Keep those files local. They supply neither acceptance times nor item tags.
+Compare master dates, flag any post-original amendment for review and report
+unresolved timestamp coverage explicitly. Never substitute midnight.
+
 The reconciliation checks fiscal periods, filing dates, the date component of
 acceptance against the first allowed session, observed 10-K amendments and
 a prior original manager accession. It cannot verify clock offsets within a

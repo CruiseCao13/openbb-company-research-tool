@@ -105,3 +105,30 @@ def test_selection_uses_equal_common_dates():
     assert result["common_dates"] == 3
     assert result["selected_minus_control"] == pytest.approx(.01)
     assert result["omit_date_range"] == pytest.approx([(-.10+.03)/2,(.10+.03)/2])
+
+
+def test_absent_time_feed_cannot_pass_filing_review(tmp_path, monkeypatch):
+    import filing_review as audit
+    monkeypatch.setattr(audit, "read_seals", lambda _: [
+        dict(case=dict(cik="c", accession="a", observed_on="2016-03-31", horizon_end="2016-05-02"),
+             record=dict(evidence=dict(filing_13f="m")))])
+    def write(name, **cols):
+        path = tmp_path / (name + ".parquet")
+        path.parent.mkdir()
+        pd.DataFrame(cols).to_parquet(path, index=False)
+
+    write("master/master", cik=["c","h","c"], accession=["a","m","n"], form=["10-K","13F-HR","25-NSE"],
+          filed=pd.to_datetime(["2016-02-10","2016-02-14","2016-04-11"]))
+    write("filing_index/index", cik=["c"], accession=["b"], form=["8-K"], filed=pd.to_datetime(["2016-04-20"]),
+          period=pd.to_datetime(["2016-03-31"]), accepted_text=["2016-04-20"],results_item=[True],listing_item=[False])
+    write("fundamentals/drivers",cik=["c"],accession=["a"],filed=pd.to_datetime(["2016-02-10"]),
+          period=pd.to_datetime(["2015-12-31"]),available_from=pd.to_datetime(["2016-02-11"]))
+    write("audit/misses",cik=["c"],origin=["2016-03-31"],day=pd.to_datetime(["2016-04-21"]),opening_alone=[True])
+    write("archive/filings",cik=["c"],accession=["a"],form=["10-K"])
+    write("candidates/candidates",cik=["c"])
+    result = audit.check(tmp_path,tmp_path)
+    assert result["sealed"]["master_date_flags"] == 0
+    assert result["sealed"]["detail_timing_unresolved"] == 1
+    assert result["sealed"]["notices"] == 1
+    assert result["authenticated_settlements"] == 0
+    assert result["news"]["nearby_results_item"] == 1

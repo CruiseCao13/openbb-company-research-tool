@@ -32,4 +32,10 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -r requirements-review.txt pytest
-      - run: python -m pytest -q validation/test_rebuild_case.py validation/test_decision.py validation/test_expansion.py
+      - run: python -m pytest -q validation/test_rebuild_case.py validation/test_decision.py
+      - uses: actions/checkout@v4
+        with:
+          ref: cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d
+          path: .research-kernel
+          persist-credentials: false
+      - run: PYTHONPATH=.research-kernel python -P -m pytest -q validation/test_expansion.py

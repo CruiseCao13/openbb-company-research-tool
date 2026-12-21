@@ -39,7 +39,8 @@ PLAN = {
     "catalog": (("cash","study","audit"), "catalog.py"),
     "selection": (("score",), "selection.py selection.R"),
     "filing_index": ((), "filings.py filing-index.json"),
-    "filing_review": (("filing_index","audit"), "filings.py"),
+    "master": ((), "master.py master.json"),
+    "filing_review": (("filing_index","master","audit"), "filing_review.py"),
 }
 
 
@@ -162,9 +163,12 @@ def child(name, tmp):
     elif name == "filing_index":
         import filings
         result = filings.extract(RAW, tmp)
+    elif name == "master":
+        import master
+        result = master.extract(RAW, tmp)
     elif name == "filing_review":
-        import filings
-        result = filings.check(DATA, tmp)
+        import filing_review
+        result = filing_review.check(DATA, tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
