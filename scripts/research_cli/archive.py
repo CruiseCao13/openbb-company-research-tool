@@ -111,15 +111,20 @@ def summarize(rows):
                 loss_fraction=float((rows.net < 0).mean()), hard_vetoes=int(rows.veto.sum()))
 
 
-def verify_r(rows, result):
+def independent_r(table, script):
     binary = Path(sys.executable).with_name("Rscript")
     exe = str(binary) if binary.is_file() else shutil.which("Rscript")
     check(exe, "Missing Rscript for independent validation")
-    run = subprocess.run([exe, "--vanilla", str(Path(__file__).with_name("verify.R"))],
-                         input=pd.DataFrame(rows).to_csv(index=False), text=True,
+    run = subprocess.run([exe, "--vanilla", str(script)],
+                         input=table.to_csv(index=False), text=True,
                          capture_output=True, timeout=60)
     check(run.returncode == 0, "Independent R reconciliation failed")
-    count, means, selected = run.stdout.split()
+    return run.stdout
+
+
+def verify_r(rows, result):
+    response = independent_r(pd.DataFrame(rows), Path(__file__).with_name("verify.R"))
+    count, means, selected = response.split()
     check(int(count) == result["actions"] and int(selected) == result["conditional"]["n"]
           and abs(float(means) - result["conditional"]["versus_wait"]["mean"]) < 1e-11,
           "R and Python disagree on paired outcomes")

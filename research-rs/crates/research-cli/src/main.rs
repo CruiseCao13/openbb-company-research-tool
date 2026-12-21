@@ -58,6 +58,8 @@ enum Commands {
     Decision(desk::Single),
     /// 重算已封存样本的事后收益与比较误差
     Backtest(desk::Backtest),
+    /// 检查业绩披露在风险漏判当日是否已可见
+    Events(desk::Events),
     /// 在不读取事后结果的情况下复核封存案例
     Replay(desk::Replay),
     #[command(hide = true)]
@@ -812,6 +814,7 @@ fn main() -> Result<()> {
         Commands::Doctor(_)
         | Commands::Status(_)
         | Commands::Backtest(_)
+        | Commands::Events(_)
         | Commands::Replay(_)
         | Commands::Analyze(_)
         | Commands::Compare(_)

@@ -30,7 +30,10 @@ research-rs decision MSFT --width 52 --no-color
 research-rs replay STX --as-of 2017-09-29
 research-rs backtest STX --as-of 2017-09-29
 research-rs backtest --verify-r
+research-rs events --verify-r --verbose
 ```
+
+The separate [disclosure timing test](disclosure-clock.md) uses the saved matched controls and a prior-week placebo. It requires the local reviewed SEC records. Use `events --verify-r` to check session alignment and the matched bounds.
 
 The exploratory default is the 2021-11-30 signal close. Override with `--as-of YYYY-MM-DD`. Use an XNYS session with 254 available closes and 22 subsequent calendar sessions. No future prices are needed for a judgment. Replay reconstructs the original six books and requires exact equality before computing a new conditional reading. Backtest opens later outcomes separately. Withheld cases retain their original reason. Missing fields display as a dash. Exit 0 indicates successful computation or diagnostic, 2 invalid usage, 3 incomplete inputs and 4 a failed engine contract. A partial comparison retains successful rows. Existing report workflows remain under `run` and `legacy-analyze`, older diagnostics under `provider-health`.
 

@@ -588,6 +588,56 @@ impl Screen {
         }
         self.line("  误差为实际减预期。事后收益未参与信号日判断。");
     }
+    fn events(&mut self, a: &Value) {
+        self.paint(
+            &format!(
+                "  {} 次漏判   ·   {} 个匹配对照位置",
+                a["pairs"], a["control_slots"]
+            ),
+            "1;36",
+        );
+        self.line("  8-K 业绩披露  ·  申报与受理均完成后的下一个交易日可用");
+        for (name, title) in [
+            ("actual", "风险日"),
+            ("placebo", "对照日  /  提前五个交易日"),
+        ] {
+            let r = &a[name];
+            self.section(title);
+            for (key, label) in [("cases", "漏判"), ("controls", "对照")] {
+                let n = |k: &str| r[key][k].as_u64().unwrap_or(0);
+                self.line(format!(
+                    "  {label}   更早 {}   当日 {}   之后 {}   未知 {}   无对应项 {}",
+                    n("earlier"),
+                    n("same"),
+                    n("later"),
+                    n("unknown"),
+                    n("none")
+                ));
+            }
+            self.line(format!(
+                "  可见比例差范围   [{}, {}] 个百分点",
+                number(&r["bounds"][0], 100., ""),
+                number(&r["bounds"][1], 100., "")
+            ));
+            if self.verbose {
+                self.line(format!(
+                    "  原始时点关联 {} 次  ·  镜像时点关联 {} 次",
+                    r["primary_links"], r["provisional_links"]
+                ));
+            }
+        }
+        self.section("扣除对照日差值");
+        self.line(format!(
+            "  差值范围   [{}, {}] 个百分点",
+            number(&a["difference_bounds"][0], 100., ""),
+            number(&a["difference_bounds"][1], 100., "")
+        ));
+        self.line("  范围来自未知记录的两种极端归类。对照可能重复使用。");
+        self.line("  申报时点与首次发布时点可能不同，不能据此推断因果。");
+        if a["r_check"] == "VERIFIED" {
+            self.paint("  ✓ R 复核了交易日归类及匹配差值", "32");
+        }
+    }
     fn backtest(&mut self, a: &Value) {
         self.paint(
             &format!(
@@ -677,6 +727,7 @@ pub(crate) fn render(v: &Value, width: usize, color: bool, verbose: bool) -> Str
     let title = match task {
         "doctor" => "环境诊断",
         "status" => "研究状态",
+        "events" => "披露时点",
         "backtest" => "历史回测",
         "compare" => "企业对照",
         "valuation" => "企业估值",
@@ -689,6 +740,7 @@ pub(crate) fn render(v: &Value, width: usize, color: bool, verbose: bool) -> Str
     match task {
         "doctor" => ui.doctor(v),
         "status" => ui.status(&v["status"]),
+        "events" => ui.events(&v["events"]),
         "backtest" if v["evaluation"].is_object() => ui.evaluation(&v["evaluation"]),
         "backtest" => ui.backtest(&v["backtest"]),
         "compare" => ui.compare(list(&v["companies"])),

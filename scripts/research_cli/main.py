@@ -12,7 +12,7 @@ from inputs import Blocked, DEFAULT_DAY, Inputs, LOCK, check
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["doctor", "status", "backtest", "replay",
+    parser.add_argument("command", choices=["doctor", "status", "backtest", "events", "replay",
                                             "analyze", "compare", "valuation", "decision"])
     parser.add_argument("symbols", nargs="*")
     parser.add_argument("--data")
@@ -42,6 +42,10 @@ def request(args, result):
         result["status"] = src.status()
         return
     src.activate()
+    if task == "events":
+        from timing import run
+        result["events"] = run(src, args.verify_r)
+        return
     if task == "backtest" and not args.symbols:
         from archive import backtest
         result["backtest"] = backtest(src, args.verify_r)

@@ -27,6 +27,15 @@ pub(crate) struct Options {
 }
 
 #[derive(Args)]
+pub(crate) struct Events {
+    /// 独立复核可用交易日和匹配差值
+    #[arg(long)]
+    verify_r: bool,
+    #[command(flatten)]
+    options: Options,
+}
+
+#[derive(Args)]
 pub(crate) struct Backtest {
     /// 按股票和信号日期复核一例，省略时回测全部封存样本
     #[arg(requires = "as_of", conflicts_with = "verify_r")]
@@ -157,6 +166,7 @@ pub(crate) fn run(command: &Commands) -> Option<i32> {
     let (task, tickers, day, opt): (&str, &[String], Option<&str>, &Options) = match command {
         Commands::Doctor(o) => ("doctor", &[], None, o),
         Commands::Status(o) => ("status", &[], None, o),
+        Commands::Events(a) => ("events", &[], None, &a.options),
         Commands::Backtest(a) => (
             "backtest",
             a.ticker.as_slice(),
@@ -190,7 +200,8 @@ pub(crate) fn run(command: &Commands) -> Option<i32> {
         tickers,
         day,
         opt,
-        matches!(command, Commands::Backtest(a) if a.verify_r),
+        matches!(command, Commands::Backtest(a) if a.verify_r)
+            || matches!(command, Commands::Events(a) if a.verify_r),
     );
     let tty = io::stdout().is_terminal();
     let color = tty

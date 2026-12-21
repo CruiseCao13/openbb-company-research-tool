@@ -189,17 +189,18 @@
       "status": "VERIFIED",
       "scope": "Offline Rust interface, paired conditional judgments, Python historical research and independent R reconciliation. No scientific validation.",
       "evidence": "terminal.md"
+    },
+    {
+      "id": "P0-TIMING",
+      "status": "VERIFIED",
+      "scope": "Split 8-K timing and run the prior-week placebo on paired slots. Verified arithmetic only. No evidence of a stable advance warning.",
+      "evidence": "disclosure-clock.md"
     }
   ],
   "scientifically_validated": false,
   "checkpoint": "worker.py --status",
   "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
   "next_work": [
-    {
-      "id": "P0-TIMING",
-      "status": "READY",
-      "scope": "Split contemporaneous, earlier and later 8-K disclosures by the next usable exchange session. Keep missing times unknown. Compare with a prior-week placebo."
-    },
     {
       "id": "P0-ACTION",
       "status": "READY",

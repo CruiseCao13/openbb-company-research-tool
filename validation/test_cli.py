@@ -141,8 +141,36 @@ def test_private_cross_language_contract(tmp_path):
     assert b["actions"] == status["actions"] == 1098
     assert b["budget_misses"] == 23 and b["conditional"]["hard_vetoes"] == 0
     assert b["conditional"]["versus_wait"]["mean"] < 0
+    event = call("events", "--verify-r")["events"]
+    assert event["r_check"] == "VERIFIED" and event["pairs"] == b["budget_misses"]
+    assert event["original_nearby_results"] == b["event_details"]["results_item"]
+    assert sum(event["actual"]["cases"].values()) == event["pairs"]
+    assert sum(event["placebo"]["controls"].values()) == event["control_slots"]
     assert call("analyze", "AAPL", "--as-of", "2026-01-02", code=3)["error"]
     assert call("status", "--data", str(tmp_path), code=3)["error"]
     partial = call("compare", "MSFT", "UNKNOWN", code=3)["companies"]
     assert partial[0] == m and partial[1]["judgment"]["state"] == "INSUFFICIENT"
     assert not list(tmp_path.iterdir())
+
+
+def test_clock_next_session_and_unknown_precedence():
+    from timing import classify, cutoff
+    sessions = pd.to_datetime(["2017-06-15", "2017-06-16", "2017-06-19", "2017-06-20"])
+    thu, fri, mon, _ = sessions
+    assert classify(sessions, mon, [thu], False) == "earlier"
+    assert classify(sessions, mon, [fri], False) == "same"
+    assert classify(sessions, mon, [mon], False) == "later"
+    assert classify(sessions, mon, [thu], True) == "unknown"
+    assert classify(sessions, mon, [], False) == "none"
+    assert cutoff(sessions, fri, None) is None
+    assert cutoff(sessions, fri, "2017-06-19T02:00:00Z") is None
+    assert cutoff(sessions, fri, "2017-06-16T22:12:00Z") == fri
+
+
+def test_matched_bounds_weight_sets_equally_and_allow_unknowns():
+    from timing import bounds
+    slots = pd.DataFrame(dict(pair=[0, 0, 1, 1, 1], breach=[True, False, True, False, False],
+                              kind=["same", "unknown", "unknown", "earlier", "later"]))
+    assert bounds(slots) == pytest.approx([-.25, .75])
+    with pytest.raises(Blocked, match="Broken matched"):
+        bounds(slots.iloc[1:])
