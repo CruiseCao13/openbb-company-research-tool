@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="481" viewBox="0 0 1040 481" role="img"><title>Wealth and drawdown</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34.0" y="40.0" fill="#132f49" font-size="25" font-weight="700" text-anchor="start">Wealth and drawdown</text>
+<text x="34.0" y="67.0" fill="#52677b" font-size="16" font-weight="400" text-anchor="start">Month-end observations plus the daily low in drawdown. Lines connect sampled points.</text>
+<rect x="758.0" y="28.0" width="15.0" height="12.0" fill="#315cb4"/>
+<text x="780.0" y="40.0" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">AAPL</text>
+<rect x="901.0" y="28.0" width="15.0" height="12.0" fill="#00776e"/>
+<text x="923.0" y="40.0" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">SPY</text>
+<text x="34.0" y="98.0" fill="#132f49" font-size="16" font-weight="700" text-anchor="start">Wealth  /  initial value 100</text>
+<polyline points="92.0,252.0 917.0,252.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="257.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">70</text>
+<polyline points="92.0,210.0 917.0,210.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="215.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">85</text>
+<polyline points="92.0,168.0 917.0,168.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="173.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">100</text>
+<polyline points="92.0,126.0 917.0,126.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="131.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">115</text>
+<polyline points="92.0,168.0 162.1,184.1 225.4,177.3 295.4,199.4 313.5,255.0 363.2,210.1 431.0,222.9 501.1,218.1 571.2,215.4 636.7,187.5 709.1,162.3 779.1,144.6 842.4,134.8 917.0,142.7" stroke="#315cb4" fill="none" stroke-linejoin="round" stroke-width="3"/>
+<text x="932.0" y="147.7" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">109.05</text>
+<polyline points="92.0,168.0 162.1,160.5 225.4,164.1 295.4,179.9 313.5,210.1 363.2,182.3 431.0,165.6 501.1,151.1 571.2,144.2 636.7,138.0 709.1,126.9 779.1,119.3 842.4,118.7 917.0,118.4" stroke="#00776e" fill="none" stroke-linejoin="round" stroke-width="3"/>
+<text x="932.0" y="123.4" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">117.72</text>
+<text x="34.0" y="287.0" fill="#132f49" font-size="16" font-weight="700" text-anchor="start">Drawdown  /  % below daily peak</text>
+<polyline points="92.0,418.0 917.0,418.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="423.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">-30</text>
+<polyline points="92.0,379.0 917.0,379.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="384.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">-20</text>
+<polyline points="92.0,340.0 917.0,340.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="345.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">-10</text>
+<polyline points="92.0,301.0 917.0,301.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="76.0" y="306.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">0</text>
+<polyline points="92.0,301.0 162.1,323.5 225.4,313.9 295.4,344.7 313.5,422.2 363.2,359.7 431.0,377.5 501.1,370.7 571.2,367.0 636.7,328.2 709.1,304.4 779.1,302.5 842.4,301.0 917.0,320.5" stroke="#315cb4" fill="none" stroke-linejoin="round" stroke-width="3"/>
+<rect x="309.5" y="418.2" width="8.0" height="8.0" fill="#315cb4"/>
+<text x="325.5" y="439.2" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">-31.07%</text>
+<polyline points="92.0,301.0 162.1,306.1 225.4,312.9 295.4,334.0 313.5,374.1 363.2,337.1 431.0,314.8 501.1,301.0 571.2,304.1 636.7,303.3 709.1,301.4 779.1,304.0 842.4,303.3 917.0,305.8" stroke="#00776e" fill="none" stroke-linejoin="round" stroke-width="3"/>
+<rect x="309.5" y="370.1" width="8.0" height="8.0" fill="#00776e"/>
+<text x="325.5" y="391.1" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">-18.75%</text>
+<text x="92.0" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2024-12-31</text>
+<text x="295.4" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-03-31</text>
+<text x="501.1" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-06-30</text>
+<text x="709.1" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-09-30</text>
+<text x="917.0" y="458.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025-12-31</text>
+</g></svg>

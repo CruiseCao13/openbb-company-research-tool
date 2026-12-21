@@ -87,7 +87,13 @@ def normalize(db, cursor, identities, source):
         statement(db, ticker, end, acc, filed, facts, source, form)
 
 
-def ingest(db, root, cfg):
+def ingest(db, root, cfg, *, as_of=None, manifest=None):
+    """Replay a fixed archive only into its own database. Filed dates lack intraday times."""
+    today = now()[:10]
+    if as_of is not None:
+        if date.fromisoformat(as_of).isoformat() != as_of or as_of > today:
+            raise ValueError("invalid archive cutoff")
+        today = as_of
     companies = cfg["companies"]
     identities = {v["cik"]: k for k, v in companies.items()}
     if len(identities) != len(companies):
@@ -97,13 +103,15 @@ def ingest(db, root, cfg):
         scan.executemany("insert into ids values (?,?)", [(v,k) for k,v in identities.items()])
         failures = {}
         for name in FILES:
+            if manifest is not None and name not in manifest:
+                continue
             folder = "edgar_xbrl_companyfacts" if name[0].isupper() else "yahoo-finance-data"
             path = Path(root)/folder/(name+".parquet")
             try:
                 side = Path(str(path)+".json")
-                meta = json.loads(side.read_text())
+                meta = json.loads(side.read_text()) if manifest is None else manifest[name]
                 stat = path.stat()
-                signature = fingerprint([stat.st_size, stat.st_mtime_ns, meta["sha256"], companies]
+                signature = fingerprint([stat.st_size, stat.st_mtime_ns, meta["sha256"], companies, as_of]
                                         + ([TAGS] if name == "Facts_UsGaap" else []))
                 prior = db.execute("SELECT cursor FROM schedules WHERE name=?", ("archive/"+name,)).fetchone()
                 if prior and prior[0] == signature:
@@ -114,7 +122,7 @@ def ingest(db, root, cfg):
                 scan.read_parquet(str(path)).create_view("capture", replace=True)
                 source = folder+"/"+name+"@"+meta["sha256"]
                 with db:
-                    extract(scan, db, identities, name, source)
+                    extract(scan, db, identities, name, source, today)
                     db.execute("INSERT OR REPLACE INTO schedules VALUES (?,NULL,0,?,NULL)",
                                ("archive/"+name, signature))
                     append(db, "monitoring_logs", "_archive", name, dict(file=name, sha256=meta["sha256"],
@@ -124,13 +132,12 @@ def ingest(db, root, cfg):
         return failures
 
 
-def extract(scan, db, identities, name, source):
-    today = now()[:10]
+def extract(scan, db, identities, name, source, today):
     start = (date.fromisoformat(today)-timedelta(days=820)).isoformat()
     if name == "Facts_UsGaap":
         cursor = scan.execute("""SELECT cik, "end", accn, filed, item, val_dec, unit_type, form
             FROM capture JOIN ids ON substr(source_folder,4,10)=cik
-            WHERE form IN ('10-K','10-Q','10-K/A','10-Q/A') AND filed<=? AND "end">=?
+            WHERE form IN ('10-K','10-Q','10-K/A','10-Q/A') AND filed<? AND "end">=?
               AND (start IS NULL OR (CAST("end" AS DATE)-CAST(start AS DATE)) BETWEEN 330 AND 380
                    OR (form LIKE '10-Q%' AND (CAST("end" AS DATE)-CAST(start AS DATE)) BETWEEN 75 AND 105))
               AND item IN (SELECT unnest(?))""", [today, str(int(today[:4])-6)+"-01-01",
@@ -139,7 +146,7 @@ def extract(scan, db, identities, name, source):
     elif name == "EntityCommonStockSharesOutstanding":
         for cik, end, filed, acc, shares in scan.execute("""SELECT cik, "end", filed, accn, max(val_dec)
             FROM capture JOIN ids ON substr(source_folder,4,10)=cik
-            WHERE filed<=? AND "end">=? AND unit='shares' AND val_dec>0
+            WHERE filed<? AND "end">=? AND unit='shares' AND val_dec>0
             GROUP BY ALL HAVING count(distinct val_dec)=1 ORDER BY filed""", [today, start]).fetchall():
             available = (date.fromisoformat(filed)+timedelta(days=1)).isoformat()+"T00:00:00+00:00"
             if available <= now():
@@ -152,7 +159,8 @@ def extract(scan, db, identities, name, source):
             WHERE filing_date>=? AND filing_date<=? AND form_type IN
             ('10-K','10-Q','8-K','6-K','20-F','DEF 14A','SC 13D','S-3','S-4','424B5','10-Q/A','10-K/A')
             ORDER BY acceptance_date_time""", [start, today]).fetchall():
-            filing(db,s,cik,acc,form,report,accepted,url)
+            if str(accepted)[:10] <= today:
+                filing(db,s,cik,acc,form,report,accepted,url)
     elif name == "daily_treasury_yield":
         for day, rate in scan.execute("SELECT report_date,bc_3month FROM capture WHERE report_date BETWEEN ? AND ? AND bc_3month IS NOT NULL", [start,today]).fetchall():
             append(db, "macro_data", "US3M", day, dict(value=float(rate), unit="decimal_yield"), source, event=day)

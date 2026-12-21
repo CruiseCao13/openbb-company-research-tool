@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="285" viewBox="0 0 1040 285" role="img"><title>Price change and reinvested return</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34.0" y="40.0" fill="#132f49" font-size="25" font-weight="700" text-anchor="start">Price change and reinvested return</text>
+<text x="34.0" y="67.0" fill="#52677b" font-size="16" font-weight="400" text-anchor="start">2024-12-31 to 2025-12-31  /  USD  /  cumulative change</text>
+<rect x="758.0" y="28.0" width="15.0" height="12.0" fill="#8396ab"/>
+<text x="780.0" y="40.0" fill="#8396ab" font-size="16" font-weight="700" text-anchor="start">Price</text>
+<rect x="901.0" y="28.0" width="15.0" height="12.0" fill="#00776e"/>
+<text x="923.0" y="40.0" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">Total</text>
+<text x="35.0" y="126.0" fill="#132f49" font-size="19" font-weight="700" text-anchor="start">AAPL</text>
+<rect x="124.0" y="96.0" width="372.4" height="23.0" fill="#8396ab"/>
+<text x="507.4" y="114.0" fill="#132f49" font-size="17" font-weight="700" text-anchor="start">8.56%</text>
+<rect x="124.0" y="127.0" width="393.4" height="23.0" fill="#00776e"/>
+<text x="528.4" y="145.0" fill="#132f49" font-size="17" font-weight="700" text-anchor="start">9.04%</text>
+<text x="35.0" y="215.0" fill="#132f49" font-size="19" font-weight="700" text-anchor="start">SPY</text>
+<rect x="124.0" y="185.0" width="711.3" height="23.0" fill="#8396ab"/>
+<text x="846.3" y="203.0" fill="#132f49" font-size="17" font-weight="700" text-anchor="start">16.35%</text>
+<rect x="124.0" y="216.0" width="770.6" height="23.0" fill="#00776e"/>
+<text x="905.6" y="234.0" fill="#132f49" font-size="17" font-weight="700" text-anchor="start">17.72%</text>
+</g></svg>

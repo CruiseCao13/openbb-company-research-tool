@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import math
 from statistics import median
 
-from scipy.optimize import brentq
+from research.core.business import implied_growth
 
 from research.core.finance import bridge, dcf, dcf_path
 from . import dual
@@ -12,7 +12,7 @@ from .store import rows, append, now, fingerprint
 
 def quote_window(db, ticker, cfg, rate):
     prices = [r for r in rows(db,"prices",ticker,600) if not r["payload"].get("provisional")]
-    count = cfg["periods"]
+    count = cfg.get("window_returns", cfg["periods"])
     prices = prices[:count+1][::-1]
     if not prices:
         return None, None
@@ -30,7 +30,7 @@ def quote_window(db, ticker, cfg, rate):
            for i,r in enumerate(prices)]
     return quote, dict(observations=obs, annual_rf=rate, annual_target=0,
                        basis="split_adjusted", calendar="XNYS", frequency="daily",
-                       periods_per_year=count, confidence=cfg["confidence"],
+                       periods_per_year=cfg["periods"], confidence=cfg["confidence"],
                        source=f"{ticker} {latest['source']} USD; cash reinvested on ex-date")
 
 
@@ -146,14 +146,36 @@ def valuation(x, risk, history, sector):
             ke = rf+beta*(market-rf)
             output["flat_fcfe_equity"] = dcf_path(x["fcfe_proxy"],[0.]*5,ke,0.,
                 cash_flow="FCFE",discount_basis="cost_of_equity",cash_units="nominal",rate_units="nominal")["value"]
-        def gap(g):
-            return float(dcf(cash,g,k,0.,years=5)[0])-x["enterprise_value"]
-        output["implied_growth"] = brentq(gap,-.99,3.) if gap(-.99)<=0<=gap(3.) else None
+        output["implied_growth"] = implied_growth(cash,x["enterprise_value"],k,0.,years=5)
         if output["implied_growth"] is None:
             output["limitations"].append("no_root_in_bracket")
     except (ValueError, ArithmeticError, RuntimeError) as exc:
         output["limitations"].append("inadmissible_cost_or_unstable_discount:"+type(exc).__name__)
     return output
+
+
+def equity_grid(fields, scenario):
+    """Apply caller-supplied nominal annual sensitivities to an equity cash proxy."""
+    cash, shares = fields.get("fcfe_proxy"), fields.get("shares")
+    if not cash or cash <= 0 or not shares or shares <= 0:
+        return {"status": "INSUFFICIENT_DATA"}
+    years, terminal = scenario["years"], scenario["terminal"]
+    rates, growth = scenario["equity_costs"], scenario["growth"]
+    if (type(years) is not int or not 1 <= years <= 100 or not 1 <= len(rates) <= 20
+            or not 1 <= len(growth) <= 20):
+        raise ValueError("invalid scenario dimensions")
+    grid = []
+    for rate in rates:
+        row = []
+        for g in growth:
+            pv = dcf_path(cash, [g]*years, rate, terminal, cash_flow="FCFE",
+                          discount_basis="cost_of_equity", cash_units="nominal", rate_units="nominal")
+            row.append(pv["value"] / shares)
+        grid.append(row)
+    return dict(status="SUCCESS", assumptions=scenario, usd_per_share=grid,
+                cash_proxy=cash, shares=shares, basis="FCF plus net long-term issuance",
+                implied_growth=[implied_growth(cash, fields["market_cap"], rate, terminal, years=years)
+                                if fields.get("market_cap") else None for rate in rates])
 
 
 def analyze(db, ticker, cfg, benchmark, rate_row):
@@ -180,7 +202,7 @@ def analyze(db, ticker, cfg, benchmark, rate_row):
         missing.append("price_rounding_discrepancy")
     if not risk.get("checks"):
         missing.append("aligned_risk")
-    if quote and date.fromisoformat(quote["date"]) < date.fromisoformat(now()[:10])-timedelta(days=5):
+    if quote and date.fromisoformat(quote["date"]) < date.fromisoformat(cfg.get("as_of",now()[:10]))-timedelta(days=5):
         missing.append("recent_quote")
     if not annual and ticker != cfg["benchmark"]:
         missing.append("annual_USD_10K")
@@ -205,6 +227,12 @@ def analyze(db, ticker, cfg, benchmark, rate_row):
     metrics = dual.statements(x) if annual else {}
     valuation_result = valuation(x,risk,history,profile.get("sector")) if annual else dict(
         status="UNSUPPORTED",reason="ETF_or_no_comparable_USD_statements")
+    scenario = cfg.get("equity_scenarios", {}).get(ticker)
+    if annual and scenario and ticker != cfg["benchmark"]:
+        try:
+            valuation_result["equity_grid"] = equity_grid(x, scenario)
+        except (ValueError, KeyError, ArithmeticError, TypeError):
+            valuation_result["equity_grid"] = dict(status="INVALID_INPUT")
     event_rows = rows(db,"events",ticker,40)
     if not event_rows:
         missing.append("events")

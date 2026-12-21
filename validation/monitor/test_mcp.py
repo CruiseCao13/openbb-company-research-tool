@@ -14,10 +14,10 @@ def test_stdio_authorization(tmp_path):
     path = tmp_path/"watch.db"
     db = store.connect(path)
     with db:
-        for name in ("SPY","RKLB"):
+        for name in ("SPY","AAPL"):
             store.append(db,"research_snapshots",name,"snapshot",
                          dict(ticker=name,quote=dict(date="2020-01-02"),status="PARTIAL"),"fixture")
-    key = store.rows(db,"research_snapshots","RKLB")[0]["digest"]
+    key = store.rows(db,"research_snapshots","AAPL")[0]["digest"]
     db.close()
 
     async def exercise(enabled):
@@ -31,13 +31,13 @@ def test_stdio_authorization(tmp_path):
                 await client.initialize()
                 names = {t.name for t in (await client.list_tools()).tools}
                 assert ("record_ai_decision" in names) == enabled
-                response = await client.call_tool("get_company_snapshot",{"ticker":"RKLB"})
+                response = await client.call_tool("get_company_snapshot",{"ticker":"AAPL"})
                 assert response.structuredContent["snapshot_id"] == key
                 bad = await client.call_tool("get_market_data",{"ticker":"../../etc/passwd"})
                 assert bad.isError
                 if enabled:
                     created = await client.call_tool("record_ai_decision",dict(
-                        ticker="RKLB",snapshot_id=key,model="synthetic unit test",action="WAIT",
+                        ticker="AAPL",snapshot_id=key,model="synthetic unit test",action="WAIT",
                         reason="permission check",horizon_sessions=5,exposure=0.,round_trip_bps=0.,
                         thesis="fixture",invalidation="fixture",supporting=[],contrary=[]))
                     assert created.structuredContent["status"] == "RECORDED"

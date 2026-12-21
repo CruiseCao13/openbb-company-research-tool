@@ -20,13 +20,13 @@ async def main():
             await session.initialize()
             tools = (await session.list_tools()).tools
             names = {t.name for t in tools}
-            assert "record_ai_decision" not in names
+            assert len(names) == 16 and "record_ai_decision" not in names
             assert all(t.annotations.readOnlyHint for t in tools)
             results = {}
             for name in sorted(names):
                 inputs = {"list_companies":{},"get_macro_data":{},
-                          "compare_companies":{"tickers":["RKLB","SPY"]},
-                          "verify_calculation":{"request":fixture}}.get(name,{"ticker":"RKLB"})
+                          "compare_companies":{"tickers":["AAPL","SPY"]},
+                          "verify_calculation":{"request":fixture}}.get(name,{"ticker":"AAPL"})
                 reply = await session.call_tool(name,inputs)
                 if reply.isError:
                     raise ValueError(name)
@@ -34,10 +34,12 @@ async def main():
                 assert isinstance(result,dict)
                 results[name] = result
             snapshot = results["get_company_snapshot"]
-            assert len(results["list_companies"]["companies"])==21
-            assert snapshot["quote"]["close"]>0 and snapshot["field_inputs"]["fcf"]<0
+            assert len(results["list_companies"]["companies"])==2
+            assert snapshot["quote"]["close"]>0 and snapshot["field_inputs"]["fcf"]>0
             assert results["get_risk_analysis"]["data"]["checks"]["beta"]["status"]=="MATCH"
             assert results["get_company_events"]["records"]
+            assert snapshot["valuation"]["equity_grid"]["status"] == "SUCCESS"
+            assert snapshot["quote"]["date"] == "2025-12-31"
             assert results["verify_calculation"]["comparisons"]["max_drawdown"]["status"]=="MISMATCH"
             assert "SPY" in results["compare_companies"]["companies"]
             print(json.dumps(dict(tools=sorted(names), calls=len(results), snapshot=snapshot["snapshot_id"],

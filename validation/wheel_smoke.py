@@ -8,7 +8,8 @@ import sys
 import openbb_company_research_tool as api
 from research.core.finance import dcf_path
 from research.core import business, activity
-from research import finance, decision_gate, verification
+from research.core import finance
+from research import verification
 
 assert Path(api.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 assert not (Path.cwd() / ".git").exists()
@@ -16,7 +17,6 @@ assert all(find_spec(name) is None for name in ("openbb", "openai", "duckdb", "r
                                                "backtesting", "exchange_calendars", "scipy"))
 assert abs(float(finance.dcf(1., 0., .1, 0.)[0]) - 10.) < 1e-12
 assert dcf_path is api.dcf_path
-assert decision_gate.POLICY_VERSION
 assert activity.activity and business.implied_growth
 assert verification.verify_returns is api.verify_returns
 request = json.loads(Path(sys.argv[1]).read_text())
@@ -26,7 +26,7 @@ assert {k: v["status"] for k, v in result["comparisons"].items()} == {
     "total_return": "MATCH", "max_drawdown": "MISMATCH",
     "sharpe": "DEFINITION_MISMATCH", "expected_shortfall": "MATCH",
 }
-for cmd in ("openbb-research", "cresearch"):
+for cmd in ("openbb-research",):
     exe = Path(sys.prefix) / "bin" / cmd
     for subcommand, expected in (("verify", result), ("schema", api.request_schema()),
                                  ("capabilities", api.list_capabilities())):
@@ -34,4 +34,4 @@ for cmd in ("openbb-research", "cresearch"):
                              capture_output=True, timeout=30, check=True)
         assert not out.stderr
         assert json.loads(out.stdout) == expected
-print("Wheel imports, isolated API and both JSON entry points agree.")
+print("Wheel imports, isolated API and the JSON entry point agree.")

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openbb-company-research-tool"
-version = "4.5.0"
+version = "5.0.0"
 description = "Offline financial mathematics, analytics and calculation verification."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,31 +16,20 @@ dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3"]
 monitor = ["financetoolkit==2.1.4", "PyYAML==6.0.3", "mcp==1.30.0", "duckdb==1.4.3", "exchange-calendars==4.11.1", "scipy==1.17.0"]
 valuation = ["scipy>=1.11,<2"]
 calendars = ["exchange-calendars>=4.11,<5"]
-providers = ["openbb", "openbb-yfinance", "yfinance"]
-ai = ["openai", "pydantic>=2"]
-visualization = ["matplotlib", "plotly", "rich"]
-legacy = ["yfinance", "matplotlib", "plotly", "pydantic>=2", "rich", "tabulate", "openai"]
 dev = ["pytest>=8", "wheel"]
 
 [project.scripts]
 openbb-research = "openbb_company_research_tool.__main__:main"
-cresearch = "openbb_company_research_tool.__main__:main"
 
 [tool.setuptools]
 include-package-data = false
 packages = [
     "openbb_company_research_tool",
-    "openbb_company_research_tool._reports",
+    "openbb_company_research_tool.monitor",
     "research",
     "research.core",
-    "research.legacy",
-    "research.execution",
     "research.risk",
-    "openbb_company_research_tool.monitor",
 ]
 
 [tool.setuptools.package-data]
 "openbb_company_research_tool.monitor" = ["watchlist.json"]
-
-[tool.setuptools.package-dir]
-"openbb_company_research_tool._reports" = "scripts"

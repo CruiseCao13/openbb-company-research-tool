@@ -1,4 +1,0 @@
-akshare
-baostock
-tushare
-pydantic>=2,<3

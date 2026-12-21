@@ -1,4 +1,4 @@
-"""The existing console scripts and Python API share Research and one database."""
+"""The CLI and Python API share Research and one database."""
 import argparse
 from importlib.metadata import version
 import json
@@ -9,7 +9,7 @@ import sys
 from . import worker, store
 from .service import Research, serve
 
-COMMANDS = {"analyze":"get_company_snapshot", "snapshot":"get_company_snapshot", "events":"get_company_events",
+COMMANDS = {"analyze":"get_company_snapshot", "events":"get_company_events",
             "risk":"get_risk_analysis", "valuation":"get_valuation", "verify":"get_verification",
             "quality":"get_data_quality","financials":"get_financial_statements","market":"get_market_data"}
 
@@ -23,9 +23,8 @@ def main(args):
     cli.add_parser("doctor")
     cli.add_parser("companies")
     mon = cli.add_parser("monitor")
-    mon.add_argument("operation",choices=["start","stop","status","once","backup","restore"])
+    mon.add_argument("operation",choices=["status","once","backup","restore"])
     mon.add_argument("--offline",action="store_true")
-    mon.add_argument("--rounds",type=int,choices=(1,2),default=1)
     mon.add_argument("--file",type=Path)
     server = cli.add_parser("mcp")
     server.add_argument("operation",choices=["serve"])
@@ -38,8 +37,8 @@ def main(args):
         service = Research(path,worker.config(),allow_record=getattr(opts,"allow_record",False))
         if opts.command=="monitor":
             if opts.operation=="once":
-                worker.run(opts.rounds,opts.offline)
-                return 0
+                result = worker.run(opts.offline)
+                return 2 if result["status"]=="FAILED" else 0
             if opts.operation in ("backup","restore"):
                 if not opts.file:
                     parser.error("specify --file")
@@ -51,7 +50,7 @@ def main(args):
                         store.copy_verified(opts.file,path)
                 result = {"status":"VERIFIED"}
             else:
-                result = worker.control(opts.operation)
+                result = worker.status()
         elif opts.command=="doctor":
             result = dict(python=sys.version.split()[0],versions={k:version(k) for k in
                           ("mcp","financetoolkit","duckdb","exchange-calendars","pandas","numpy")},
@@ -78,6 +77,12 @@ def main(args):
             for key, item in result["risk"].get("checks",{}).items():
                 value = "n/a" if item["value"] is None else f"{item['value']:.6g}"
                 print(f"{key:22} {value:>20}   {item['status']}")
+            grid = v.get("equity_grid", {})
+            if grid.get("status") == "SUCCESS":
+                print("Conditional equity value in USD per share")
+                print("Cost / growth " + "".join(f"{g:>10.0%}" for g in grid["assumptions"]["growth"]))
+                for k, row in zip(grid["assumptions"]["equity_costs"], grid["usd_per_share"]):
+                    print(f"{k:<14.0%}" + "".join(f"{price:>10.2f}" for price in row))
             print("Gaps  "+", ".join(result["missing"]))
             print("Historical observations only. Use --json for source and method detail.")
         else:

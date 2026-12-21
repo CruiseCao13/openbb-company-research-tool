@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="347" viewBox="0 0 1040 347" role="img"><title>Apple financial performance</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34.0" y="40.0" fill="#132f49" font-size="25" font-weight="700" text-anchor="start">Apple financial performance</text>
+<text x="34.0" y="67.0" fill="#52677b" font-size="16" font-weight="400" text-anchor="start">USD billions  /  fiscal years ending in September</text>
+<text x="34.0" y="106.0" fill="#132f49" font-size="18" font-weight="700" text-anchor="start">Revenue</text>
+<polyline points="34.0,287.0 335.0,287.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<rect x="46.0" y="164.2" width="36.0" height="122.8" fill="#132f49"/>
+<text x="64.0" y="156.2" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">365.8</text>
+<text x="64.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2021</text>
+<rect x="106.0" y="154.7" width="36.0" height="132.3" fill="#132f49"/>
+<text x="124.0" y="146.7" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">394.3</text>
+<text x="124.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2022</text>
+<rect x="166.0" y="158.4" width="36.0" height="128.6" fill="#132f49"/>
+<text x="184.0" y="150.4" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">383.3</text>
+<text x="184.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2023</text>
+<rect x="226.0" y="155.8" width="36.0" height="131.2" fill="#132f49"/>
+<text x="244.0" y="147.8" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">391.0</text>
+<text x="244.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2024</text>
+<rect x="286.0" y="147.4" width="36.0" height="139.6" fill="#132f49"/>
+<text x="304.0" y="139.4" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">416.2</text>
+<text x="304.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025</text>
+<text x="366.0" y="106.0" fill="#315cb4" font-size="18" font-weight="700" text-anchor="start">Net income</text>
+<polyline points="366.0,287.0 667.0,287.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<rect x="378.0" y="177.0" width="36.0" height="110.0" fill="#315cb4"/>
+<text x="396.0" y="169.0" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">94.7</text>
+<text x="396.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2021</text>
+<rect x="438.0" y="171.1" width="36.0" height="115.9" fill="#315cb4"/>
+<text x="456.0" y="163.1" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">99.8</text>
+<text x="456.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2022</text>
+<rect x="498.0" y="174.3" width="36.0" height="112.7" fill="#315cb4"/>
+<text x="516.0" y="166.3" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">97.0</text>
+<text x="516.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2023</text>
+<rect x="558.0" y="178.1" width="36.0" height="108.9" fill="#315cb4"/>
+<text x="576.0" y="170.1" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">93.7</text>
+<text x="576.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2024</text>
+<rect x="618.0" y="156.9" width="36.0" height="130.1" fill="#315cb4"/>
+<text x="636.0" y="148.9" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">112.0</text>
+<text x="636.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025</text>
+<text x="698.0" y="106.0" fill="#00776e" font-size="18" font-weight="700" text-anchor="start">Free cash flow</text>
+<polyline points="698.0,287.0 999.0,287.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<rect x="710.0" y="179.0" width="36.0" height="108.0" fill="#00776e"/>
+<text x="728.0" y="171.0" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">93.0</text>
+<text x="728.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2021</text>
+<rect x="770.0" y="157.6" width="36.0" height="129.4" fill="#00776e"/>
+<text x="788.0" y="149.6" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">111.4</text>
+<text x="788.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2022</text>
+<rect x="830.0" y="171.3" width="36.0" height="115.7" fill="#00776e"/>
+<text x="848.0" y="163.3" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">99.6</text>
+<text x="848.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2023</text>
+<rect x="890.0" y="160.6" width="36.0" height="126.4" fill="#00776e"/>
+<text x="908.0" y="152.6" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">108.8</text>
+<text x="908.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2024</text>
+<rect x="950.0" y="172.3" width="36.0" height="114.7" fill="#00776e"/>
+<text x="968.0" y="164.3" fill="#132f49" font-size="15" font-weight="400" text-anchor="middle">98.8</text>
+<text x="968.0" y="311.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="middle">2025</text>
+<text x="34.0" y="337.0" fill="#52677b" font-size="14" font-weight="400" text-anchor="start">Each panel starts at zero with its own scale. Free cash flow equals operating cash flow less cash capital expenditure.</text>
+</g></svg>

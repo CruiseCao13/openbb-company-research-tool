@@ -6,8 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import company_research_tool as tool
+from research.core import math as tool
 
 
 class MathValidationTests(unittest.TestCase):

@@ -233,10 +233,3 @@ def bridge(ev, liquid, debt, shares):
         raise ValueError("invalid capital structure")
     equity = ev + liquid - debt
     return equity, equity / shares
-
-
-def __getattr__(name):
-    if name in {"scenarios", "veto"}:
-        from research.legacy import policy
-        return getattr(policy, name)
-    raise AttributeError(name)

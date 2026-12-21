@@ -1,52 +1,19 @@
-# Python
 .venv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# macOS
-.DS_Store
-
-# Cache
+*.py[cod]
+*.egg-info/
+build/
+dist/
+target/
+.pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.pytest_cache/
-.ipynb_checkpoints/
-research-rs/target/
-research-rs/training_cases/
-node_modules/
-**/node_modules/
-target/
-**/target/
-src-tauri/target/
-dist/
-studio/dist/
-
-# Generated outputs
-reports/*
-research-rs/reports/
-!reports/.gitkeep
-!reports/README.md
-!reports/release_checks/
-!reports/release_checks/**
-!reports/samples/
-!reports/samples/**
-!reports/quality_runs/
-!reports/quality_runs/**
-
-data/raw/*
-!data/raw/.gitkeep
-
-data/processed/*
-!data/processed/.gitkeep
-
-# Secrets
-.env
-.env.*
-!.env.example
+.DS_Store
+*.db*
+*.sqlite*
+*.parquet
 *.log
-
-# Retired generated A-share samples; historical archives remain in Git.
-reports/samples/600519.SH/
-reports/samples/000001.SZ/
+.env*
+data/
+reports/
+.local/

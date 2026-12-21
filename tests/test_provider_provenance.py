@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "providers"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validation" / "provider_compat"))
 import provider_common as bridge
 import akshare_provider as cn
 
