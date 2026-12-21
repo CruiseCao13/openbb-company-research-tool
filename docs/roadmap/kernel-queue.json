@@ -56,11 +56,12 @@
   {
     "id": "action-ledger",
     "priority": 1,
-    "status": "READY",
+    "status": "VERIFIED",
     "objective": "Expose auditable split and dividend contributions with explicit event completeness and timing limitations. Compare against a separate cash ledger on public fixtures and an opt-in historical replay.",
     "requires": [
       "returns"
-    ]
+    ],
+    "evidence": "validation/replay_returns.py"
   },
   {
     "id": "provenance",

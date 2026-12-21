@@ -30,6 +30,28 @@ def total_wealth(frame, *, basis):
     return wealth
 
 
+def action_ledger(frame, wealth, *, basis):
+    """Decompose event intervals on the validated total_wealth share basis."""
+    if basis not in ("raw", "split_adjusted") or not frame.index.equals(wealth.index):
+        raise ValueError("different action and wealth basis or schedule")
+    mask = (frame.dividend > 0) | (frame.split_ratio != 1)
+    events = []
+    for i in np.flatnonzero(mask.to_numpy()):
+        row = frame.iloc[i]
+        if i == 0 or row.split_ratio <= 0 or (basis == "split_adjusted" and row.split_ratio != 1):
+            raise ValueError("opening or incompatible corporate action")
+        # Sparse events only. Keep ratios exact until the final conversion to
+        # avoid intermediate overflow for offsetting changes in price and shares.
+        multiplier = Fraction(str(row.split_ratio)) / Fraction(str(frame.close.iloc[i-1]))
+        events.append(dict(date=frame.index[i], split_ratio=float(row.split_ratio),
+                           dividend_per_share=float(row.dividend),
+                           price_return=float(multiplier * Fraction(str(row.close)) - 1),
+                           cash_return=float(multiplier * Fraction(str(row.dividend))),
+                           interval_return=float(wealth.iloc[i]) / float(wealth.iloc[i-1]) - 1))
+    return dict(events=events, event_coverage="caller_declared",
+                split_treatment="explicit" if basis == "raw" else "included_in_prices")
+
+
 def tail_loss(returns, confidence=0.95):
     """One-period loss at the inverse empirical CDF and exact worst tail mass."""
     values = np.asarray(returns)

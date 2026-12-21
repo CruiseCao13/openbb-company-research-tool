@@ -6,7 +6,7 @@ import math
 
 import pandas as pd
 
-from .core.finance import path_metrics, total_wealth
+from .core.finance import action_ledger, path_metrics, total_wealth
 from .core.math import periodic_rate
 
 SCHEMA = "return-risk/1"
@@ -238,7 +238,8 @@ def verify_returns(request):
                                      dividend_reinvestment="ex_date_close_post_split_shares",
                                      calendar=request.get("calendar", "caller_schedule")),
                     sources=[request["source"]] if "source" in request else [],
-                    diagnostics=dict(intervals=len(frame)-1, undefined=errors, schedule_match=True),
+                    diagnostics=dict(intervals=len(frame)-1, undefined=errors, schedule_match=True,
+                                     actions=action_ledger(frame, wealth, basis=request["basis"])),
                     metrics=metrics, comparisons=comparisons,
                     warnings=["external_data_not_authenticated"],
                     limitations=["caller_action_completeness", "historical_calculation_only",

@@ -1,6 +1,4 @@
 """Synthetic formula fixtures, transport behavior and independent references."""
-import csv
-from io import StringIO
 import json
 import math
 from pathlib import Path
@@ -11,6 +9,7 @@ import sys
 import pytest
 
 from openbb_company_research_tool import list_capabilities, verify_returns
+from validation.return_reference import r_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -136,20 +135,7 @@ def test_cli_python_parity(request_data):
     assert json.loads(out.stdout) == verify_returns(request_data)
 
 
-def r_reference(data):
-    binary = shutil.which("Rscript")
-    if not binary:
-        pytest.skip("base R unavailable")
-    buf = StringIO()
-    writer = csv.DictWriter(buf, fieldnames=["date", "close", "dividend", "split_ratio"])
-    writer.writeheader()
-    writer.writerows(data["observations"])
-    args = [str(data[k]) for k in ("periods_per_year", "annual_rf", "annual_target", "confidence")]
-    output = subprocess.run([binary, "--vanilla", str(ROOT / "validation/return_risk.R"), *args],
-                            input=buf.getvalue(), capture_output=True, text=True, check=True, timeout=30)
-    return {k: float(v) for k, v in (row.split() for row in output.stdout.splitlines())}
-
-
+@pytest.mark.skipif(not shutil.which("Rscript"), reason="base R unavailable")
 def test_independent_r_recalculation(request_data):
     reference = r_reference(request_data)
     actual = verify_returns(request_data)["metrics"]
@@ -172,3 +158,32 @@ def test_claim_digest_and_schema_do_not_allow_stale_input_match(request_data):
     mismatch = verify_returns(request_data)["comparisons"]["total_return"]
     assert mismatch["fields"] == ["input_digest"]
     assert verify_returns(request_data | {"schema": "other"})["status"] == "INVALID_INPUT"
+
+
+def test_cash_and_reverse_split_share_the_ex_date(request_data):
+    # Buy four shares at 100. After consolidation into one share worth 380,
+    # reinvest 10 in cash at that close. Wealth is 390 against 400 at entry.
+    request_data["observations"] = request_data["observations"][:2]
+    request_data["expected_sessions"] = request_data["expected_sessions"][:2]
+    request_data["observations"][1].update(close=380, dividend=10, split_ratio=.25)
+    result = verify_returns(request_data)
+    actions = result["diagnostics"]["actions"]
+    assert actions["event_coverage"] == "caller_declared"
+    assert actions["split_treatment"] == "explicit"
+    event, = actions["events"]
+    assert event["price_return"] == pytest.approx(-.05)
+    assert event["cash_return"] == pytest.approx(.025)
+    assert event["interval_return"] == pytest.approx(390/400 - 1)
+    assert event["interval_return"] == pytest.approx(result["metrics"]["total_return"]["value"])
+
+
+def test_no_double_counted_action_in_split_adjusted_ledger(request_data):
+    request_data["observations"][0]["close"] = 50
+    request_data["observations"][1]["split_ratio"] = 1
+    request_data["basis"] = "split_adjusted"
+    actions = verify_returns(request_data)["diagnostics"]["actions"]
+    assert actions["split_treatment"] == "included_in_prices"
+    event, = actions["events"]
+    assert event["date"] == "2024-01-08"
+    assert event["cash_return"] == pytest.approx(1 / 49.5)
+    assert event["interval_return"] == pytest.approx(event["cash_return"] + event["price_return"])
