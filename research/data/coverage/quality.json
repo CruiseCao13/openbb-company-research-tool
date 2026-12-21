@@ -1,0 +1,665 @@
+{
+  "action": "NO_ACTION",
+  "daily": {
+    "added": 4594,
+    "adjusted_days": 361593,
+    "aligned_mixed_fields": 4958,
+    "complete_days": 431605,
+    "days": 629174,
+    "disputed_days": 72503,
+    "disputed_incomplete": 10967,
+    "explained_days": 4594,
+    "factor_convention_hints": 29,
+    "linked_adjusted_days": 118293,
+    "material_days": 8865,
+    "newly_blocked": 1,
+    "quarantined_days": 267581,
+    "strict_days": 357000,
+    "unresolved_days": 67909
+  },
+  "daily_by_cash": [
+    {
+      "added": 0,
+      "adjusted_days": 356938,
+      "aligned_mixed_fields": 0,
+      "cash_day": false,
+      "complete_days": 425687,
+      "days": 622687,
+      "disputed_days": 66497,
+      "disputed_incomplete": 10817,
+      "explained_days": 0,
+      "factor_convention_hints": 26,
+      "linked_adjusted_days": 116716,
+      "material_days": 7881,
+      "newly_blocked": 0,
+      "quarantined_days": 265749,
+      "strict_days": 356938,
+      "unresolved_days": 66497
+    },
+    {
+      "added": 4594,
+      "adjusted_days": 4655,
+      "aligned_mixed_fields": 4958,
+      "cash_day": true,
+      "complete_days": 5918,
+      "days": 6487,
+      "disputed_days": 6006,
+      "disputed_incomplete": 150,
+      "explained_days": 4594,
+      "factor_convention_hints": 3,
+      "linked_adjusted_days": 1577,
+      "material_days": 984,
+      "newly_blocked": 1,
+      "quarantined_days": 1832,
+      "strict_days": 62,
+      "unresolved_days": 1412
+    }
+  ],
+  "disputes": {
+    "legacy_reason": [
+      {
+        "cash_days": 0,
+        "disputed_days": 56,
+        "explained_days": 0,
+        "legacy_reason": "adjacent_factor",
+        "material_days": 7,
+        "spells": 41,
+        "unresolved_days": 56
+      },
+      {
+        "cash_days": 3,
+        "disputed_days": 3,
+        "explained_days": 0,
+        "legacy_reason": "cash_and_factor_same_day",
+        "material_days": 3,
+        "spells": 3,
+        "unresolved_days": 3
+      },
+      {
+        "cash_days": 614,
+        "disputed_days": 614,
+        "explained_days": 0,
+        "legacy_reason": "cash_day_unresolved",
+        "material_days": 614,
+        "spells": 127,
+        "unresolved_days": 614
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 581,
+        "explained_days": 0,
+        "legacy_reason": "clustered_quote_divergence",
+        "material_days": 581,
+        "spells": 286,
+        "unresolved_days": 581
+      },
+      {
+        "cash_days": 50,
+        "disputed_days": 50,
+        "explained_days": 0,
+        "legacy_reason": "dividend_convention_candidate",
+        "material_days": 50,
+        "spells": 35,
+        "unresolved_days": 50
+      },
+      {
+        "cash_days": 226,
+        "disputed_days": 1617,
+        "explained_days": 0,
+        "legacy_reason": "identity_conflict",
+        "material_days": 1617,
+        "spells": 24,
+        "unresolved_days": 1617
+      },
+      {
+        "cash_days": 20,
+        "disputed_days": 31752,
+        "explained_days": 0,
+        "legacy_reason": "inverse_price_volume_scale",
+        "material_days": 152,
+        "spells": 48,
+        "unresolved_days": 31752
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 34,
+        "explained_days": 0,
+        "legacy_reason": "other_reported_factor",
+        "material_days": 34,
+        "spells": 30,
+        "unresolved_days": 34
+      },
+      {
+        "cash_days": 2,
+        "disputed_days": 2065,
+        "explained_days": 0,
+        "legacy_reason": "persistent_price_scale",
+        "material_days": 7,
+        "spells": 47,
+        "unresolved_days": 2065
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 65,
+        "explained_days": 0,
+        "legacy_reason": "possible_cash_day_shift",
+        "material_days": 65,
+        "spells": 54,
+        "unresolved_days": 65
+      },
+      {
+        "cash_days": 1,
+        "disputed_days": 278,
+        "explained_days": 0,
+        "legacy_reason": "possible_quote_day_shift",
+        "material_days": 274,
+        "spells": 190,
+        "unresolved_days": 278
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 1514,
+        "explained_days": 0,
+        "legacy_reason": "possible_vendor_or_mapping_error",
+        "material_days": 1514,
+        "spells": 125,
+        "unresolved_days": 1514
+      },
+      {
+        "cash_days": 5030,
+        "disputed_days": 5030,
+        "explained_days": 4594,
+        "legacy_reason": "price_vs_total_on_cash_day",
+        "material_days": 72,
+        "spells": 339,
+        "unresolved_days": 436
+      },
+      {
+        "cash_days": 17,
+        "disputed_days": 824,
+        "explained_days": 0,
+        "legacy_reason": "prior_price_carry",
+        "material_days": 824,
+        "spells": 307,
+        "unresolved_days": 824
+      },
+      {
+        "cash_days": 1,
+        "disputed_days": 3046,
+        "explained_days": 0,
+        "legacy_reason": "unresolved_adjustment",
+        "material_days": 3046,
+        "spells": 311,
+        "unresolved_days": 3046
+      },
+      {
+        "cash_days": 31,
+        "disputed_days": 4887,
+        "explained_days": 0,
+        "legacy_reason": "unresolved_price_level",
+        "material_days": 0,
+        "spells": 414,
+        "unresolved_days": 4887
+      },
+      {
+        "cash_days": 11,
+        "disputed_days": 19610,
+        "explained_days": 0,
+        "legacy_reason": "volume_only_or_rounding",
+        "material_days": 0,
+        "spells": 433,
+        "unresolved_days": 19610
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 472,
+        "explained_days": 0,
+        "legacy_reason": "volume_or_quote_basis",
+        "material_days": 0,
+        "spells": 244,
+        "unresolved_days": 472
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 5,
+        "explained_days": 0,
+        "legacy_reason": "whole_or_reciprocal_factor",
+        "material_days": 5,
+        "spells": 5,
+        "unresolved_days": 5
+      }
+    ],
+    "reason": [
+      {
+        "cash_days": 0,
+        "disputed_days": 56,
+        "explained_days": 0,
+        "material_days": 7,
+        "reason": "adjacent_factor",
+        "spells": 41,
+        "unresolved_days": 56
+      },
+      {
+        "cash_days": 364,
+        "disputed_days": 364,
+        "explained_days": 0,
+        "material_days": 0,
+        "reason": "cash_aligned_other_fields_disputed",
+        "spells": 167,
+        "unresolved_days": 364
+      },
+      {
+        "cash_days": 614,
+        "disputed_days": 614,
+        "explained_days": 0,
+        "material_days": 614,
+        "reason": "cash_day_unresolved",
+        "spells": 127,
+        "unresolved_days": 614
+      },
+      {
+        "cash_days": 4594,
+        "disputed_days": 4594,
+        "explained_days": 4594,
+        "material_days": 0,
+        "reason": "cash_price_vs_total_aligned",
+        "spells": 329,
+        "unresolved_days": 0
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 581,
+        "explained_days": 0,
+        "material_days": 581,
+        "reason": "clustered_quote_divergence",
+        "spells": 286,
+        "unresolved_days": 581
+      },
+      {
+        "cash_days": 50,
+        "disputed_days": 50,
+        "explained_days": 0,
+        "material_days": 50,
+        "reason": "dividend_convention_candidate",
+        "spells": 35,
+        "unresolved_days": 50
+      },
+      {
+        "cash_days": 226,
+        "disputed_days": 1617,
+        "explained_days": 0,
+        "material_days": 1617,
+        "reason": "identity_conflict",
+        "spells": 24,
+        "unresolved_days": 1617
+      },
+      {
+        "cash_days": 20,
+        "disputed_days": 31752,
+        "explained_days": 0,
+        "material_days": 152,
+        "reason": "inverse_price_volume_scale",
+        "spells": 48,
+        "unresolved_days": 31752
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 9,
+        "explained_days": 0,
+        "material_days": 9,
+        "reason": "other_reported_factor",
+        "spells": 9,
+        "unresolved_days": 9
+      },
+      {
+        "cash_days": 2,
+        "disputed_days": 2065,
+        "explained_days": 0,
+        "material_days": 7,
+        "reason": "persistent_price_scale",
+        "spells": 47,
+        "unresolved_days": 2065
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 65,
+        "explained_days": 0,
+        "material_days": 65,
+        "reason": "possible_cash_day_shift",
+        "spells": 54,
+        "unresolved_days": 65
+      },
+      {
+        "cash_days": 3,
+        "disputed_days": 28,
+        "explained_days": 0,
+        "material_days": 28,
+        "reason": "possible_factor_convention",
+        "spells": 25,
+        "unresolved_days": 28
+      },
+      {
+        "cash_days": 1,
+        "disputed_days": 278,
+        "explained_days": 0,
+        "material_days": 274,
+        "reason": "possible_quote_day_shift",
+        "spells": 190,
+        "unresolved_days": 278
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 1514,
+        "explained_days": 0,
+        "material_days": 1514,
+        "reason": "possible_vendor_or_mapping_error",
+        "spells": 125,
+        "unresolved_days": 1514
+      },
+      {
+        "cash_days": 72,
+        "disputed_days": 72,
+        "explained_days": 0,
+        "material_days": 72,
+        "reason": "price_vs_total_on_cash_day",
+        "spells": 35,
+        "unresolved_days": 72
+      },
+      {
+        "cash_days": 17,
+        "disputed_days": 824,
+        "explained_days": 0,
+        "material_days": 824,
+        "reason": "prior_price_carry",
+        "spells": 307,
+        "unresolved_days": 824
+      },
+      {
+        "cash_days": 1,
+        "disputed_days": 3046,
+        "explained_days": 0,
+        "material_days": 3046,
+        "reason": "unresolved_adjustment",
+        "spells": 311,
+        "unresolved_days": 3046
+      },
+      {
+        "cash_days": 31,
+        "disputed_days": 4887,
+        "explained_days": 0,
+        "material_days": 0,
+        "reason": "unresolved_price_level",
+        "spells": 414,
+        "unresolved_days": 4887
+      },
+      {
+        "cash_days": 11,
+        "disputed_days": 19610,
+        "explained_days": 0,
+        "material_days": 0,
+        "reason": "volume_only_or_rounding",
+        "spells": 433,
+        "unresolved_days": 19610
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 472,
+        "explained_days": 0,
+        "material_days": 0,
+        "reason": "volume_or_quote_basis",
+        "spells": 244,
+        "unresolved_days": 472
+      },
+      {
+        "cash_days": 0,
+        "disputed_days": 5,
+        "explained_days": 0,
+        "material_days": 5,
+        "reason": "whole_or_reciprocal_factor",
+        "spells": 5,
+        "unresolved_days": 5
+      }
+    ],
+    "severity": [
+      {
+        "cash_days": 229,
+        "disputed_days": 1659,
+        "explained_days": 0,
+        "material_days": 1659,
+        "severity": "critical_identity_or_event",
+        "spells": 61,
+        "unresolved_days": 1659
+      },
+      {
+        "cash_days": 4594,
+        "disputed_days": 4594,
+        "explained_days": 4594,
+        "material_days": 0,
+        "severity": "explained_basis",
+        "spells": 329,
+        "unresolved_days": 0
+      },
+      {
+        "cash_days": 755,
+        "disputed_days": 7206,
+        "explained_days": 0,
+        "material_days": 7206,
+        "severity": "material_return",
+        "spells": 477,
+        "unresolved_days": 7206
+      },
+      {
+        "cash_days": 387,
+        "disputed_days": 51319,
+        "explained_days": 0,
+        "material_days": 0,
+        "severity": "quote_or_volume",
+        "spells": 408,
+        "unresolved_days": 51319
+      },
+      {
+        "cash_days": 41,
+        "disputed_days": 7725,
+        "explained_days": 0,
+        "material_days": 0,
+        "severity": "unknown_incomplete",
+        "spells": 382,
+        "unresolved_days": 7725
+      }
+    ],
+    "vintage": [
+      {
+        "cash_days": 1056,
+        "disputed_days": 17528,
+        "explained_days": 733,
+        "material_days": 1936,
+        "spells": 398,
+        "unresolved_days": 16795,
+        "vintage": 2013
+      },
+      {
+        "cash_days": 1181,
+        "disputed_days": 17994,
+        "explained_days": 848,
+        "material_days": 2384,
+        "spells": 414,
+        "unresolved_days": 17146,
+        "vintage": 2014
+      },
+      {
+        "cash_days": 1257,
+        "disputed_days": 13008,
+        "explained_days": 1007,
+        "material_days": 1324,
+        "spells": 444,
+        "unresolved_days": 12001,
+        "vintage": 2015
+      },
+      {
+        "cash_days": 1326,
+        "disputed_days": 11208,
+        "explained_days": 1050,
+        "material_days": 1268,
+        "spells": 467,
+        "unresolved_days": 10158,
+        "vintage": 2016
+      },
+      {
+        "cash_days": 1186,
+        "disputed_days": 12765,
+        "explained_days": 956,
+        "material_days": 1953,
+        "spells": 499,
+        "unresolved_days": 11809,
+        "vintage": 2017
+      }
+    ]
+  },
+  "independent_upstreams_verified": false,
+  "input_sha256": {
+    "daily.parquet": "f1144e012f40d97c5ece15e4bb09a8477e6f31e3cfdd8d6970bef2c006cc7085",
+    "monthly.parquet": "c38667e518a3eac8d0d663b1686202df8437ef75a8b5e9df1d90a72069c7529b",
+    "verified.duckdb": "17a14ca090bc4d316f3911ea607f00de7891e644a3cd9381348cc67dadbcd424"
+  },
+  "interpretation": [
+    "Each daily count refers to a security spell and date. No historical study changed.",
+    "Reported cash means a positive amount. No report is not evidence of zero.",
+    "On cash days require complete legacy coverage and all applicable original thresholds.",
+    "Replace IEX price vs Marjanovic return by a signed cash bridge. Require positive spread,",
+    "spread minus cash / preceding HF close within 5 bp, and Marjanovic minus HF cash",
+    "reconstruction within 5 bp. Preserve identity, event, split and price or volume gates.",
+    "This explains a difference in return definitions, without independently verifying cash.",
+    "A component can align while another quote field still requires quarantine.",
+    "A material case has an unresolved return breach or a disputed identity/event day.",
+    "Missing fields can conceal additional risk. Other cases remain quarantined too.",
+    "A month is covered when all its sessions qualify. Stored month gaps are not selectors.",
+    "Coverage is retrospective, includes same-upstream Yahoo records and is not validation.",
+    "Marjanovic upstream is unknown. Reasons and conversion hints do not assign fault.",
+    "Pair counts overlap. Severity and reason apply to the whole day, not a single metric.",
+    "Security-level details, fields and values are private. Use no screen as a trading signal."
+  ],
+  "monthly": {
+    "added": 1867,
+    "adjusted_months": 7265,
+    "linked_adjusted_months": 2497,
+    "months": 21414,
+    "months_with_explained_days": 4543,
+    "months_with_material_days": 2965,
+    "months_with_unresolved_days": 12929,
+    "newly_blocked": 0,
+    "strict_months": 5398
+  },
+  "monthly_by_cash": [
+    {
+      "added": 0,
+      "adjusted_months": 5377,
+      "cash_month": false,
+      "linked_adjusted_months": 1883,
+      "months": 15378,
+      "months_with_explained_days": 0,
+      "months_with_material_days": 1556,
+      "months_with_unresolved_days": 8959,
+      "newly_blocked": 0,
+      "strict_months": 5377
+    },
+    {
+      "added": 1867,
+      "adjusted_months": 1888,
+      "cash_month": true,
+      "linked_adjusted_months": 614,
+      "months": 6036,
+      "months_with_explained_days": 4543,
+      "months_with_material_days": 1409,
+      "months_with_unresolved_days": 3970,
+      "newly_blocked": 0,
+      "strict_months": 21
+    }
+  ],
+  "output_sha256": {
+    "by_security.parquet": "7ba3cf80c110991d7a326524cf430b3761345b39258a3b81ee7e3e019a320680",
+    "daily.parquet": "649c65bf742913a74e1542e62ed4500902bfa7d6c01034e30d68ced017793d06",
+    "monthly.parquet": "e1b5f678f601982942ca32462025c1c2e74a0cdf1a3195bd782f0881e68e98a6",
+    "pairs.parquet": "87c8b8ae65e5e0acbef420fc4c2d6fece84bd4d1ef8f180acda855fe4c47de7a"
+  },
+  "pair_metrics": {
+    "hf_yahoo_vs_jacksoncrow_yahoo": [
+      "reinvest_bp",
+      "previous_bp",
+      "split_basis_bp"
+    ],
+    "iex_vs_jacksoncrow_yahoo": [
+      "ohlc_usd",
+      "close_usd",
+      "volume_rel",
+      "price_bp"
+    ],
+    "iex_vs_marjanovic": [
+      "iex_vs_marjanovic_bp"
+    ],
+    "marjanovic_vs_jacksoncrow_yahoo": [
+      "adjusted_bp"
+    ]
+  },
+  "policy": "retrospective_quote_triage_v1",
+  "source_pairs": [
+    {
+      "aligned_pair_days": 0,
+      "all_observed": 477413,
+      "any_observed": 477413,
+      "breaches": 4836,
+      "cash_all_observed": 6422,
+      "disputed_cash_days": 601,
+      "disputed_pair_days": 1885,
+      "provider_pair": "hf_yahoo_vs_jacksoncrow_yahoo",
+      "unresolved_breaches": 4836,
+      "unresolved_pair_days": 1885
+    },
+    {
+      "aligned_pair_days": 0,
+      "all_observed": 486019,
+      "any_observed": 486534,
+      "breaches": 137123,
+      "cash_all_observed": 6202,
+      "disputed_cash_days": 829,
+      "disputed_pair_days": 63103,
+      "provider_pair": "iex_vs_jacksoncrow_yahoo",
+      "unresolved_breaches": 137123,
+      "unresolved_pair_days": 63103
+    },
+    {
+      "aligned_pair_days": 4958,
+      "all_observed": 512661,
+      "any_observed": 512661,
+      "breaches": 10548,
+      "cash_all_observed": 5977,
+      "disputed_cash_days": 5784,
+      "disputed_pair_days": 10548,
+      "provider_pair": "iex_vs_marjanovic",
+      "unresolved_breaches": 5590,
+      "unresolved_pair_days": 5590
+    },
+    {
+      "aligned_pair_days": 0,
+      "all_observed": 509551,
+      "any_observed": 509551,
+      "breaches": 2880,
+      "cash_all_observed": 6188,
+      "disputed_cash_days": 512,
+      "disputed_pair_days": 2880,
+      "provider_pair": "marjanovic_vs_jacksoncrow_yahoo",
+      "unresolved_breaches": 2880,
+      "unresolved_pair_days": 2880
+    }
+  ],
+  "tolerances": {
+    "adjusted_bp": 5,
+    "close_usd": 0.01,
+    "iex_vs_marjanovic_bp": 5,
+    "ohlc_usd": 0.01,
+    "previous_bp": 5,
+    "price_bp": 5,
+    "reinvest_bp": 5,
+    "split_basis_bp": 5,
+    "volume_rel": 0.001
+  }
+}

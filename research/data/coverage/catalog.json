@@ -1,0 +1,27 @@
+{
+  "coverage": {
+    "origins": 11659,
+    "issuers": 1070,
+    "labelled": 9697,
+    "labelled_ciks": 1049,
+    "missing": 1962,
+    "with_cash": 1749,
+    "first_origin": "2014-08-12",
+    "last_endpoint": "2020-03-18"
+  },
+  "inputs": {
+    "cohort/quarters.parquet": "6c12f661adec5fd518a2a4caf4bb7750628e074f1a5f7e8925422d7aa2401e75",
+    "cohort/daily.parquet": "56f2290adbf54d3dcdb046b3361e8f771431ce8b8d7f88bdf077d5a0aab37233",
+    "drivers/drivers.parquet": "0cd03d4202b1bd058e6da84dc5584ddbe830d9ff598fb997bf43dab5d86248cb",
+    "quality/daily.parquet": "649c65bf742913a74e1542e62ed4500902bfa7d6c01034e30d68ced017793d06",
+    "quality/pairs.parquet": "87c8b8ae65e5e0acbef420fc4c2d6fece84bd4d1ef8f180acda855fe4c47de7a",
+    "quality/by_security.parquet": "7ba3cf80c110991d7a326524cf430b3761345b39258a3b81ee7e3e019a320680",
+    "quality/monthly.parquet": "e1b5f678f601982942ca32462025c1c2e74a0cdf1a3195bd782f0881e68e98a6"
+  },
+  "price_sha256": "7354781d57f4762a8cbcb0a2efa3a417e1470b3c5eee489276610e3db6997875",
+  "labels_sha256": "e762126b224894990a49f78ae96005625159e7421ebe211ea77119f146e7adac",
+  "price_basis": "defeatbeta Yahoo split-adjusted, cash reinvested at ex-date close",
+  "limits": "One shared upstream, unconfirmed event completeness, no terminal imputation",
+  "action": "NO_ACTION",
+  "status": "UNVERIFIED"
+}
