@@ -82,7 +82,7 @@ cargo run --manifest-path research-rs/Cargo.toml -p research-rs -- run AAPL \
   --ai local --run-id demo_aapl_local
 ```
 
-The legacy CLI run is not equivalent to EXP-001 replay or a verified decision. Provider capabilities vary by market. Optional A-share dependencies: `requirements-providers.txt`. See the [previous v5 usage guide](https://github.com/CruiseCao13/openbb-company-research-tool/blob/5a74ca478305b107d8d2b8f5bc2050597d43e3d7/README.md) for existing reports, provider labels, and external AI provenance.
+The legacy CLI run is not equivalent to EXP-001 replay or a verified decision. Provider capabilities vary by market. Optional A-share dependencies: `requirements-providers.txt`. See the [previous v5 usage guide](README.v5.md) for existing reports, provider labels, and external AI provenance. Earlier v2–v4 workflows remain documented in [project history](docs/history_v2_v4.md).
 
 ## Development roadmap
 
