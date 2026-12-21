@@ -6,7 +6,7 @@ A research system for a deceptively difficult question: **when does available ev
 
 The project brings together corporate finance, statistical inference, market conditions and portfolio risk. Its purpose is not to generate a convincing AI report, predict a price with false precision, or treat a profitable backtest as proof of sound judgment.
 
-> **Research only — BLOCKED / NO_ACTION.** Live trading is prohibited. No broker connection or orders. The main branch currently contains the legacy research CLI; the integrated Python research engine and the findings below are a [development preview](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8).
+> **Research only — BLOCKED / NO_ACTION.** All outputs are offline and live trading is prohibited. No broker connection or orders. The main branch currently contains the legacy research CLI; the integrated Python research engine and the findings below are a [development preview](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8).
 
 [Research architecture](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/docs/architecture/research-core.md) · [Decision protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md) · [Historical results](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/results.json) · [Broad-panel protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md) · [Core development PR](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8)
 
@@ -175,6 +175,10 @@ validation/             Independent numerical and statistical checks
 research-rs/            Rust engineering and legacy CLI
 tests/                  Regression tests
 ```
+
+The [US historical panel](research/panel/README.md) covers 320 linked issuers. Two Yahoo archives are not independent price confirmation. The SEC extract is not a full vintage point-in-time database. The [replay results](research/panel/evidence/summary.json) document exclusions and unresolved terminal returns.
+
+[Legacy CLI](README.v5.md) · [Roadmap](docs/roadmap/research-and-decision-science.md) · [First US dataset](research/experiments/README.first-us-dataset.md) · [Disclosure timeline](docs/assets/research-architecture.png) · [Drawdowns](docs/assets/experiment-001.png) · [Dividend timing](docs/assets/risk-preflight.png) · [Decision gate](research/decision_gate.py) · [Repository instructions](AGENTS.md)
 
 ## 7. What must be proved next
 
