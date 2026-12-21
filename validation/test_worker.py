@@ -1,0 +1,82 @@
+"""Filesystem and scheduling fixtures only. No security or investment observations."""
+import importlib.util
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("worker", Path(__file__).parents[1] / "scripts/research_runtime/worker.py")
+w = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(w)
+
+
+class TestWorker(unittest.TestCase):
+    def setUp(self):
+        space = tempfile.TemporaryDirectory()
+        self.addCleanup(space.cleanup)
+        self.root = Path(space.name)
+        self.plan = {"a": ((),"worker.py"), "b": (("a",),"worker.py"), "c": ((),"worker.py")}
+        overrides = patch.multiple(w, PLAN=self.plan, STATE=self.root, DATA=self.root,
+            check_revision=lambda **kwargs: "head", source_key=lambda:"capture")
+        overrides.start()
+        self.addCleanup(overrides.stop)
+        quota = patch.object(w.shutil,"disk_usage",return_value=w.shutil._ntuple_diskusage(2**40,0,2**40))
+        quota.start()
+        self.addCleanup(quota.stop)
+
+    def test_shared_lock(self):
+        with w.writer(self.root):
+            with self.assertRaises(BlockingIOError), w.writer(self.root):
+                self.fail("two writers")
+
+    @staticmethod
+    def fixture(name, tmp, lock):
+        w.save(tmp/"result.json", {"task":name})
+
+    def test_immediate_chain_then_no_replay(self):
+        with patch.object(w,"launch",side_effect=self.fixture):
+            self.assertEqual(w.drain(None)["ran"], ["a","b","c"])
+            self.assertEqual(w.drain(None)["ran"], [])
+            w.save(self.root/"a/result.json", {"task":"z"})
+            result = w.drain(None)
+            self.assertEqual(set(result["blocked"]), {"a","b"})
+            self.assertEqual(result["ran"], [])
+
+    def test_failure_does_not_stop_independent_task(self):
+        def fail(name,tmp,lock):
+            if name == "a":
+                raise ValueError("input error")
+            self.fixture(name,tmp,lock)
+        with patch.object(w,"launch",side_effect=fail):
+            self.assertEqual(w.drain(None)["ran"], ["a","c"])
+            self.assertEqual(w.drain(None)["blocked"], {"a":"backoff","b":"dependency"})
+            with patch.object(w.time, "time", return_value=w.time.time()+3601):
+                self.assertEqual(w.drain(None)["ran"], ["a"])
+                self.assertEqual(w.drain(None)["blocked"]["a"], "blocked")
+
+    def test_interrupted_publication_is_completed_without_recalculation(self):
+        tmp = self.root/".a-work"
+        tmp.mkdir()
+        self.fixture("a",tmp,None)
+        w.record({}, "a", status="PREPARED", key=w.key_for("a","capture",{}),
+                 temp=tmp.name, receipt=w.outputs(tmp))
+        with patch.object(w,"launch",side_effect=self.fixture):
+            self.assertEqual(w.drain(None)["ran"], ["b","c"])
+        self.assertTrue((self.root/"a/result.json").exists())
+
+    def test_interrupted_attempts_are_bounded(self):
+        old = dict(status="RUNNING", key="id", attempt=1)
+        self.assertEqual(w.decide(old,"id",self.root/"a",0),"run")
+        old["attempt"] = 2
+        self.assertEqual(w.decide(old,"id",self.root/"a",0),"blocked")
+        self.assertEqual(w.decide(old,"changed",self.root/"a",0),"run")
+
+    def test_no_space(self):
+        with patch.object(w.shutil,"disk_usage",return_value=w.shutil._ntuple_diskusage(1,1,0)):
+            self.assertEqual(w.drain(None)["ran"], [])
+
+    def test_fetch_backoff(self):
+        with patch.object(w,"check_revision",side_effect=OSError("offline")) as call:
+            for _ in range(2):
+                self.assertEqual(w.drain(None)["status"], "BLOCKED")
+            self.assertEqual(call.call_count, 1)

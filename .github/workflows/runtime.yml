@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/research_runtime/**'
       - 'validation/test_runtime.py'
+      - 'validation/test_worker.py'
       - 'validation/test_expansion.py'
       - 'validation/test_rebuild_case.py'
       - 'research/data/rebuild_case.py'
@@ -21,6 +22,7 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m unittest discover -s validation -p test_runtime.py -v
+      - run: python -m unittest discover -s validation -p test_worker.py -v
   rebuild-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 5

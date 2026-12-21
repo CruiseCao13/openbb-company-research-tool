@@ -1,0 +1,323 @@
+"""Drain ready research stages once, with crash-safe private receipts and one writer."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+HOME = REPO.parent
+KERNEL = HOME / "integration"
+RAW = HOME / "data/raw"
+DATA = HOME / "data/derived"
+STATE = HOME / "state"
+LOCK = REPO / "docs/runtime/origin-lock.json"
+YEARS = tuple(f"lock{y}" for y in range(2015, 2020))
+# Explicit topological order. Every stage declares its immediate evidence and implementation.
+PLAN = {
+    "archive": ((), "panel.py"),
+    "fundamentals": (("archive",), "panel.py"),
+    "market": (("archive",), "history.py"),
+    "forecast": (("fundamentals",), "cash.py"),
+    "cash": (("forecast",), "cash.py"),
+    "candidates": (("market","forecast"), "origins.py"),
+    **{k: (("candidates",), "origins.py") for k in YEARS},
+    "score": (YEARS, "score.py"),
+    "study": (("score",), "study.py"),
+    "verify": (("cash","study"), "verify.py check.R"),
+    "audit": (("score",), "audit.py"),
+    "catalog": (("cash","study","audit"), "catalog.py"),
+}
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def outputs(path):
+    if path.is_symlink() or not (path / "result.json").is_file():
+        raise ValueError("incomplete checkpoint")
+    files = sorted(path.iterdir())
+    if any(x.is_symlink() or not x.is_file() for x in files):
+        raise ValueError("unexpected checkpoint entry")
+    return fingerprint({x.name: digest(x) for x in files})
+
+
+def read(path):
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def save(path, record):
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as f:
+        json.dump(record, f, indent=2, allow_nan=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(f.name, path)
+
+
+def git(*args, root=REPO):
+    return subprocess.check_output(["git", "-C", root, *args], text=True, timeout=45,
+                                   env=dict(os.environ, GIT_TERMINAL_PROMPT="0")).strip()
+
+
+@contextmanager
+def writer(common):
+    with (common / "research-runtime.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield lock
+
+
+def check_revision(fetch=False):
+    if fetch:
+        git("fetch", "origin")
+    sha = git("rev-parse", "HEAD")
+    base = read(LOCK)["base"]
+    if (git("status", "--porcelain") or git("status", "--porcelain", root=KERNEL)
+            or git("rev-parse", "HEAD", root=KERNEL) != base
+            or git("rev-parse", "origin/integration/research-core") != base
+            or git("rev-parse", "@{u}") != sha):
+        raise ValueError("review dirty checkout, upstream or kernel change")
+    return sha
+
+
+def source_key():
+    manifest = HERE / "sources.json"
+    if digest(manifest) != read(LOCK)["source_sha256"]:
+        raise ValueError("unexpected source manifest")
+    for name, ref in read(manifest).items():
+        path = RAW / name
+        if (not path.resolve().is_relative_to(RAW) or not path.is_file()
+                or path.stat().st_size != ref["bytes"] or digest(path) != ref["sha256"]):
+            raise ValueError("missing or changed source " + name)
+    return fingerprint([digest(LOCK), digest(RAW / "ff5_daily.json")])
+
+
+def key_for(name, source, ledger):
+    deps, scripts = PLAN[name]
+    return fingerprint([source, [digest(HERE / s) for s in scripts.split()],
+                        [(d, ledger[d]["key"], ledger[d]["receipt"]) for d in deps]])
+
+
+def child(name, tmp):
+    # Imported from the pinned, separate, clean worktree by a fresh interpreter.
+    import research
+    if not Path(research.__file__).resolve().is_relative_to(KERNEL):
+        raise RuntimeError("incorrect research revision")
+    import panel
+    if name == "archive":
+        result = panel.filing_archive(RAW, tmp)
+    elif name == "fundamentals":
+        result = panel.fundamentals(DATA / "archive", tmp)
+    elif name == "market":
+        import history
+        result = history.market(RAW, DATA / "archive", tmp)
+    elif name == "forecast":
+        import cash
+        result = cash.forecast(DATA / "fundamentals", tmp)
+    elif name == "cash":
+        import cash
+        result = cash.evaluate(DATA / "fundamentals", DATA / "forecast", tmp)
+    elif name == "candidates":
+        import origins
+        result = origins.identify(DATA, tmp)
+    elif name in YEARS:
+        import origins
+        result = origins.lock_year(DATA, DATA / "candidates", tmp, int(name[-4:]))
+    elif name == "score":
+        import score
+        result = score.score(DATA, tmp)
+    elif name == "study":
+        import study
+        result = study.fit(DATA, tmp)
+    elif name == "verify":
+        import verify
+        result = verify.verify(DATA, tmp)
+    elif name == "audit":
+        import audit
+        result = audit.audit(DATA, tmp)
+    elif name == "catalog":
+        import catalog
+        result = catalog.build(DATA, RAW, tmp)
+    else:
+        raise ValueError("unknown task")
+    (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
+    if name in YEARS and digest(tmp / "result.json") != read(LOCK)["years"][name[-4:]]["sha256"]:
+        raise ValueError("formation differs from reviewed manifest")
+
+
+def launch(name, tmp, lock):
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, [KERNEL, HERE])),
+               OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2",
+               VECLIB_MAXIMUM_THREADS="2", NUMEXPR_NUM_THREADS="2", PYTHONNOUSERSITE="1")
+    cmd = [sys.executable, "-P", "-c",
+           "import worker,sys; worker.child(sys.argv[1], worker.Path(sys.argv[2]))", name, str(tmp)]
+    log = STATE / (tmp.name + ".log")
+    with log.open("x") as f:
+        proc = subprocess.Popen(cmd, stderr=subprocess.STDOUT, stdout=f, cwd=REPO, env=env,
+                                pass_fds=(lock.fileno(),), start_new_session=True)
+        try:
+            if proc.wait(timeout=1200):
+                raise ValueError("stage failed, inspect " + log.name)
+        except BaseException:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+            raise
+
+
+def record(ledger, name, **fields):
+    ledger[name] = dict(time=int(time.time()), **fields)
+    save(STATE / "ledger.json", ledger)
+    with (STATE / "journal.jsonl").open("a") as f:
+        f.write(json.dumps(dict(task=name, **ledger[name])) + "\n")
+
+
+def decide(old, key, target, now):
+    if target.exists():
+        if old.get("key") != key or old.get("receipt") != outputs(target):
+            raise ValueError("existing evidence changed, inspect before a new release")
+        return "saved"
+    if old.get("status") == "DONE":
+        raise ValueError("completed evidence missing")
+    if old.get("key") == key and old["status"] in {"FAILED", "RUNNING"}:
+        if old.get("attempt", 1) >= 2:
+            return "blocked"
+        if old["status"] == "FAILED" and now < old["time"] + 3600:
+            return "backoff"
+    return "run"
+
+
+def drain(lock):
+    ledger = read(STATE / "ledger.json")
+    checks = read(STATE / "preflight.json")
+    now = int(time.time())
+    if checks.get("retry_after", 0) > now:
+        return dict(status="BLOCKED", reason=checks["reason"], retry_after=checks["retry_after"])
+    try:
+        head = check_revision(fetch=True)
+        source = source_key()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        count = checks.get("failures", 0) + 1
+        event = dict(status="BLOCKED", failures=count, reason=str(exc),
+                     retry_after=now + min(86400, 900 * 2**min(count, 7)))
+        save(STATE / "preflight.json", event)
+        return event
+    if checks:
+        save(STATE / "preflight.json", {})
+    done, ran, blocked = set(), [], {}
+    for name, (deps, _) in PLAN.items():
+        if not set(deps) <= done:
+            blocked[name] = "dependency"
+            continue
+        target = DATA / name
+        old = ledger.get(name, {})
+        key = key_for(name, source, ledger)
+        try:
+            decision = decide(old, key, target, time.time())
+        except ValueError as exc:
+            blocked[name] = str(exc)
+            continue
+        if decision == "saved":
+            if old["status"] == "PREPARED":
+                record(ledger, name, key=key, revision=head, status="DONE", receipt=old["receipt"])
+            done.add(name)
+            continue
+        if decision != "run":
+            blocked[name] = decision
+            continue
+        if shutil.disk_usage(DATA).free < 8 * 1024**3:
+            blocked[name] = "free disk below 8 GiB"
+            continue
+        if check_revision() != head:
+            raise ValueError("revision changed during drain")
+        attempt = old.get("attempt", 0) + 1 if old.get("key") == key else 1
+        meta = dict(key=key, revision=head, attempt=attempt)
+        if old.get("status") == "PREPARED":
+            tmp = DATA / old["temp"]
+            if tmp.parent != DATA or old["key"] != key or outputs(tmp) != old["receipt"]:
+                raise ValueError("inspect interrupted publication")
+        else:
+            tmp = Path(tempfile.mkdtemp(prefix="." + name + "-", dir=DATA))
+            record(ledger, name, **meta, status="RUNNING", temp=tmp.name)
+            ran.append(name)
+            try:
+                launch(name, tmp, lock)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                record(ledger, name, **meta, status="FAILED", reason=str(exc), temp=tmp.name)
+                blocked[name] = str(exc)
+                continue
+            receipt = outputs(tmp)
+            record(ledger, name, **meta, status="PREPARED", temp=tmp.name, receipt=receipt)
+        if check_revision() != head or target.exists():
+            raise ValueError("checkout or destination changed")
+        tmp.rename(target)
+        record(ledger, name, **meta, status="DONE", receipt=ledger[name]["receipt"])
+        done.add(name)
+    result = dict(status="BLOCKED" if blocked else "DRAINED", revision=head,
+                  completed=len(done), ran=ran, blocked=blocked, time=int(time.time()))
+    save(STATE / "last.json", result)
+    return result
+
+
+def status():
+    ledger = read(STATE / "ledger.json")
+    last = read(STATE / "preflight.json") or read(STATE / "last.json")
+    score = read(DATA / "score/result.json")
+    return dict(last_check=last, checkpoints={k:ledger.get(k,{}).get("status","pending") for k in PLAN},
+                cash_pairs=read(DATA / "cash/result.json").get("pairs"),
+                outcomes=score.get("observed"), firms=score.get("issuers"), actions=score.get("actions"),
+                strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
+                scientifically_validated=False, action="NO_ACTION")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    op = parser.add_mutually_exclusive_group(required=True)
+    for arg in ("drain", "status", "claim", "release"):
+        op.add_argument("--" + arg, action="store_true")
+    parser.add_argument("--owner")
+    args = parser.parse_args()
+    if args.status:
+        return status()
+    os.umask(0o077)
+    with writer(Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))) as lock:
+        STATE.mkdir(exist_ok=True)
+        DATA.mkdir(exist_ok=True, parents=True)
+        lease = STATE / "lease.json"
+        prior = read(lease)
+        if prior.get("until", 0) > time.time() and args.owner != prior["owner"]:
+            return dict(status="BLOCKED", reason="another developer holds the lease")
+        if args.claim:
+            owner = args.owner or secrets.token_hex(12)
+            save(lease, dict(owner=owner, until=int(time.time())+3600))
+            return dict(status="CLAIMED", owner=owner)
+        if args.release:
+            if not args.owner or args.owner != prior.get("owner"):
+                raise ValueError("incorrect lease")
+            save(lease, {})
+            return dict(status="RELEASED")
+        return drain(lock)
+
+
+if __name__ == "__main__":
+    try:
+        report = main()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        report = dict(status="BLOCKED", reason=str(exc))
+    print(json.dumps(dict(report, action="NO_ACTION"), indent=2))
+    sys.exit(2 if report.get("status") == "BLOCKED" else 0)

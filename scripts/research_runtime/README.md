@@ -1,36 +1,66 @@
-# Bounded private research runtime
+# Historical research queue
 
-One invocation attempts the existing valuation → conditional review chain, with
-no downloads, purchases, trading, model tuning or automatic merge. Python stdlib
-is the only added runtime requirement. Reuses `fcntl`, `subprocess`, atomic JSON
-state and existing canonical research commands instead of a new queue service,
-mathematical engine or backtester. No new third-party dependency or license.
+From the topic worktree, run the following with the project interpreter.
 
-Keep config, data, logs and state outside the checkout. The config requires
-`data`, `snapshot`, `bundle`, `base_ref`, `base_sha`. The first three are private
-absolute directories from research/data/README.md and research/decision/README.md.
-Pin the last two to a reviewed remote research branch revision. A changed base
-blocks execution until a developer reconciles it. No automatic rebase.
+    ../research-env/bin/python scripts/research_runtime/worker.py --status
+    ../research-env/bin/python scripts/research_runtime/worker.py --drain
 
-    python scripts/research_runtime/run.py --config /private/config.json --state /private/runtime
+The first command reads saved results without contacting providers. The second
+checks the remote, validates captures, and immediately runs each eligible task
+in dependency order until no work is ready. One private queue, no daemon per
+task. A successful drain only reports processing. The evidence standard is
+tracked in docs/runtime/queue.json. The legacy research CLI status describes
+its previous study.
 
-One global advisory lock in Git's common directory serializes this runner across
-worktrees. Other tools must respect the lock; it cannot prevent unrelated writers.
-Inputs are read only. Each changed-evidence attempt gets fresh outputs. Successful,
-blocked and failed fingerprints are not replayed unchanged. Failures back off for
-one hour, including when inputs change. Interrupted RUNNING work is retained and
-will not rerun unchanged; inspect logs and reconcile before a new source/input
-revision. State replacement is atomic; journal is append only. No broker adapter.
+## Inputs
 
-Limits: 5 GiB disk floor, two numerical threads, 600 seconds per production stage,
-45-second fetch. These are wall-time/thread controls, not an OS memory quota.
-Hashing the private release is streaming but may be expensive for large archives.
-The scheduler must run at most one attempt per invocation. No unbounded loop.
-Private results must never be staged or uploaded. A missing input is BLOCKED,
-a nonzero unexpected command exit is FAILED, completed commands are IMPLEMENTED.
-VERIFIED requires directed engineering/math checks recorded separately;
-SCIENTIFICALLY_VALIDATED requires a separate prespecified evidence review.
+Use a linked checkout named core, with sibling directories integration
+(detached at the reviewed base in docs/runtime/origin-lock.json), research-env
+(Python 3.13, requirements-review.txt, Rscript on PATH or alongside python),
+data/raw (relative keys in sources.json and the original ff5_daily.json capture
+receipt), data/derived and state. Do not put private files under Git.
+The database, derived tables, quarantines, logs and interrupted work remain
+local. Keep the source archive and matching factor capture together. A later
+vendor release requires a separate review and new origin seals.
 
-The local scheduler resumes unfinished work. The runner itself never commits
-or pushes. Stop a blocked task until its evidence changes; choose another eligible
-queue item. CI cannot attest to private data or investment validity.
+The existing release was adopted once by matching private summaries to
+retrospective.json, checking all 53 sealed records and hashing each directory.
+A new installation starts with empty derived and state directories. It must
+reproduce the exact seals before assessment. Different floating-point results
+or ordering may block a replay. Do not replace the reviewed seals to bypass
+that check.
+
+## Recovery and coordination
+
+A development session first uses --claim and retains the returned owner token.
+Pass --owner TOKEN to --drain, renew with --claim --owner TOKEN before one
+hour and close with --release --owner TOKEN. If a different writer is active,
+exit. The lease coordinates development sessions. The shared Git lock covers
+each full drain across worktrees and is inherited by the task process. No
+cooperative lock can prevent unrelated shell edits. Check the branch, PRs,
+CI and working tree before making changes. The hourly recovery entry resumes
+the same queue after interruption. It does not gate transitions between tasks.
+If the kernel or topic changes, inspect the diff before continuing.
+
+Each successful stage is hashed and published with a same-filesystem rename.
+PREPARED resumes publication. Interrupted computation gets one restart.
+Failures back off one hour, then block after the second attempt for the same
+inputs. A failed dependency leaves unrelated work ready. Changed completed
+artifacts are never overwritten. A source preflight failure backs off up to
+24 hours. Stage logs are private. The disk floor is 8 GiB, two numerical
+threads, 20 minutes per task and 45 seconds per Git command. Large DuckDB
+writes use a 1,150 MB buffer limit. This is not an OS memory quota.
+
+After the drain, select the next actionable question in docs/runtime/queue.json,
+review upstream work, preserve a falsifiable comparison and validate the result.
+Publish only reviewed code, methods and non-identifying summaries to the topic
+branch with a remote-head check. The development session handles commits and
+CI, never the numerical worker. No automated merges, trades or purchases.
+A blocked question stays blocked until evidence changes. NO_ACTION.
+
+## Previous release
+
+run.py --config CONFIG --state STATE is the isolated legacy bundle replay.
+Its missing inputs and earlier blocked attempts are preserved. It does not
+operate the current queue. The new historical reconstruction has a different
+population and cannot recover the private longitudinal release by renaming it.
