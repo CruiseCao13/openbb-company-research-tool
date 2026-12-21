@@ -40,6 +40,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="show published research status (not a signal)")
+    panel = commands.add_parser("panel", help="audit the private historical US panel")
+    panel.add_argument("--database", type=outside_checkout, required=True)
+    panel.add_argument("--output", type=outside_checkout, required=True)
+    panel.add_argument("--sha256", help="independently checked digest for a rebuilt capture")
     run = commands.add_parser("replay", help="run the original frozen EXP-004")
     assess = commands.add_parser("assess", help="connect financial, market, liquidity and risk evidence")
     for cmd in (run, assess):
@@ -49,6 +53,9 @@ def main(argv=None):
     assess.add_argument("--review-risk", action="store_true", help="compare fixed risk reserve scenarios offline")
     run.add_argument("--verify", action="store_true", help="require exact published aggregates")
     args = parser.parse_args(argv)
+    if args.command == "panel":
+        from research.panel.replay import replay
+        return replay(args)
     if args.command == "status":
         print(json.dumps(status(), indent=2))
         return 0

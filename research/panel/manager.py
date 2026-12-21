@@ -220,6 +220,7 @@ def link(holdings, identities, quotes):
         dates = db.sql("""select max(date) as date,
            cast(date_trunc('quarter',date)+interval '3 months'-interval '1 day' as date) as quarter_end
            from quote where year(date) between 2014 and 2019 group by 2""").df()
+        db.register("dates", dates)
         prices = db.sql("""select q.ticker,q.date,q.close,d.quarter_end from quote q join dates d
                          on q.date=d.date where q.close>0 and date_diff('day',q.date,d.quarter_end)<=5""").df()
     combined = []

@@ -1,0 +1,1000 @@
+{
+  "action": "NO_ACTION",
+  "coverage": {
+    "annual_filers": 11627,
+    "event_overlap_by_cik": {
+      "acquisition": {
+        "in_linked": 0,
+        "in_realized_month": 0,
+        "issuer_count": 4
+      },
+      "chapter11": {
+        "in_linked": 1,
+        "in_realized_month": 0,
+        "issuer_count": 5
+      },
+      "delisting": {
+        "in_linked": 1,
+        "in_realized_month": 0,
+        "issuer_count": 4
+      },
+      "delisting_date_disputed": {
+        "in_linked": 0,
+        "in_realized_month": 0,
+        "issuer_count": 2
+      },
+      "equity_cancelled": {
+        "in_linked": 0,
+        "in_realized_month": 0,
+        "issuer_count": 2
+      },
+      "listing": {
+        "in_linked": 0,
+        "in_realized_month": 0,
+        "issuer_count": 1
+      },
+      "otc_transition": {
+        "in_linked": 1,
+        "in_realized_month": 0,
+        "issuer_count": 2
+      },
+      "suspension": {
+        "in_linked": 1,
+        "in_realized_month": 0,
+        "issuer_count": 2
+      },
+      "suspension_after_close": {
+        "in_linked": 0,
+        "in_realized_month": 0,
+        "issuer_count": 1
+      },
+      "symbol_change": {
+        "in_linked": 1,
+        "in_realized_month": 1,
+        "issuer_count": 1
+      }
+    },
+    "event_types": {
+      "acquisition": 4,
+      "chapter11": 5,
+      "delisting": 4,
+      "delisting_date_disputed": 2,
+      "equity_cancelled": 2,
+      "listing": 1,
+      "otc_transition": 2,
+      "suspension": 2,
+      "suspension_after_close": 1,
+      "symbol_change": 1
+    },
+    "full_80_days": 6187,
+    "index_removal_reasons": {
+      "acquired": 128,
+      "bankruptcy": 1,
+      "market cap": 113,
+      "rename": 53,
+      "spin-off": 3
+    },
+    "industry_issuer_counts": {
+      "10": 2,
+      "13": 11,
+      "15": 2,
+      "16": 1,
+      "20": 15,
+      "21": 2,
+      "22": 1,
+      "23": 5,
+      "24": 1,
+      "25": 1,
+      "26": 4,
+      "28": 25,
+      "29": 8,
+      "30": 2,
+      "31": 1,
+      "33": 4,
+      "34": 5,
+      "35": 19,
+      "36": 17,
+      "37": 11,
+      "38": 28,
+      "39": 2,
+      "40": 4,
+      "42": 1,
+      "45": 3,
+      "47": 3,
+      "48": 6,
+      "49": 10,
+      "50": 6,
+      "51": 3,
+      "52": 4,
+      "53": 5,
+      "54": 1,
+      "55": 5,
+      "56": 7,
+      "57": 3,
+      "58": 3,
+      "59": 5,
+      "60": 11,
+      "61": 1,
+      "62": 10,
+      "63": 12,
+      "64": 1,
+      "67": 12,
+      "70": 4,
+      "73": 32,
+      "78": 1,
+      "80": 3,
+      "87": 4
+    },
+    "linked": {
+      "assets_at_least_10bn": 228,
+      "assets_below_1bn": 0,
+      "available_12m": 11289,
+      "available_1m": 12576,
+      "issuers": 320,
+      "loss_issuers": 64,
+      "negative_equity": 23,
+      "rows": 13806,
+      "sic2": 49
+    },
+    "linked_spells_later_removed": {
+      "acquired": 7,
+      "market cap": 36,
+      "rename": 6,
+      "spin-off": 1
+    },
+    "no_lookback_audit": 7127,
+    "non_null_quotes": 1180481,
+    "rows_by_stage": {
+      "amended": 500,
+      "assets": 204,
+      "collision": 2411,
+      "eligible": 13806,
+      "issuer_transition": 74,
+      "no_13f_link": 30378,
+      "no_original": 12040,
+      "old_13f": 1745,
+      "pre_spell": 1545,
+      "stale": 4491,
+      "withdrawn": 4780
+    },
+    "tables": {
+      "annual": 69378,
+      "comparisons": 629174,
+      "corporate_actions": 19271,
+      "daily": 1509926,
+      "formation": 71974,
+      "holdings": 96650,
+      "issuer_events": 24,
+      "links": 5452,
+      "spells": 800
+    },
+    "unconfirmed_shares_excluded": 18,
+    "verified_terminal_settlements": 0,
+    "with_12m": {
+      "assets_at_least_10bn": 196,
+      "assets_below_1bn": 0,
+      "available_12m": 11289,
+      "available_1m": 11289,
+      "issuers": 286,
+      "loss_issuers": 37,
+      "negative_equity": 19,
+      "rows": 11289,
+      "sic2": 49
+    },
+    "with_1m": {
+      "assets_at_least_10bn": 207,
+      "assets_below_1bn": 0,
+      "available_12m": 11289,
+      "available_1m": 12576,
+      "issuers": 291,
+      "loss_issuers": 55,
+      "negative_equity": 20,
+      "rows": 12576,
+      "sic2": 49
+    },
+    "years": {
+      "2014": {
+        "assets_at_least_10bn": 123,
+        "assets_below_1bn": 0,
+        "available_12m": 1415,
+        "available_1m": 1439,
+        "issuers": 200,
+        "loss_issuers": 5,
+        "negative_equity": 4,
+        "rows": 1572,
+        "sic2": 44
+      },
+      "2015": {
+        "assets_at_least_10bn": 130,
+        "assets_below_1bn": 0,
+        "available_12m": 754,
+        "available_1m": 767,
+        "issuers": 208,
+        "loss_issuers": 7,
+        "negative_equity": 5,
+        "rows": 833,
+        "sic2": 44
+      },
+      "2016": {
+        "assets_at_least_10bn": 153,
+        "assets_below_1bn": 0,
+        "available_12m": 2106,
+        "available_1m": 2176,
+        "issuers": 237,
+        "loss_issuers": 15,
+        "negative_equity": 11,
+        "rows": 2409,
+        "sic2": 47
+      },
+      "2017": {
+        "assets_at_least_10bn": 161,
+        "assets_below_1bn": 0,
+        "available_12m": 1432,
+        "available_1m": 1461,
+        "issuers": 245,
+        "loss_issuers": 23,
+        "negative_equity": 14,
+        "rows": 1615,
+        "sic2": 48
+      },
+      "2018": {
+        "assets_at_least_10bn": 169,
+        "assets_below_1bn": 0,
+        "available_12m": 1940,
+        "available_1m": 1981,
+        "issuers": 253,
+        "loss_issuers": 18,
+        "negative_equity": 13,
+        "rows": 2184,
+        "sic2": 47
+      },
+      "2019": {
+        "assets_at_least_10bn": 174,
+        "assets_below_1bn": 0,
+        "available_12m": 1770,
+        "available_1m": 1826,
+        "issuers": 265,
+        "loss_issuers": 18,
+        "negative_equity": 15,
+        "rows": 2010,
+        "sic2": 48
+      },
+      "2020": {
+        "assets_at_least_10bn": 166,
+        "assets_below_1bn": 0,
+        "available_12m": 1872,
+        "available_1m": 1901,
+        "issuers": 245,
+        "loss_issuers": 18,
+        "negative_equity": 18,
+        "rows": 2082,
+        "sic2": 45
+      },
+      "2021": {
+        "assets_at_least_10bn": 151,
+        "assets_below_1bn": 0,
+        "available_12m": 0,
+        "available_1m": 1025,
+        "issuers": 205,
+        "loss_issuers": 27,
+        "negative_equity": 13,
+        "rows": 1101,
+        "sic2": 44
+      }
+    }
+  },
+  "diagnostic_choices": {
+    "cash": {
+      "attempts": 57,
+      "avg_forecast_error": -0.00041907750753145985,
+      "mean_net": 0.0006263157894736892,
+      "mean_vs_cash": 0.0,
+      "observed_negative": 0,
+      "resolved": 57
+    },
+    "complete_sets": 57,
+    "first_pick": {
+      "attempts": 57,
+      "avg_forecast_error": 0.02984482575397574,
+      "mean_net": 0.009054094383131123,
+      "mean_vs_cash": 0.008427778593657433,
+      "observed_negative": 24,
+      "resolved": 57
+    },
+    "half_risk": {
+      "attempts": 57,
+      "avg_forecast_error": 0.014712874123222138,
+      "mean_net": 0.0048402050863024055,
+      "mean_vs_cash": 0.004213889296828716,
+      "observed_negative": 24,
+      "resolved": 57
+    },
+    "market": {
+      "attempts": 57,
+      "avg_forecast_error": -0.005849909105676657,
+      "mean_net": 0.015180701754385972,
+      "mean_vs_cash": 0.014554385964912283,
+      "observed_negative": 12,
+      "resolved": 57
+    },
+    "mean_best_minus_cash": 0.0671739438398312,
+    "mean_first_vs_market": -0.00612660737125485,
+    "mean_shortfall_first_vs_cash": 0.033261852363123796,
+    "other_stock": {
+      "attempts": 57,
+      "avg_forecast_error": 0.02572550463456788,
+      "mean_net": 0.008212903143267817,
+      "mean_vs_cash": 0.007586587353794127,
+      "observed_negative": 25,
+      "resolved": 57
+    }
+  },
+  "execution_allowed": false,
+  "permanent_security_master": false,
+  "posthoc_H5": {
+    "also_remove_flagged": {
+      "first": "2016-02-29",
+      "industries": 24,
+      "issuers": 114,
+      "last": "2017-05-31",
+      "mean": 0.029088166289250296,
+      "months": 8,
+      "observed": 646,
+      "rows": 345,
+      "yearly": {
+        "2016": 0.04674488239081859,
+        "2017": 0.01849413662830932
+      },
+      "zero_audited_lookback": 0
+    },
+    "forecast_error": {
+      "ci95": [
+        -9.833363513100732e-07,
+        9.884238826208812e-06
+      ],
+      "equal_month_mean_reduction": 4.450451237449367e-06,
+      "lags": 6,
+      "observed_months": 57,
+      "p": 0.10843326730529376,
+      "years_helped": 4,
+      "years_scored": 7
+    },
+    "full_lookback_in_audit_period": {
+      "ci95": [
+        0.00045854413161914177,
+        0.00967483710086883
+      ],
+      "first": "2014-05-30",
+      "industries": 35,
+      "issuers": 210,
+      "lags": 6,
+      "last": "2017-07-31",
+      "mean": 0.005066690616243987,
+      "months": 30,
+      "observed": 5548,
+      "p": 0.031162251044688432,
+      "rows": 5126,
+      "yearly": {
+        "2014": -0.001366858742786671,
+        "2015": -0.0009976960753814957,
+        "2016": 0.009013714761828396,
+        "2017": 0.009682215764432376
+      },
+      "zero_audited_lookback": 0
+    },
+    "omit_2020_outcomes": {
+      "ci95": [
+        0.0016925696359138495,
+        0.009120839975242559
+      ],
+      "first": "2014-05-30",
+      "industries": 38,
+      "issuers": 280,
+      "lags": 6,
+      "last": "2021-06-30",
+      "mean": 0.005406704805578201,
+      "months": 53,
+      "observed": 10456,
+      "p": 0.004328957943575337,
+      "rows": 9843,
+      "yearly": {
+        "2014": -0.0005412975561335837,
+        "2015": -0.0009355590557722756,
+        "2016": 0.01134502729686651,
+        "2017": 0.01035157488165987,
+        "2018": 0.000644254763499614,
+        "2019": 0.009269452549394477,
+        "2020": -0.00014066868569330836,
+        "2021": 0.0044713091498478725
+      },
+      "zero_audited_lookback": 4234
+    },
+    "omit_largest_sic2_28": {
+      "ci95": [
+        0.0036009324356467975,
+        0.011953550148447126
+      ],
+      "first": "2014-05-30",
+      "industries": 37,
+      "issuers": 257,
+      "lags": 6,
+      "last": "2021-06-30",
+      "mean": 0.00777724129204696,
+      "months": 65,
+      "observed": 11356,
+      "p": 0.00026234165344652695,
+      "rows": 10605,
+      "yearly": {
+        "2014": 0.0010492483589440843,
+        "2015": 0.0004296971915048395,
+        "2016": 0.010632869732788748,
+        "2017": 0.010409723619781767,
+        "2018": 0.0005664873259758289,
+        "2019": 0.008864737501184012,
+        "2020": 0.017548346609582054,
+        "2021": 0.0031636384480154163
+      },
+      "zero_audited_lookback": 5494
+    }
+  },
+  "protocol_sha256": "45b55655c4bc62357d4a0f4fc43f4bcfa4c98415b6697c2b3c64c234b20c4822",
+  "scope": "retrospective only, conditional on available labels",
+  "tests": {
+    "H1": {
+      "ci95": [
+        -0.013080249767455584,
+        0.005124588118269362
+      ],
+      "exclude_observed_mismatches": {
+        "ci95": [
+          -0.02089655600169403,
+          0.006169927841082037
+        ],
+        "first": "2017-03-31",
+        "industries": 37,
+        "issuers": 251,
+        "lags": 6,
+        "last": "2021-06-30",
+        "mean": -0.007363314080306002,
+        "months": 26,
+        "observed": 2986,
+        "p": 0.2862434887575428,
+        "rows": 2178,
+        "yearly": {
+          "2017": -0.04646584316833714,
+          "2018": 0.008961971764317848,
+          "2019": -0.011060592190448066,
+          "2020": -0.013000135048287625,
+          "2021": -0.020318426341516337
+        },
+        "zero_audited_lookback": 2015
+      },
+      "factor_check": {
+        "mean": -0.004907998437816863,
+        "months": 59,
+        "observed_month_ff5": {
+          "betas": {
+            "CMA": 0.2672595039878492,
+            "HML": 0.0505354703453587,
+            "Mkt-RF": -0.10056491400767849,
+            "RMW": 0.03377327256763569,
+            "SMB": 0.1350307872221509
+          },
+          "ci95": [
+            -0.007740017576070993,
+            0.0017085069302729306
+          ],
+          "monthly": -0.003015755322899031,
+          "p_two_sided": 0.21087889918883873
+        }
+      },
+      "finding": "insufficient",
+      "first": "2014-06-30",
+      "forecast": {
+        "attempted": 4634,
+        "augmented_mse": 0.006438783013206615,
+        "baseline_mse": 0.006440303031804415,
+        "gain": 0.00023601662690309055,
+        "scored": 4624,
+        "years": {
+          "2015": {
+            "augmented_mse": 0.005396381222133685,
+            "baseline_mse": 0.005444665684185655,
+            "gain": 0.008868214294996069,
+            "scored": 366
+          },
+          "2016": {
+            "augmented_mse": 0.006265422485600242,
+            "baseline_mse": 0.006249403294033761,
+            "gain": -0.0025633153779296425,
+            "scored": 845
+          },
+          "2017": {
+            "augmented_mse": 0.004102954964503602,
+            "baseline_mse": 0.004078798649374038,
+            "gain": -0.005922409318555477,
+            "scored": 622
+          },
+          "2018": {
+            "augmented_mse": 0.005033875345833137,
+            "baseline_mse": 0.0050360827255834,
+            "gain": 0.0004383128456268981,
+            "scored": 919
+          },
+          "2019": {
+            "augmented_mse": 0.0052079063335297195,
+            "baseline_mse": 0.005214012241760655,
+            "gain": 0.0011710575172861892,
+            "scored": 621
+          },
+          "2020": {
+            "augmented_mse": 0.012061411739307434,
+            "baseline_mse": 0.012069628587520323,
+            "gain": 0.000680787163689911,
+            "scored": 866
+          },
+          "2021": {
+            "augmented_mse": 0.0042756189489095205,
+            "baseline_mse": 0.004288558575442534,
+            "gain": 0.0030172437441124966,
+            "scored": 385
+          }
+        }
+      },
+      "holm": 1.0,
+      "horizon": 1,
+      "industries": 38,
+      "issuers": 280,
+      "lags": 6,
+      "last": "2021-06-30",
+      "mean": -0.003977830824593111,
+      "months": 50,
+      "observed": 5136,
+      "origin_rows": 5148,
+      "p": 0.3917101372985975,
+      "rows": 4165,
+      "signal": "activity",
+      "target": "excess1",
+      "yearly": {
+        "2014": -0.014521824768640407,
+        "2015": -0.00455195319579393,
+        "2016": 0.0027253279049603276,
+        "2017": 0.009235316053506573,
+        "2018": 0.0023456688416953852,
+        "2019": -0.011060592190448066,
+        "2020": -0.013000135048287625,
+        "2021": -0.020318426341516337
+      },
+      "zero_audited_lookback": 2103
+    },
+    "H2": {
+      "ci95": [
+        0.0008742568496597977,
+        0.011477957749285828
+      ],
+      "exclude_observed_mismatches": {
+        "ci95": [
+          -0.0016895010375618611,
+          0.01565649408213364
+        ],
+        "first": "2017-01-31",
+        "industries": 37,
+        "issuers": 251,
+        "lags": 6,
+        "last": "2020-05-29",
+        "mean": 0.006983496522285887,
+        "months": 27,
+        "observed": 5074,
+        "p": 0.11452822566676882,
+        "rows": 4482,
+        "yearly": {
+          "2017": 0.006574656177257202,
+          "2018": 0.00855096856148566,
+          "2019": -0.005266155499051425,
+          "2020": 0.024170330430894678
+        },
+        "zero_audited_lookback": 4029
+      },
+      "factor_check": {
+        "mean": 0.0018418480842043135,
+        "months": 46,
+        "observed_month_ff5": {
+          "betas": {
+            "CMA": 0.3827802154062124,
+            "HML": -0.2762941975345694,
+            "Mkt-RF": -0.19885746881509633,
+            "RMW": -0.20408753407401253,
+            "SMB": -0.031351308753893324
+          },
+          "ci95": [
+            -0.0020841376155458727,
+            0.006052866507714185
+          ],
+          "monthly": 0.0019843644460841563,
+          "p_two_sided": 0.33909770716632914
+        }
+      },
+      "finding": "insufficient",
+      "first": "2014-08-29",
+      "forecast": {
+        "attempted": 7690,
+        "augmented_mse": 0.005348014446970834,
+        "baseline_mse": 0.005347911743479185,
+        "gain": -1.920441035219156e-05,
+        "scored": 7669,
+        "years": {
+          "2016": {
+            "augmented_mse": 0.005453533804007723,
+            "baseline_mse": 0.005457790792804437,
+            "gain": 0.0007799838722888364,
+            "scored": 1582
+          },
+          "2017": {
+            "augmented_mse": 0.0033619193276584274,
+            "baseline_mse": 0.003359498125143469,
+            "gain": -0.0007207036363072739,
+            "scored": 1411
+          },
+          "2018": {
+            "augmented_mse": 0.004766724091818605,
+            "baseline_mse": 0.004772531744115229,
+            "gain": 0.0012168912870584858,
+            "scored": 1936
+          },
+          "2019": {
+            "augmented_mse": 0.004613755924552975,
+            "baseline_mse": 0.004601780158068047,
+            "gain": -0.0026024203837575755,
+            "scored": 1722
+          },
+          "2020": {
+            "augmented_mse": 0.010284379764943055,
+            "baseline_mse": 0.010289559315469108,
+            "gain": 0.0005033792378519308,
+            "scored": 1018
+          }
+        }
+      },
+      "holm": 0.11210611506886478,
+      "horizon": 1,
+      "industries": 38,
+      "issuers": 273,
+      "lags": 6,
+      "last": "2020-05-29",
+      "mean": 0.006176107299472813,
+      "months": 46,
+      "observed": 9266,
+      "origin_rows": 9290,
+      "p": 0.022421223013772956,
+      "rows": 8716,
+      "signal": "manager_delta",
+      "target": "excess1",
+      "yearly": {
+        "2014": 0.007850413883922098,
+        "2015": 0.005771142513657004,
+        "2016": 0.005258118423683373,
+        "2017": 0.005209607172376786,
+        "2018": 0.007167743393704936,
+        "2019": -0.005266155499051425,
+        "2020": 0.024170330430894678
+      },
+      "zero_audited_lookback": 4191
+    },
+    "H3": {
+      "ci95": [
+        -0.278652607404718,
+        0.1060033053402509
+      ],
+      "exclude_observed_mismatches": {
+        "ci95": [
+          -0.2921514740402841,
+          0.14997330457737973
+        ],
+        "first": "2018-03-29",
+        "industries": 12,
+        "issuers": 65,
+        "lags": 12,
+        "last": "2020-08-31",
+        "mean": -0.07108908473145219,
+        "months": 23,
+        "observed": 1650,
+        "p": 0.5285089112861912,
+        "rows": 1047,
+        "yearly": {
+          "2018": -0.29588089321963806,
+          "2019": 0.19716168560558486,
+          "2020": -0.1207564697015678
+        },
+        "zero_audited_lookback": 1017
+      },
+      "finding": "insufficient",
+      "first": "2014-05-30",
+      "forecast": {
+        "attempted": 2897,
+        "augmented_mse": 0.11201630509495604,
+        "baseline_mse": 0.11256410786182228,
+        "gain": 0.004866584715784272,
+        "scored": 2454,
+        "years": {
+          "2016": {
+            "augmented_mse": 0.10822938803551799,
+            "baseline_mse": 0.103272483951982,
+            "gain": -0.047998304038477047,
+            "scored": 474
+          },
+          "2017": {
+            "augmented_mse": 0.10327642591409378,
+            "baseline_mse": 0.10791696403528168,
+            "gain": 0.04300100695633691,
+            "scored": 311
+          },
+          "2018": {
+            "augmented_mse": 0.07954962017965612,
+            "baseline_mse": 0.07984821617212186,
+            "gain": 0.003739544936383732,
+            "scored": 468
+          },
+          "2019": {
+            "augmented_mse": 0.08111678411106037,
+            "baseline_mse": 0.0806308104717354,
+            "gain": -0.006027145659106559,
+            "scored": 561
+          },
+          "2020": {
+            "augmented_mse": 0.16989465028831172,
+            "baseline_mse": 0.17361896506484875,
+            "gain": 0.021451082692181433,
+            "scored": 640
+          }
+        }
+      },
+      "holm": 1.0,
+      "horizon": 12,
+      "industries": 14,
+      "issuers": 74,
+      "lags": 12,
+      "last": "2020-08-31",
+      "mean": -0.08632465103223351,
+      "months": 28,
+      "observed": 2983,
+      "origin_rows": 3441,
+      "p": 0.37901535867807734,
+      "rows": 1209,
+      "signal": "cash_score",
+      "target": "excess12",
+      "yearly": {
+        "2014": -0.12356159950567142,
+        "2018": -0.2949824475348397,
+        "2019": 0.19716168560558486,
+        "2020": -0.1207564697015678
+      },
+      "zero_audited_lookback": 1025
+    },
+    "H4": {
+      "ci95": [
+        -0.320493543955505,
+        0.018641162598337285
+      ],
+      "exclude_observed_mismatches": {
+        "ci95": [
+          -0.31958175135304007,
+          -0.1425981175917796
+        ],
+        "first": "2018-03-29",
+        "industries": 21,
+        "issuers": 111,
+        "lags": 12,
+        "last": "2020-03-31",
+        "mean": -0.23108993447240975,
+        "months": 19,
+        "observed": 1945,
+        "p": 3.0829671716793146e-07,
+        "rows": 1643,
+        "yearly": {
+          "2018": -0.27000830661077757,
+          "2019": -0.3169776810258542,
+          "2020": 0.1017263820390895
+        },
+        "zero_audited_lookback": 1579
+      },
+      "finding": "insufficient",
+      "first": "2014-05-30",
+      "forecast": {
+        "attempted": 3726,
+        "augmented_mse": 0.11085445601995472,
+        "baseline_mse": 0.10714392584136698,
+        "gain": -0.03463126956988116,
+        "scored": 3583,
+        "years": {
+          "2016": {
+            "augmented_mse": 0.14998810592605372,
+            "baseline_mse": 0.14079425193219894,
+            "gain": -0.06529992430573217,
+            "scored": 951
+          },
+          "2017": {
+            "augmented_mse": 0.09683659250993963,
+            "baseline_mse": 0.08843562827789457,
+            "gain": -0.09499524564518724,
+            "scored": 632
+          },
+          "2018": {
+            "augmented_mse": 0.07634344421141573,
+            "baseline_mse": 0.07632921332331728,
+            "gain": -0.00018644091140007646,
+            "scored": 899
+          },
+          "2019": {
+            "augmented_mse": 0.10374935990579763,
+            "baseline_mse": 0.10581649066825188,
+            "gain": 0.019535053084825615,
+            "scored": 806
+          },
+          "2020": {
+            "augmented_mse": 0.13931308572001078,
+            "baseline_mse": 0.13627790296336978,
+            "gain": -0.022272009552838812,
+            "scored": 295
+          }
+        }
+      },
+      "holm": 0.32428920298396624,
+      "horizon": 12,
+      "industries": 22,
+      "issuers": 133,
+      "lags": 12,
+      "last": "2020-03-31",
+      "mean": -0.15092619067858382,
+      "months": 50,
+      "observed": 4447,
+      "origin_rows": 4624,
+      "p": 0.08107230074599156,
+      "rows": 3824,
+      "signal": "book_to_market",
+      "target": "excess12",
+      "yearly": {
+        "2014": 0.27224877505777856,
+        "2015": 0.04219545393464779,
+        "2016": -0.25714899084238246,
+        "2017": -0.33300009414326226,
+        "2018": -0.27808885441904496,
+        "2019": -0.3169776810258542,
+        "2020": 0.1017263820390895
+      },
+      "zero_audited_lookback": 1636
+    },
+    "H5": {
+      "ci95": [
+        0.0031960823472859477,
+        0.011759683250391166
+      ],
+      "exclude_observed_mismatches": {
+        "ci95": [
+          0.005386092247594643,
+          0.019862983263836682
+        ],
+        "first": "2016-02-29",
+        "industries": 37,
+        "issuers": 263,
+        "lags": 6,
+        "last": "2021-06-30",
+        "mean": 0.012624537755715662,
+        "months": 43,
+        "observed": 7335,
+        "p": 0.0006299886380480441,
+        "rows": 6493,
+        "yearly": {
+          "2016": 0.04356676233597031,
+          "2017": 0.023558143586313383,
+          "2018": 0.00036485969647542826,
+          "2019": 0.008814423511608497,
+          "2020": 0.016144761524671786,
+          "2021": 0.0044713091498478725
+        },
+        "zero_audited_lookback": 5895
+      },
+      "finding": "proxy_for_further_validation_only",
+      "first": "2014-05-30",
+      "forecast": {
+        "attempted": 11049,
+        "augmented_mse": 0.00086283316491212,
+        "baseline_mse": 0.0008673490263397531,
+        "gain": 0.005206510055923097,
+        "scored": 11023,
+        "years": {
+          "2015": {
+            "augmented_mse": 0.0002869489527122923,
+            "baseline_mse": 0.0002869325830680675,
+            "gain": -5.70504891768131e-05,
+            "scored": 731
+          },
+          "2016": {
+            "augmented_mse": 0.000613456213940919,
+            "baseline_mse": 0.0006138586749785417,
+            "gain": 0.0006556249085130084,
+            "scored": 2170
+          },
+          "2017": {
+            "augmented_mse": 0.0004535951694186544,
+            "baseline_mse": 0.000457416803966031,
+            "gain": 0.008354818874691805,
+            "scored": 1439
+          },
+          "2018": {
+            "augmented_mse": 0.0006100801574791781,
+            "baseline_mse": 0.0006092554719296568,
+            "gain": -0.001353595638475369,
+            "scored": 1968
+          },
+          "2019": {
+            "augmented_mse": 0.0005302916654205823,
+            "baseline_mse": 0.0005341418791813499,
+            "gain": 0.007208222966281319,
+            "scored": 1790
+          },
+          "2020": {
+            "augmented_mse": 0.002583017541909551,
+            "baseline_mse": 0.0026048649661580083,
+            "gain": 0.008387161919061303,
+            "scored": 1900
+          },
+          "2021": {
+            "augmented_mse": 0.0002533987304374274,
+            "baseline_mse": 0.0002501193417730635,
+            "gain": -0.013111295756324637,
+            "scored": 1025
+          }
+        }
+      },
+      "holm": 0.0037167534284772343,
+      "horizon": 1,
+      "industries": 38,
+      "issuers": 280,
+      "lags": 6,
+      "last": "2021-06-30",
+      "mean": 0.007477882798838555,
+      "months": 65,
+      "observed": 12462,
+      "origin_rows": 12491,
+      "p": 0.0006194589047462057,
+      "rows": 11711,
+      "signal": "impact",
+      "target": "loss",
+      "yearly": {
+        "2014": -0.0005412975561335837,
+        "2015": -0.0009355590557722756,
+        "2016": 0.01134502729686651,
+        "2017": 0.01035157488165987,
+        "2018": 0.000644254763499614,
+        "2019": 0.008814423511608497,
+        "2020": 0.016144761524671786,
+        "2021": 0.0044713091498478725
+      },
+      "zero_audited_lookback": 6102
+    },
+    "H6": {
+      "ci95": [
+        -0.0003899682213141719,
+        0.0009557000167322341
+      ],
+      "finding": "insufficient",
+      "gross_match": -0.000275371461160104,
+      "holm": 1.0,
+      "mean": 0.0002492217627237522,
+      "months": 84,
+      "p": 0.4672663668165917,
+      "signal": "inverse volatility vs equal, ex ante vol matched",
+      "target": "industry monthly CE change"
+    }
+  },
+  "unimplemented_gates": [
+    "independent_quote_reconciliation",
+    "complete_corporate_actions_and_total_return",
+    "historical_point_in_time_vintage",
+    "out_of_sample_strategy_validation",
+    "portfolio_and_execution_risk_validation",
+    "paper_execution_authorization"
+  ],
+  "upstream_verified": false,
+  "verified_execution_costs": false
+}

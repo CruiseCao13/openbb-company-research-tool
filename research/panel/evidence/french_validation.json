@@ -1,0 +1,98 @@
+{
+  "industry": {
+    "rows": 144,
+    "columns": 49,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "7dd230e41da0c237c872da119755fc3af033068311f2e7abff3b1ed98044327b"
+  },
+  "ff5": {
+    "rows": 144,
+    "columns": 6,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "daa3340adbc93fd4b5c31f72a2eede58b747708a02d15c0e1b27e7c5eab1140d"
+  },
+  "momentum": {
+    "rows": 144,
+    "columns": 1,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "651c7a8a5003f3647a4abdbad3ac74703e0fb372907d92f7718f19f580d9b460"
+  },
+  "book_market": {
+    "rows": 144,
+    "columns": 19,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "7664fbb036f0fb3e7dcfd1821f72f072fcba1addf97478113f07fb2bd82c7b70"
+  },
+  "profitability": {
+    "rows": 144,
+    "columns": 18,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "4aa1543514c34ac3716bfec25740b16c4b89eb554401794e8f4ff091f7b7eb24"
+  },
+  "cashflow_price": {
+    "rows": 144,
+    "columns": 19,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "c5f1f6db9e430e4ad33a1234ba13515610d2a0d36da5bc6b6f95a574b41f4ba9"
+  },
+  "earnings_price": {
+    "rows": 144,
+    "columns": 19,
+    "missing": 0,
+    "first": "2010-01-31",
+    "last": "2021-12-31",
+    "sha256": "1d11fc801fca1d4361acb5193a6c16252e8d064898254a9d085b909e8a3bedb6"
+  },
+  "industry_daily": {
+    "rows": 3021,
+    "columns": 49,
+    "missing": 0,
+    "first": "2010-01-04",
+    "last": "2021-12-31",
+    "sha256": "c3cf969ab57d9741a0f7e9687806a2699cbdc7b48164650ace7bf1df9eddfbbe"
+  },
+  "ff5_daily": {
+    "rows": 3021,
+    "columns": 6,
+    "missing": 0,
+    "first": "2010-01-04",
+    "last": "2021-12-31",
+    "sha256": "4a68fe16a1cfc200a528c52b62b21843e51ca0f2308219ca6180361bf17663a3"
+  },
+  "momentum_daily": {
+    "rows": 3021,
+    "columns": 1,
+    "missing": 0,
+    "first": "2010-01-04",
+    "last": "2021-12-31",
+    "sha256": "7f085cc102c6f61ca50679e4bb53a6c4901601d4b0395e4cf8175753e98a0ae7"
+  },
+  "book_market_daily": {
+    "rows": 3021,
+    "columns": 19,
+    "missing": 0,
+    "first": "2010-01-04",
+    "last": "2021-12-31",
+    "sha256": "9db63928950638b5433bc2dfd5a7fcdffe357ed7c8439ca13fdda45452b145a0"
+  },
+  "profitability_daily": {
+    "rows": 3021,
+    "columns": 18,
+    "missing": 0,
+    "first": "2010-01-04",
+    "last": "2021-12-31",
+    "sha256": "55a5b0200fe3502571b2cc9e38b6ed08be4108ff855eb00c17f125db5311dc61"
+  }
+}

@@ -33,7 +33,7 @@ def ranked(x, signals):
 def hac(dates, values, lag):
     # Zero scores at missing calendar months, not artificial zero returns.
     t = pd.PeriodIndex(dates, freq="M")
-    grid = pd.Series(values, index=t).reindex(
+    grid = pd.Series(np.asarray(values), index=t).reindex(
         pd.period_range(t.min(), t.max(), freq="M")
     )
     mask = grid.notna().to_numpy(float)

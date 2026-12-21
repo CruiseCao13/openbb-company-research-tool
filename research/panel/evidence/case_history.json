@@ -1,0 +1,30 @@
+{
+  "scope": "targeted SEC events, candidate ticker observations only",
+  "events": 15,
+  "dated": 13,
+  "unresolved": 2,
+  "event_rows_with_prior_annual": 13,
+  "source_coverage": {
+    "iex": {
+      "expected": 3276,
+      "candidate_rows": 170,
+      "gaps": 3106,
+      "dated_events_with_observations": 1
+    },
+    "marjanovic": {
+      "expected": 3276,
+      "candidate_rows": 132,
+      "gaps": 3144,
+      "dated_events_with_observations": 2
+    },
+    "yahoo": {
+      "expected": 3276,
+      "candidate_rows": 725,
+      "gaps": 2551,
+      "dated_events_with_observations": 5
+    }
+  },
+  "verified_security_links": 0,
+  "terminal_returns": null,
+  "dated_events_any_candidate": 7
+}

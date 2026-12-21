@@ -29,7 +29,6 @@ def build(base, dest):
     raw = base / "db/raw"
     sec = base / "seclab/full"
     mgr = base / "managerlab"
-    french = base / "frenchlab/tidy"
     audit = p / "audit2"
     load = lambda path: json.loads(path.read_text())
     pins = load(Path(__file__).with_name("pins.json"))
