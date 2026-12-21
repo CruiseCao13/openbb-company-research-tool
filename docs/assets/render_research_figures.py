@@ -1,66 +1,111 @@
-"""Render documentation graphics from the public EXP-001 aggregate counts.
-
-No raw market data or estimated investing performance is embedded.
-Run: python docs/assets/render_research_figures.py
-"""
+"""Render README figures with matplotlib using the original private EXP-001 directory."""
+import json
+import sys
+from hashlib import sha256
 from pathlib import Path
-import matplotlib
-matplotlib.use("Agg")
+
+import matplotlib as mpl
+mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-import numpy as np
+import pandas as pd
 
 OUT = Path(__file__).resolve().parent
-BG, PANEL, WHITE, MUTED, TEAL, BLUE, AMBER, RED = "#0B1421", "#142436", "#E9F1FA", "#A2B3C8", "#50D8C5", "#7FAEFF", "#F1B95D", "#FF888B"
-plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": WHITE, "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "font.size": 12})
-def board(title, subtitle, height=5.1):
-    fig, ax = plt.subplots(figsize=(12, height), facecolor=BG)
-    ax.set(xlim=(0, 12), ylim=(0, height))
-    ax.set_axis_off()
-    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
-    ax.text(.48, height-.44, title, fontsize=22, weight="bold", va="top")
-    ax.text(.5, height-1.02, subtitle, fontsize=10.5, color=MUTED, va="top")
-    return fig, ax
-def box(ax,x,y,w,h,heading,body,c=TEAL):
-    ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle="round,pad=0.025,rounding_size=.12",facecolor=PANEL,edgecolor=c,linewidth=1.25))
-    ax.text(x+.17,y+h-.25,heading,fontsize=13,weight="bold",color=c,va="top")
-    ax.text(x+.17,y+h-.65,body,fontsize=9.5,color=WHITE,va="top",linespacing=1.45)
-def arrow(ax,x1,y1,x2,y2,c=MUTED):
-    ax.add_patch(FancyArrowPatch((x1,y1),(x2,y2),arrowstyle="-|>",mutation_scale=15,color=c,linewidth=1.25))
-def save(fig,name):
-    fig.savefig(OUT/name,dpi=120,facecolor=BG,pad_inches=0)
+sys.path.insert(0, str(OUT.parents[1] / "scripts"))
+from research_math import drawdown_path
+
+PAPER, INK, GREY, RULE, RED = "#faf9f4", "#192b30", "#516267", "#d6d9d3", "#ba431d"
+NAMES = ["AAPL", "MSFT", "NVDA"]
+
+
+def page(height, title, subtitle):
+    fig = plt.figure(figsize=(10, height), facecolor=PAPER, dpi=165)
+    fig.text(.045, 1-.23/height, title, va="top", color=INK, family="DejaVu Serif", size=21)
+    fig.text(.046, 1-.68/height, subtitle, va="top", color=GREY, size=11)
+    return fig
+
+
+def save(fig, filename):
+    fig.savefig(OUT / filename, facecolor=PAPER)
     plt.close(fig)
 
-fig,ax=board("Financial research, built on evidence","System architecture  /  solid teal: implemented or partial  ·  amber: planned")
-box(ax,.5,2.26,2.45,1.48,"Data & provenance","Yahoo / SEC snapshots\nCalendar · Parquet")
-box(ax,3.28,2.26,2.45,1.48,"Python research","Canonical math\nStatistical models*",TEAL)
-box(ax,6.06,2.26,2.45,1.48,"Risk preflight","Evidence checks\nDefault: NO_ACTION",TEAL)
-box(ax,8.84,2.26,2.66,1.48,"Simulated decision*","Valuation · strategy\nPaper ledger",AMBER)
-for x in (2.95,5.73,8.51): arrow(ax,x,3,x+.32,3)
-box(ax,.5,.46,5.6,1.18,"Rust · engineering","CLI / orchestration / contracts / audit")
-box(ax,6.45,.46,5.05,1.18,"R · independent verification*","Separate statistical reference implementations",AMBER)
-ax.text(11.5,4.04,"* Planned, not validated",ha="right",color=AMBER,fontsize=9)
-save(fig,"research-architecture.png")
 
-fig,ax=board("EXP-001  |  US market snapshot","Actual capture · 2020–2024 fixed interval · three listed companies",5.5)
-for x,n,label in [(0.55,"3,774","Daily market rows"),(4.42,"780","Selected SEC fact rows"),(8.29,"0","Missing library sessions")]:
-    ax.add_patch(FancyBboxPatch((x,3.3),3.15,.95,boxstyle="round,pad=.03,rounding_size=.1",facecolor=PANEL,edgecolor="none"))
-    ax.text(x+.18,3.94,n,fontsize=23,color=TEAL,weight="bold",va="center")
-    ax.text(x+.18,3.49,label,fontsize=10,color=MUTED,va="center")
-ax.text(.55,2.96,"Eligible SEC fact rows by issuer",fontsize=13,weight="bold")
-for i,(symbol,n) in enumerate([("AAPL",417),("MSFT",188),("NVDA",175)]):
-    y=2.39-i*.61
-    ax.text(.55,y,symbol,weight="bold",va="center")
-    ax.barh(y,n/417*6.3,left=2.0,height=.32,color=[TEAL,BLUE,"#9C99F2"][i])
-    ax.text(2.14+n/417*6.3,y,str(n),va="center",fontsize=12)
-ax.text(.55,.40,"Coverage: 1,258 sessions each against Exchange Calendars 4.11.1 (XNAS alias XNYS).\nIndependent quote verification and full historical PIT remain unresolved.",color=MUTED,fontsize=10,linespacing=1.4)
-save(fig,"experiment-001.png")
+def render(folder):
+    raw = (folder / "manifest.json").read_bytes()
+    if sha256(raw).hexdigest() != "6162b042cf27843370d80a8e05ce84ebe22293bf355431098337ccbc52874d57":
+        raise ValueError("Expected the original EXP-001 manifest")
 
-fig,ax=board("Risk preflight  |  fail closed","EXP-001 evidence is inspectable; incomplete prerequisites cannot unlock a decision.",5.0)
-box(ax,.5,1.15,3.25,2.45,"Observed evidence","✓  Structure and calendar\n✓  Same-upstream consistency\n✓  Selected issuer events\n✓  Selected SEC facts",TEAL)
-box(ax,4.36,1.15,3.25,2.45,"Unresolved prerequisites","•  Independent quote feed\n•  Total return and full PIT\n•  Out-of-sample validation\n•  Portfolio / execution limits",AMBER)
-box(ax,8.22,1.15,3.28,2.45,"NO_ACTION","BLOCKED\nResearch ready: false\nExecution allowed: false\nLive trading: disabled",RED)
-arrow(ax,3.75,2.40,4.35,2.40)
-arrow(ax,7.61,2.40,8.21,2.40)
-ax.text(.5,.55,"Current implementation: standalone deterministic preflight only; no broker, strategy or risk execution interface.",fontsize=10,color=MUTED)
-save(fig,"risk-preflight.png")
+    def read(name):
+        data = (folder / name).read_bytes()
+        if sha256(data).hexdigest() != json.loads(raw)["sources"][name]["sha256"]:
+            raise ValueError(name)
+        return json.loads(data)
+
+    fig = page(5.3, "How far did prices fall from their peaks?",
+               "Daily close relative to the highest close so far in the sample, excluding dividends")
+    for i, symbol in enumerate(NAMES):
+        frame = pd.DataFrame(read(symbol + "_sdk.json"))
+        frame.index = pd.to_datetime(frame.date)
+        dd = drawdown_path(frame.close) * 100
+        trough = dd.idxmin()
+        y = .63 - .218*i
+        ax = fig.add_axes([.165, y, .64, .194], facecolor=PAPER)
+        ax.set(xlim=(pd.Timestamp("2020-01-01"), pd.Timestamp("2025-01-01")), ylim=(-72, 0))
+        ax.axis("off")
+        for year in range(2020, 2026):
+            ax.axvline(pd.Timestamp(year, 1, 1), color=RULE, lw=.65)
+        ax.axhline(0, color=GREY, lw=.9)
+        ax.axhline(-50, color=RULE, lw=.6, ls="--")
+        ax.fill_between(dd.index, dd.to_numpy(), 0, color="#bed5d2")
+        ax.plot(dd.index, dd, lw=.85, color="#18565d")
+        ax.scatter(trough, dd.min(), color=RED, edgecolor=PAPER, s=46, zorder=5)
+        fig.text(.045, y+.145, symbol, weight="bold", color=INK, size=13)
+        fig.text(.15, y+.05, "−50%", ha="right", color=GREY, size=9)
+        fig.text(.956, y+.10, f"−{abs(dd.min()):.1f}%", ha="right", color=RED, size=17)
+        fig.text(.956, y+.047, trough.strftime("%d %b %Y"), ha="right", color=GREY, size=10)
+    for i in range(5):
+        fig.text(.229+i*.128, .15, str(2020+i), ha="center", color=GREY, size=11)
+    fig.text(.045, .047, "Source: Yahoo Finance via yfinance, EXP-001.  Dots mark the deepest drawdown in each series.", size=10, color=GREY)
+    save(fig, "experiment-001.png")
+
+    fig = page(3.6, "When did the annual report reach the SEC?",
+               "Calendar days from fiscal year end to 10-K acceptance in New York, 2024 filings")
+    for i, symbol in enumerate(NAMES):
+        r = read(symbol + "_sec_submissions.json")["filings"]["recent"]
+        [(end, accepted)] = [(pd.Timestamp(d), pd.Timestamp(t).tz_convert("America/New_York"))
+                             for d, t, form in zip(r["reportDate"], r["acceptanceDateTime"], r["form"])
+                             if form == "10-K" and t.startswith("2024")]
+        days = (accepted.date()-end.date()).days
+        y = .62-.175*i
+        fig.text(.045, y, symbol, weight="bold", color=INK, va="center", size=13)
+        fig.text(.15, y, end.strftime("%d %b"), va="center", color=GREY, size=11)
+        x = .26 + days*.014
+        fig.add_artist(mpl.lines.Line2D([.26, x], [y, y], transform=fig.transFigure,
+                       color="#18565d", lw=2, marker="o", markersize=6))
+        fig.text(x+.02, y, accepted.strftime("%d %b"), va="center", color=INK, size=11)
+        fig.text(.95, y, f"{days} days", color=RED, va="center", ha="right", size=13)
+    fig.text(.045, .07, "Source: SEC submissions. Earlier earnings announcements may contain some of the same information.", size=10, color=GREY)
+    save(fig, "research-architecture.png")
+
+    fig = page(3.6, "Microsoft dividends: two dates to track",
+               "Days from the vendor event date to the shareholder record date")
+    sdk = read("MSFT_sdk.json")
+    events = [pd.Timestamp(row["date"]) for row in sdk if row["dividend"] and "2022-11" <= row["date"] < "2024-09"]
+    records = pd.to_datetime(["2022-11-17", "2023-02-16", "2023-05-18", "2023-08-17",
+                              "2023-11-16", "2024-02-15", "2024-05-16", "2024-08-15"])
+    ax = fig.add_axes([.15,.31,.80,.34], facecolor=PAPER)
+    gaps = (records - pd.DatetimeIndex(events)).days
+    ax.set(ylim=(-.2,1.25), xlim=(-.45,7.45))
+    ax.set_yticks([0,1], ["Same day", "1 day"])
+    ax.set_xticks(range(8), [d.strftime("%b ’%y") for d in records])
+    ax.tick_params(length=0, colors=GREY, labelsize=10, pad=8)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.grid(axis="y", color=RULE)
+    ax.vlines(range(8),0,gaps,color="#18565d",lw=2)
+    ax.scatter(range(8),gaps,s=80,color=[RED if g==0 else "#18565d" for g in gaps],zorder=4)
+    fig.text(.045,.07,"Source: Microsoft FY2024 10-K, Note 16, and yfinance. These offsets cannot establish an ex-dividend rule.",size=10,color=GREY)
+    save(fig,"risk-preflight.png")
+
+
+if __name__ == "__main__":
+    render(Path(sys.argv[1]))
