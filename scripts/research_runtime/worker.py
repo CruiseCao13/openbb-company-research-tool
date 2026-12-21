@@ -56,6 +56,8 @@ PLAN = {
     "extended_review": (("extended_score","primary_clocks","notice_scope"),"confirm.py"),
     "extended_verify": (("extended_score","notice_scope"),"confirm.py extension.R"),
     "withheld": (("additional_candidates","master"),"external.py capture.py holdings.json"),
+    "mark_review": (("external_summary","extended_score"),"exceptions_check.py"),
+    "annual_review": (("extended_review","primary_clocks","master"),"exceptions_check.py"),
 }
 
 
@@ -234,6 +236,12 @@ def child(name, tmp):
     elif name == "external_summary":
         import external
         result = external.combine(DATA,tmp)
+    elif name == "mark_review":
+        import exceptions_check
+        result = exceptions_check.marks(DATA,tmp)
+    elif name == "annual_review":
+        import exceptions_check
+        result = exceptions_check.timing(DATA,RAW,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

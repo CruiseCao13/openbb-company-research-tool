@@ -53,3 +53,22 @@ def test_third_quote_excludes_actions_and_does_not_fill_gaps():
         db.register("third",pd.DataFrame(dict(date=days[:3],ticker="T",close=50.)))
         table = compare(db,5)
     assert table.alignment.tolist()==["primary_only","corporate_action","missing","missing"]
+
+
+def test_offsets_follow_local_calendar_and_do_not_fix_unverified_values():
+    from exceptions_check import classify_clock
+    assert classify_clock("2018-03-09 13:00",18000)=="offset_compatible"
+    assert classify_clock("2018-03-12 13:00",18000)=="other"
+    assert classify_clock("2018-03-12 13:00",14400)=="offset_compatible"
+    assert classify_clock("2018-03-12 13:00",0)=="exact"
+    assert classify_clock(None,None)=="missing"
+
+
+def test_equal_positions_can_remove_a_majority_but_never_certify():
+    from exceptions_check import collapse
+    p = pd.DataFrame(dict(q=[1]*5,cik=["a"]*5,cusip=["x"]*5,manager_cik=list("abcde"),
+                          shares=[1,2,3,4,4],value_usd=[1,2,4,9,9],match=[True,True,False,False,False]))
+    counts = collapse(p).iloc[0]
+    assert counts["size"]==4 and not counts.reject and not counts.support
+    with pytest.raises(ValueError,match="ambiguous"):
+        collapse(pd.concat([p,p]))
