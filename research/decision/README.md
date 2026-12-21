@@ -1,14 +1,35 @@
-# Conditional review v1 · UNVERIFIED · NO_ACTION
+# Conditional review v2 · historical diagnostics only · NO_ACTION
 
-The only new computations made for this release were private data preparation.
-The valuation, inference, accounting and veto logic have not been run locally.
-No current price, suitability, real transaction cost or predictive edge is
-established. The previous workflows, research commands and evidence are intact.
+[Frozen rules](protocol.json) · [Digests](lock.json) · [Aggregate observations](evidence.json)
+
+The historical sample was already inspected. The additional cohort and the
+valuation archive have **zero** eligible common dated observations. In the
+separate historical index sample, 15 origins have a forecast and at least
+one bounded valuation path. Ten have continuous share-class evidence over
+127 closing marks. Two of those have material disputes. The eight remaining
+origins cover seven issuers and five signal dates. No origin satisfies full
+daily quote verification. The sample cannot establish decision skill.
+
+Six alternatives use the same opening portfolio. None was traded or chosen
+by looking at the outcome. Eight increases, three holds, three waits and
+three market additions exceeded a hard issuer ES limit. Post-cost and
+original-NAV tests count the same economic limit twice. A hold and a wait
+can describe the very same position. One of five numerically compliant
+holds subsequently lost more than the 0.5% contribution threshold in a day.
+A reduction that improves the downside can receive RISK_REDUCTION review
+status even if the initial book is in breach. Execution remains disabled.
+
+The primary locked record predates scoring. A subsequent DATE versus
+Timestamp fix removed one false signal-day warning on all eight records.
+The corrected set preserves the original action states, risks, probabilities
+and outcomes. Both digests are explicit. Do not replace the primary record.
+The quarterly attrition exercise uses subsequent holdings evidence **only**
+as ex-post sensitivity. Its 1,465 extra observations come from two dates.
 
 ## Entry points
 
 Keep every input and output outside the checkout. Install requirements-review.txt
-in an isolated environment. The versions are proposed, pending validation.
+in an isolated environment. Local scoring used the versions listed in evidence.json.
 DATA is the root of the new private data release. SNAPSHOT is snapshot/ from
 the b6cbd9d integrity archive. Paths below describe future offline use.
 
@@ -21,6 +42,35 @@ when available. The decision command writes record.json, with policy, input
 digest, source hashes, assumptions, evidence, counterevidence, alternatives
 and vetoes. Invalid inputs can leave an empty alternative set. No trade
 request, simulation switch, broker endpoint or unlock flag exists.
+
+## Private validation sequence
+
+Use the two previously sealed input archives and the new private study
+bundle. RUN contains values/, stats/ and alignment/. Keep the original
+bytes of stats/context.parquet for the pinned replay. The frozen 126-session
+samples come from the index archive only. No quarterly forward return
+enters a decision. Plain commands below require new output directories.
+
+    python -m research.data.cohort align "$SNAPSHOT/verified.duckdb" "$DATA" "$RUN/values/estimates.parquet" "$NEW_ALIGNMENT"
+    python -m research.decision.historical lock "$SNAPSHOT" "$DATA" "$RUN" "$NEW_LOCK"
+    python -m research.decision.historical score "$SNAPSHOT" "$DATA" "$RUN/locked" "$NEW_OUT"
+    python -m pytest -q validation/test_cash_drivers.py validation/test_review_*.py
+    Rscript --vanilla validation/review.R "$RUN/reference/inputs"
+    Rscript --vanilla validation/review_ledger.R "$RUN/reference/ledger"
+    python "$RUN/stats/verify_h5.py" --folder "$RUN/stats" --snapshot "$SNAPSHOT" --runtime Rscript --script validation/review_h5.R
+
+Scores accept only the original lock or its documented correction. The
+retrospective liquidity exercise uses the market calendar as an arrival
+proxy. It is auxiliary and uncalibrated. R checks the arithmetic using the
+same data and recorded random inputs. It does not certify acquisition or
+independently retrain the probability models.
+
+The separate forward capture command appends only after a completed XNYS
+session and before the next open. It retains the raw public SEC and Yahoo
+responses privately, rejects identity or timestamp conflicts and chains
+each record to its predecessor. There is one precommitted single-issuer
+loss-frequency question. This feed cannot operate the full decision model.
+Only matured outcomes can be scored. Never reconstruct missed signals.
 
 ## Inputs
 
@@ -51,6 +101,7 @@ request, simulation switch, broker endpoint or unlock flag exists.
   the possible mean shift by the scenario range times that radius.
 * one_way_bps is an explicit cost assumption per dollar of absolute turnover.
   median_dollar_volume and participation_cap limit one-session notional.
+  Only the nontradable FRENCH:US-MARKET proxy has null volume and no fill.
   Price impact is a risk diagnostic. It cannot supply fills or slippage.
   market_condition names a scenario in stress. Include gap and illiquidity
   shocks, uncertainty_margin, sessions and daily_returns. The last two
@@ -69,7 +120,7 @@ request, simulation switch, broker endpoint or unlock flag exists.
   monthly data with documented information and outcome clocks. The quarterly
   cohort does not satisfy that design. Both forecast types share the same
   primary inference, matching and multiplicity family. The state of all six
-  slots is evidence only. Weak or missing increments remain vetoes. Activity
+  slots is evidence only. Absent or weak hypotheses remain advisory evidence. Activity
   cannot measure sentiment, holdings cannot establish flows, and H5 only
   concerns downside. No score combines these observations.
 
@@ -77,7 +128,8 @@ request, simulation switch, broker endpoint or unlock flag exists.
 
 Every alternative uses the same case. Net return equals risky payoff plus
 residual cash payoff less assumed cost, relative to the initial NAV. Utility
-is expected log terminal wealth divided by initial wealth inside the log.
+is the expectation of the log of final NAV divided by initial NAV, with the
+ratio taken before the logarithm.
 A possible zero terminal balance gives unbounded downside. Loss mass is
 conditional on assumed scenarios. Market opportunity cost is the positive
 expected return gap against the same incremental benchmark purchase.
@@ -115,6 +167,6 @@ next-session fill and fee evidence, and portfolio reconciliation. No LEAN
 binary, package, dataset or API is connected. No integration tests were run.
 
 Pending release gates include independent source and settlement review,
-clock and cost reconciliation, Python/R replication, prospective validation,
+clock and cost reconciliation, full prospective validation,
 and separate paper-execution authorization. No check can authorize real
 trading in this implementation.

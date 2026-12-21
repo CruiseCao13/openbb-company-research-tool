@@ -1,0 +1,873 @@
+{
+  "chain": {
+    "action": "NO_ACTION",
+    "alternatives": {
+      "buy": {
+        "hard_budget_failures": 8,
+        "hard_reasons": {
+          "after_cost:proposed:es_contribution": 8,
+          "all_in:contribution": 8,
+          "assumed_scenarios_and_costs": 8,
+          "incomplete_126_session_verification": 8,
+          "incomplete_exit_history": 8,
+          "independent_security_edge_unverified": 8,
+          "no_scenario_margin_of_safety": 3,
+          "unverified_data_lineage": 8
+        },
+        "losses": 7,
+        "mean_expected_log": -0.00011824087791123148,
+        "mean_expected_return": 2.628052795439098e-05,
+        "mean_loss_below_principal": 0.008994708380476767,
+        "mean_loss_mass": 0.47916666666666663,
+        "mean_market_shortfall": 0.004524286578558044,
+        "mean_net": -0.008968775778792843,
+        "misses_despite_budget_screen": 0,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "BLOCKED": 8
+        },
+        "stock_miss_days": 3,
+        "stock_miss_windows": 3,
+        "worst_stock_contribution": 0.014083677015770962
+      },
+      "hold": {
+        "hard_budget_failures": 3,
+        "hard_reasons": {
+          "after_cost:proposed:es_contribution": 3,
+          "all_in:contribution": 3
+        },
+        "losses": 7,
+        "mean_expected_log": 2.7019616648193208e-05,
+        "mean_expected_return": 6.31402639771953e-05,
+        "mean_loss_below_principal": 0.004453604190238384,
+        "mean_loss_mass": 0.47916666666666663,
+        "mean_market_shortfall": 0.0005670651162112504,
+        "mean_net": -0.004434387889396422,
+        "misses_despite_budget_screen": 1,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "BLOCKED": 3,
+          "NO_CHANGE": 5
+        },
+        "stock_miss_days": 1,
+        "stock_miss_windows": 1,
+        "worst_stock_contribution": 0.007028663026474275
+      },
+      "market": {
+        "hard_budget_failures": 3,
+        "hard_reasons": {
+          "after_cost:proposed:es_contribution": 3,
+          "all_in:contribution": 3,
+          "assumed_scenarios_and_costs": 8,
+          "incomplete_126_session_verification": 8,
+          "incomplete_exit_history": 8,
+          "independent_security_edge_unverified": 8,
+          "no_scenario_margin_of_safety": 3,
+          "unverified_data_lineage": 8
+        },
+        "losses": 8,
+        "mean_expected_log": 0.0014002350753395919,
+        "mean_expected_return": 0.0014531637702490112,
+        "mean_loss_below_principal": 0.004604671160842233,
+        "mean_loss_mass": 0.45833333333333326,
+        "mean_market_shortfall": 0.0,
+        "mean_net": -0.004604671160842233,
+        "misses_despite_budget_screen": 1,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "BLOCKED": 8
+        },
+        "stock_miss_days": 1,
+        "stock_miss_windows": 1,
+        "worst_stock_contribution": 0.007013758966973233
+      },
+      "reduce": {
+        "hard_budget_failures": 0,
+        "hard_reasons": {},
+        "losses": 7,
+        "mean_expected_log": -2.7460744597348173e-05,
+        "mean_expected_return": -1.8429868011402212e-05,
+        "mean_loss_below_principal": 0.002270552095119192,
+        "mean_loss_mass": 0.47916666666666663,
+        "mean_market_shortfall": 7.082663860233582e-05,
+        "mean_net": -0.002267193944698211,
+        "misses_despite_budget_screen": 0,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "RISK_REDUCTION": 8
+        },
+        "stock_miss_days": 0,
+        "stock_miss_windows": 0,
+        "worst_stock_contribution": 0.0035113983115099053
+      },
+      "sell": {
+        "hard_budget_failures": 0,
+        "hard_reasons": {},
+        "losses": 8,
+        "mean_expected_log": -0.00010000500033335833,
+        "mean_expected_return": -0.0001,
+        "mean_loss_below_principal": 0.0001,
+        "mean_loss_mass": 1.0,
+        "mean_market_shortfall": 0.0,
+        "mean_net": -0.0001,
+        "misses_despite_budget_screen": 0,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "RISK_REDUCTION": 8
+        },
+        "stock_miss_days": 0,
+        "stock_miss_windows": 0,
+        "worst_stock_contribution": 0.0
+      },
+      "wait": {
+        "hard_budget_failures": 3,
+        "hard_reasons": {
+          "after_cost:proposed:es_contribution": 3,
+          "all_in:contribution": 3
+        },
+        "losses": 7,
+        "mean_expected_log": 2.7019616648193208e-05,
+        "mean_expected_return": 6.31402639771953e-05,
+        "mean_loss_below_principal": 0.004453604190238384,
+        "mean_loss_mass": 0.47916666666666663,
+        "mean_market_shortfall": 0.0005670651162112504,
+        "mean_net": -0.004434387889396422,
+        "misses_despite_budget_screen": 1,
+        "observed": 8,
+        "origins": 8,
+        "reserve_only": 0,
+        "states": {
+          "BLOCKED": 3,
+          "NO_CHANGE": 5
+        },
+        "stock_miss_days": 1,
+        "stock_miss_windows": 1,
+        "worst_stock_contribution": 0.007028663026474275
+      }
+    },
+    "distinct_signal_days": 5,
+    "execution_allowed": false,
+    "flat_start_mean": {
+      "cash": 0.0,
+      "fixed_market": -0.00017028327144581184,
+      "fixed_stock": -0.004534387889396422
+    },
+    "independent": 0,
+    "limits": [
+      "selected retrospective histories",
+      "unverified inputs and incomplete quotes",
+      "no executable market fill",
+      "dependent observations",
+      "no causal inference"
+    ],
+    "lock_sha256": "be617bdc043b18a735e646d7ad7f5f356599042bcb2fc372b69146fbe31b4a1d",
+    "missing": {},
+    "origins": 8,
+    "paired": 8,
+    "paired_issuers": 7,
+    "policy_sha256": "19dba4c640e5d5bf855317bf7bf99ab957fb2a8805539027ffd8d0da243bfaf2",
+    "strict": 0
+  },
+  "alignment": {
+    "policy": "dated-coverage-v1",
+    "action": "NO_ACTION",
+    "independent_confirmation": false,
+    "driver_issuers": 45,
+    "non_index": {
+      "all": {
+        "origins": 9697,
+        "issuers": 1049
+      },
+      "same_issuer": {
+        "origins": 25,
+        "issuers": 8
+      },
+      "live_accession": {
+        "origins": 23,
+        "issuers": 8
+      },
+      "latest_live": {
+        "origins": 20,
+        "issuers": 7
+      },
+      "dated_driver": {
+        "origins": 19,
+        "issuers": 7
+      },
+      "active_spell": {
+        "origins": 0,
+        "issuers": 0
+      },
+      "same_class_driver": {
+        "origins": 0,
+        "issuers": 0
+      },
+      "complete_126": {
+        "origins": 0,
+        "issuers": 0
+      },
+      "aligned_126": {
+        "origins": 0,
+        "issuers": 0
+      },
+      "any_estimate_issuer": {
+        "origins": 20,
+        "issuers": 7
+      },
+      "estimate_on_day": {
+        "origins": 0,
+        "issuers": 0
+      }
+    },
+    "max_candidate_paired_sessions": 87,
+    "historical_index": {
+      "all": {
+        "origins": 103,
+        "issuers": 41
+      },
+      "dated_driver": {
+        "origins": 103,
+        "issuers": 41
+      },
+      "origin_alignment": {
+        "origins": 103,
+        "issuers": 41
+      },
+      "priced": {
+        "origins": 21,
+        "issuers": 14
+      },
+      "bounded": {
+        "origins": 18,
+        "issuers": 13
+      },
+      "forecast": {
+        "origins": 72,
+        "issuers": 28
+      },
+      "bounded_forecast": {
+        "origins": 15,
+        "issuers": 10
+      },
+      "complete_126": {
+        "origins": 102,
+        "issuers": 41
+      },
+      "same_class_126": {
+        "origins": 49,
+        "issuers": 32
+      },
+      "quality_126": {
+        "origins": 2,
+        "issuers": 2
+      },
+      "provisional_chain": {
+        "origins": 10,
+        "issuers": 9
+      },
+      "screened_chain": {
+        "origins": 0,
+        "issuers": 0
+      }
+    },
+    "bounded_forecast": {
+      "all": {
+        "origins": 15,
+        "issuers": 10
+      },
+      "origin_alignment": {
+        "origins": 15,
+        "issuers": 10
+      },
+      "complete_126": {
+        "origins": 15,
+        "issuers": 10
+      },
+      "same_class_126": {
+        "origins": 10,
+        "issuers": 9
+      },
+      "quality_126": {
+        "origins": 0,
+        "issuers": 0
+      },
+      "screened_chain": {
+        "origins": 0,
+        "issuers": 0
+      }
+    },
+    "best_linked_count_in_bounded_forecast": 125,
+    "limits": [
+      "Distinct populations and repeated anchors. No pooling or ticker matching.",
+      "A live accession can be older than the latest disclosure. dated_driver also rejects replacements.",
+      "Candidate coverage uses matched same-class returns only from windows already released.",
+      "Index coverage uses 127 consecutive adjusted closes through the anchor and 126 French Mkt-RF + RF returns. Next session is as_of.",
+      "Same class requires an active historical issuer and matching unexpired manager CUSIP and class on all 127 marks.",
+      "Origin alignment also needs the exact accessions, observed price and linked quote. quality_126 counts all 126 linked and adjusted days.",
+      "Provisional chain adds a bounded valuation path and cash forecast. Screened chain also requires quality_126. Neither certifies independence or prospective performance."
+    ],
+    "inputs_sha256": {
+      "database": "17a14ca090bc4d316f3911ea607f00de7891e644a3cd9381348cc67dadbcd424",
+      "estimates": "386d17d5d0022887179410c88d756a46509c8ee8ea74ed225c38b3009054a126",
+      "drivers": "0cd03d4202b1bd058e6da84dc5584ddbe830d9ff598fb997bf43dab5d86248cb",
+      "quarters_data": "6c12f661adec5fd518a2a4caf4bb7750628e074f1a5f7e8925422d7aa2401e75",
+      "candidate_days": "56f2290adbf54d3dcdb046b3361e8f771431ce8b8d7f88bdf077d5a0aab37233",
+      "day_quality": "649c65bf742913a74e1542e62ed4500902bfa7d6c01034e30d68ced017793d06"
+    }
+  },
+  "valuation": {
+    "action": "NO_ACTION",
+    "execution_allowed": false,
+    "retrospective": true,
+    "candidates": 110,
+    "origins": 103,
+    "issuers": 41,
+    "priced_origins": 21,
+    "priced_issuers": 14,
+    "exclusions": {
+      "forecast_horizon_changed": 3,
+      "share_basis": 2,
+      "stale_or_unavailable_original": 2
+    },
+    "labels": {
+      "paired": 67,
+      "no_forecast": 31,
+      "incomplete_target": 4,
+      "missing_or_ambiguous_full_year": 1
+    },
+    "coverage": {
+      "revenue_status": {
+        "reported": 98,
+        "missing": 3,
+        "ambiguous": 2
+      },
+      "operating_income_status": {
+        "reported": 82,
+        "missing": 21
+      },
+      "cfo_status": {
+        "reported": 103
+      },
+      "capex_status": {
+        "reported": 103
+      },
+      "interest_status": {
+        "reported": 76,
+        "missing": 26,
+        "invalid": 1
+      },
+      "tax_status": {
+        "reported": 103
+      },
+      "pretax_status": {
+        "missing": 73,
+        "reported": 30
+      },
+      "gross_debt_status": {
+        "missing": 75,
+        "derived": 19,
+        "ambiguous": 5,
+        "reported": 4
+      },
+      "net_borrowing_status": {
+        "missing": 77,
+        "derived": 17,
+        "reported": 9
+      },
+      "cash_status": {
+        "reported": 100,
+        "missing": 3
+      },
+      "shares_status": {
+        "reported": 103
+      },
+      "forecast_status": {
+        "forecast": 72,
+        "incomplete_operating_history": 22,
+        "revenue_history_unavailable": 9
+      },
+      "market_status": {
+        "estimated": 96,
+        "missing_or_invalid_history": 7
+      },
+      "capital_status": {
+        "missing_tax_or_nonpositive_pretax": 74,
+        "incomplete_debt_history": 22,
+        "available": 3,
+        "interest_unavailable": 3,
+        "effective_tax_out_of_domain": 1
+      },
+      "fcff_status": {
+        "missing_tax_or_nonpositive_pretax": 74,
+        "incomplete_debt_history": 22,
+        "priced": 3,
+        "interest_unavailable": 3,
+        "effective_tax_out_of_domain": 1
+      },
+      "fcfe_interval_status": {
+        "conditional_scenarios": 16,
+        "inadmissible_support": 3
+      },
+      "fcfe_status": {
+        "missing_or_nonpositive_cash_flow": 78,
+        "priced": 19,
+        "missing_or_invalid_history": 4,
+        "base_out_of_domain": 1,
+        "revenue_growth_unavailable": 1
+      },
+      "fcff_interval_status": {
+        "conditional_scenarios": 3
+      }
+    },
+    "errors": {
+      "pairs": 67,
+      "issuers": 26,
+      "model": {
+        "mae_usd": 602884622.2794614,
+        "mean_scaled": 0.5188216945673491,
+        "median_scaled": 0.32366209941760055
+      },
+      "flat": {
+        "mae_usd": 601389597.0149254,
+        "mean_scaled": 0.6691582818686254,
+        "median_scaled": 0.2845849802371542
+      },
+      "mean_scaled_gain": 0.1503365873012762,
+      "lower_error": 36,
+      "higher_error": 31,
+      "ties": 0,
+      "gain_by_origin_year": {
+        "2014": {
+          "n": 15,
+          "gain": 0.06147542738326277
+        },
+        "2015": {
+          "n": 12,
+          "gain": 0.04012448701628713
+        },
+        "2016": {
+          "n": 22,
+          "gain": 0.2691523878068897
+        },
+        "2017": {
+          "n": 18,
+          "gain": 0.1526429756938636
+        }
+      },
+      "gain_excluding_two_largest_gains": 0.04627240804085883,
+      "equal_issuer_gain": 0.24341437468312763,
+      "leave_one_issuer_out_range": [
+        0.09513595963972965,
+        0.16457806925798502
+      ],
+      "issuer_resample_p025_p975": [
+        0.017520743099200597,
+        0.3348351520654982
+      ]
+    },
+    "sensitivity": {
+      "fcff": {
+        "origins": 3,
+        "issuers": 3,
+        "intervals": 3,
+        "implied_growth_count": 3,
+        "median_terminal_fraction": 0.8735268425593963,
+        "minimum_discount_spread_bp": 259.5531046702203,
+        "coupled_stresses_complete": 3,
+        "coupled_median_moves": {
+          "bear": -0.43035518056164357,
+          "bull": 1.2235760600460996
+        },
+        "down_100bp": {
+          "n": 3,
+          "excluded": 0,
+          "median_move": 0.5783197111572034,
+          "max_abs_move": 0.7264570634077065
+        },
+        "up_100bp": {
+          "n": 3,
+          "excluded": 0,
+          "median_move": -0.2878214692028005,
+          "max_abs_move": 0.3225617149244784
+        }
+      },
+      "fcfe": {
+        "origins": 19,
+        "issuers": 12,
+        "intervals": 16,
+        "implied_growth_count": 19,
+        "median_terminal_fraction": 0.8477676270796323,
+        "minimum_discount_spread_bp": 8.619347987158417,
+        "coupled_stresses_complete": 16,
+        "coupled_median_moves": {
+          "bear": -0.3641180164671581,
+          "bull": 0.8745682646572428
+        },
+        "down_100bp": {
+          "n": 18,
+          "excluded": 1,
+          "median_move": 0.39463313956030666,
+          "max_abs_move": 9.851535736030554
+        },
+        "up_100bp": {
+          "n": 19,
+          "excluded": 0,
+          "median_move": -0.22326718969809067,
+          "max_abs_move": 0.92131306064495
+        }
+      }
+    }
+  },
+  "h5": {
+    "action": "NO_ACTION",
+    "scope": "retrospective only, matched valuation origins, calendar dates proxy vendor arrival",
+    "exclusive_cutoff": "2017-06-30",
+    "last_resolved_session": "2017-04-28",
+    "calibrated": false,
+    "event": "negative worst daily return in next calendar month above 2%",
+    "bin_definition": "five uniform bins numbered 0 to 4, upper edge included",
+    "positive_reduction": "lower Brier error for impact-augmented model",
+    "origin_counts": {
+      "risk_only": 77,
+      "insufficient_history": 25,
+      "origin_unavailable": 1
+    },
+    "clock_exclusions": 1,
+    "missing_or_incomplete": 0,
+    "paired_only": {
+      "h5_base": {
+        "mean_predicted": 0.5747247555923927,
+        "brier": 0.23008527506407042,
+        "nonempty_bins": [
+          {
+            "bin": 0,
+            "count": 1,
+            "predicted": 0.15406435110328523,
+            "observed": 1.0
+          },
+          {
+            "bin": 1,
+            "count": 11,
+            "predicted": 0.357484817165913,
+            "observed": 0.6363636363636364
+          },
+          {
+            "bin": 2,
+            "count": 34,
+            "predicted": 0.5163310690059384,
+            "observed": 0.47058823529411764
+          },
+          {
+            "bin": 3,
+            "count": 24,
+            "predicted": 0.6982398411173468,
+            "observed": 0.7916666666666666
+          },
+          {
+            "bin": 4,
+            "count": 6,
+            "predicted": 0.8799452586792155,
+            "observed": 0.8333333333333334
+          }
+        ]
+      },
+      "h5_plus": {
+        "mean_predicted": 0.5779272387623273,
+        "brier": 0.2320584229491383,
+        "nonempty_bins": [
+          {
+            "bin": 0,
+            "count": 1,
+            "predicted": 0.15323723505557174,
+            "observed": 1.0
+          },
+          {
+            "bin": 1,
+            "count": 11,
+            "predicted": 0.3615498377775504,
+            "observed": 0.6363636363636364
+          },
+          {
+            "bin": 2,
+            "count": 34,
+            "predicted": 0.5170122134161945,
+            "observed": 0.47058823529411764
+          },
+          {
+            "bin": 3,
+            "count": 23,
+            "predicted": 0.7001567566560388,
+            "observed": 0.782608695652174
+          },
+          {
+            "bin": 4,
+            "count": 7,
+            "predicted": 0.8728805765841052,
+            "observed": 0.8571428571428571
+          }
+        ]
+      },
+      "n": 76,
+      "issuers": 37,
+      "months": 12,
+      "event_count": 48,
+      "observed_frequency": 0.631578947368421,
+      "pooled_brier_reduction": -0.0019731478850677723,
+      "equal_month_brier_reduction": -0.001295639841328595,
+      "months_improved": 1,
+      "calendar_hac": {
+        "p": 0.002156187251871225,
+        "ci95": [
+          -0.0021233932802518962,
+          -0.0004678864024052951
+        ],
+        "lags": 6
+      }
+    },
+    "versions": {
+      "pandas": "2.2.3",
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0"
+    },
+    "sha256": {
+      "context": "1c6e7436df41178a02914396cd4a721cd63a02cbfddad2a5679e87cc4108f771",
+      "panel": "61b3f19276b1a6fb0d59c56fc3f0a3afe65c9deec1946066b1efc1fb53623905",
+      "sessions_yyyy_mm_dd_lf": "ec847f0c3845980a1028dfebd7e482cb9defa937190bddf56d74f1a5a6c10d28",
+      "scoring_script": "d4331c4f060a491b612bdb1651c10435dc48f1f4c26a5fac27fa02beda058271"
+    }
+  },
+  "triage": {
+    "cases": [
+      {
+        "cash_days": 37,
+        "days": 37,
+        "factor_days": 0,
+        "incomplete": 0,
+        "investigation": "cash_adjustment_convention",
+        "spells": 27
+      },
+      {
+        "cash_days": 1,
+        "days": 1163,
+        "factor_days": 0,
+        "incomplete": 1163,
+        "investigation": "different_cik_full_spell_match",
+        "spells": 2
+      },
+      {
+        "cash_days": 717,
+        "days": 782,
+        "factor_days": 0,
+        "incomplete": 105,
+        "investigation": "distribution_or_timing",
+        "spells": 190
+      },
+      {
+        "cash_days": 3,
+        "days": 28,
+        "factor_days": 28,
+        "incomplete": 0,
+        "investigation": "factor_aligns_iex_only",
+        "spells": 25
+      },
+      {
+        "cash_days": 226,
+        "days": 1617,
+        "factor_days": 1,
+        "incomplete": 227,
+        "investigation": "identity_collision",
+        "spells": 24
+      },
+      {
+        "cash_days": 0,
+        "days": 1619,
+        "factor_days": 0,
+        "incomplete": 1619,
+        "investigation": "incomplete_source_evidence",
+        "spells": 104
+      },
+      {
+        "cash_days": 0,
+        "days": 14,
+        "factor_days": 14,
+        "incomplete": 4,
+        "investigation": "other_corporate_action",
+        "spells": 14
+      },
+      {
+        "cash_days": 0,
+        "days": 1815,
+        "factor_days": 0,
+        "incomplete": 0,
+        "investigation": "other_return_conflict",
+        "spells": 251
+      },
+      {
+        "cash_days": 0,
+        "days": 6,
+        "factor_days": 0,
+        "incomplete": 0,
+        "investigation": "price_total_comparison_only",
+        "spells": 3
+      },
+      {
+        "cash_days": 0,
+        "days": 1784,
+        "factor_days": 0,
+        "incomplete": 124,
+        "investigation": "two_session_offset",
+        "spells": 325
+      }
+    ],
+    "corrected_returns": 0,
+    "exits": {
+      "archive_lookups": 32,
+      "conditional_zero_entitlements": 3,
+      "labelled": 0,
+      "old_issues": 8,
+      "possible_marks": 0
+    },
+    "full_spell_conflicts": {
+      "days": 2408,
+      "matches": 2408,
+      "spells": 2
+    },
+    "material_days": 8865,
+    "still_quarantined": 8865
+  },
+  "missing": {
+    "primary": {
+      "fraction_losing_bounds": [
+        0.3543185521914401,
+        0.5226005660862852
+      ],
+      "lower_mean_at_total_loss": -0.1622652026511202,
+      "missing": 1962,
+      "missing_mean_for_zero": -0.035754333481442024,
+      "n": 11659,
+      "observed_mean": 0.007234196379353332,
+      "stressed_mean_by_assumed_missing_percent": {
+        "-10": -0.010811390145759561,
+        "-100": -0.1622652026511202,
+        "-50": -0.07812419570369764,
+        "0": 0.0060168112437249555,
+        "10": 0.022845012633209476
+      },
+      "upper_mean": null
+    },
+    "including_passive_sensitivity": {
+      "fraction_losing_bounds": [
+        0.43537181576464534,
+        0.4779998284587014
+      ],
+      "lower_mean_at_total_loss": -0.041205076578985686,
+      "missing": 497,
+      "missing_mean_for_zero": -0.03338030616822107,
+      "n": 11659,
+      "observed_mean": 0.001486293868984579,
+      "stressed_mean_by_assumed_missing_percent": {
+        "-10": -0.002839865154335203,
+        "-100": -0.041205076578985686,
+        "-50": -0.01989107023195764,
+        "0": 0.0014229361150704066,
+        "10": 0.005685737384476016
+      },
+      "upper_mean": null
+    },
+    "passive_only": 1465,
+    "passive_only_mean": -0.036559720221831626,
+    "passive_dates": [
+      {
+        "count": 667,
+        "first_session": "2017-08-14",
+        "mean": 0.041715506688536554
+      },
+      {
+        "count": 798,
+        "first_session": "2018-11-15",
+        "mean": -0.10198525449403162
+      }
+    ],
+    "first_failure": {
+      "ambiguous_cash": 13,
+      "distribution_gap": 58,
+      "expired_document": 1514,
+      "factor_quarantine": 1,
+      "identity_change": 218,
+      "invalid_quote": 56,
+      "notional_gap": 102
+    },
+    "observable_composition": {
+      "prior_activity": {
+        "complete_mean": 16673694.441710759,
+        "missing_mean": 19802047.35732682,
+        "standardized_difference": 0.042516214079739066
+      },
+      "prior_impact": {
+        "complete_mean": 0.04052742024910257,
+        "missing_mean": 0.0677087206822179,
+        "standardized_difference": 0.09566153293333632
+      },
+      "prior_return": {
+        "complete_mean": 0.015343609314378212,
+        "missing_mean": -0.024623823607128413,
+        "standardized_difference": -0.292168893182162
+      },
+      "prior_volatility": {
+        "complete_mean": 0.02577480380351598,
+        "missing_mean": 0.028791023726761737,
+        "standardized_difference": 0.16149218611045202
+      }
+    },
+    "eligible_known_chapter11_or_exit": 0
+  },
+  "validation": {
+    "local": "70 passed, 1 dependency warning",
+    "scope": "New work only. Private audit included. Local Python 3.12.16, scikit-learn 1.8.0, joblib 1.5.3. See requirements-review.txt for proposed CI versions.",
+    "R_valuation": [
+      "issuer_resamples 10000 clusters 26 gain_quantiles 0.01752074 0.3348352 leave_one_out_range 0.09513596 0.1645781 ",
+      "joint_ES_and_bound_windows 11 ",
+      "R version 4.5.0 (2025-04-11) ",
+      "origins 103 issuers 41 paired 67 lower_error 36 ",
+      "OLS 96 ES 96 forecasts 72 scenarios 64 rejected 5 fcfe 19 fcff 3 roots 22 intervals 19 ",
+      "mean_scaled_errors 0.5188216946 0.6691582819 ",
+      "median_scaled_errors 0.3236620994 0.2845849802 ",
+      "mean_gain 0.1503366 equal_issuer_gain 0.2434144 excluding_two_largest 0.04627241 ",
+      "maximum_normalized_deviation 4.56440441e-13 tolerance 1e-09 "
+    ],
+    "R_ledger": [
+      "R version 4.5.0 (2025-04-11) ",
+      "Ex ante only. Cash block returns shared. No realized outcomes.",
+      "records 8 actions 48 positive_cost_actions 32 block_action_returns 288 ",
+      "utility_and_assumed_loss_mass 48 daily_joint_ES_and_bound 48 budget_rows 960 hard_breaches 34 reserve_only_breaches 0 ",
+      "actions_with_hard_breaches 17 by_action buy 8 hold 3 market 3 wait 3 ",
+      "maximum_absolute_difference 8.8817842e-16 tolerance 1e-11 "
+    ],
+    "R_H5": [
+      "R version 4.5.0 (2025-04-11) ",
+      "PASS, 12 aggregates, max absolute difference 8.33e-17",
+      "n 76",
+      "months 12",
+      "event_count 48",
+      "observed_frequency 0.631578947368421",
+      "baseline_brier 0.23008527506407",
+      "enhanced_brier 0.232058422949138",
+      "pooled_brier_reduction -0.00197314788506777",
+      "equal_month_brier_reduction -0.0012956398413286",
+      "months_improved 1",
+      "lo -0.0021233932802519",
+      "hi -0.000467886402405295",
+      "p 0.00215618725187122"
+    ]
+  }
+}
