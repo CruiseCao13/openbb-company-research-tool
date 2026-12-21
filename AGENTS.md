@@ -64,3 +64,19 @@ Follow [the research and decision science roadmap](docs/roadmap/research-and-dec
 - Validation: commands, actual outputs, CI status, comparison and uncertainty.
 - Limitations: remaining risk, unavailable data and checks not executed.
 - Commit / PR: immutable reference and review status.
+
+## Consolidated research-core scope
+
+- US equities and ETFs are the research focus. Freeze A-share expansion, legacy
+  AI report scoring/training, PDF/report polish and dashboards. Retire only
+  after explicit dependency and regression review; preserve existing evidence.
+- Use `research/core/` as the canonical shared mathematical and evidence layer;
+  legacy import paths are compatibility adapters only. Use `python -m research`
+  for the offline research entry. Keep frozen experiment datasets, source
+  digests, protocols and result files unchanged unless a new protocol is
+  explicitly recorded.
+- Work toward one reviewable integration PR targeting main. Do not merge
+  protected branches or remove old branches prematurely. Prioritize the
+  data gates, passive risk breaches and independent prospective evidence
+  over new metrics or more experimental directories.
+- Follow [the integration architecture](docs/architecture/research-core.md).
