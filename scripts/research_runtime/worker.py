@@ -72,6 +72,8 @@ PLAN = {
     "coverage_gap": (("pool_score","fundamentals"),"coverage_gap.py"),
     **{"statements_"+q:(("coverage_gap","vintages"),"census.py vintages.py") for q in QUARTERS},
     "statement_review": (tuple("statements_"+q for q in QUARTERS),"census.py statements.R"),
+    "affiliate_review": (("coverage_gap",),"basis.py"),
+    "clock_offsets": (("vintages",),"basis.py"),
 }
 
 
@@ -301,6 +303,12 @@ def child(name, tmp):
     elif name=="statement_review":
         import census
         result = census.summarize(DATA,tmp)
+    elif name=="affiliate_review":
+        import basis
+        result = basis.audit(DATA,RAW,tmp)
+    elif name=="clock_offsets":
+        import basis
+        result = basis.clocks(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

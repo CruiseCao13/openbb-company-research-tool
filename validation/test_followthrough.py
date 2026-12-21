@@ -139,3 +139,25 @@ def test_archive_tsv_is_bounded_and_requires_the_declared_table(tmp_path):
         assert (tmp_path/"fields").read_text()==data
         with pytest.raises(ValueError):
             tab(z,"test.json",tmp_path/"missing","not_found")
+
+
+def test_income_bridge_uses_signed_income_of_the_same_issuer():
+    from types import SimpleNamespace
+    from basis import reconciled
+    r = SimpleNamespace(cik="0000000001",accession="0000000001-17-000001",
+          document="https://www.sec.gov/Archives/edgar/data/1/000000000117000001/annual.htm",
+          implied=50,alternative=60,affiliate_usd=-10)
+    assert reconciled(r)
+    r.affiliate_usd=10
+    assert not reconciled(r)
+    r.cik="2"
+    with pytest.raises(ValueError):
+        reconciled(r)
+
+
+def test_classification_preserves_session_conflicts():
+    from basis import bucket
+    x = pd.DataFrame(dict(accepted=pd.to_datetime(["2019-06-13 12:11:30"]*4),
+        comparison=pd.to_datetime(["2019-06-13 12:12","2019-06-13 16:11","2019-06-13 16:12",None]),
+        result=["other","other","session_disagreement","missing"]))
+    assert bucket(x).tolist()==["following_minute","utc_offset","different_session","missing"]
