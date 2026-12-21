@@ -74,6 +74,9 @@ PLAN = {
     "statement_review": (tuple("statements_"+q for q in QUARTERS),"census.py statements.R"),
     "affiliate_review": (("coverage_gap",),"basis.py"),
     "clock_offsets": (("vintages",),"basis.py"),
+    "extra_contrast": (("extended_verify",),"contrast.py selection.py selection.R"),
+    "pool_contrast": (("pool_verify",),"contrast.py selection.py selection.R"),
+    "selection_update": (("selection","extra_contrast","pool_contrast"),"contrast.py selection.py"),
 }
 
 
@@ -309,6 +312,12 @@ def child(name, tmp):
     elif name=="clock_offsets":
         import basis
         result = basis.clocks(DATA,tmp)
+    elif name in {"extra_contrast","pool_contrast"}:
+        import contrast
+        result = contrast.evaluate(DATA,tmp,name.split("_")[0])
+    elif name=="selection_update":
+        import contrast
+        result = contrast.pooled(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

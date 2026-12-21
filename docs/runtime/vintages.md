@@ -35,3 +35,20 @@ one-sided coverage separate. Inspect alternate pretax tags for rejected
 filings only. One quarterly summary per checkpoint, then a pooled check
 in R. Do not change availability times, fill any values or count a second
 archive of the same filings as independent verification of market prices.
+
+The seven discrepant original annual statements were read separately.
+Compare the signed affiliate income or loss in each financial statement
+with the difference between the two pretax constructions. Matching a
+reported line explains the difference but does not identify a valid tax
+denominator. No formula is changed.
+
+## Selection follow-up
+
+Apply the same two control reasons and 21-session measurement policy used
+in selection.py separately to each added cohort. Freeze this comparison
+before computing the new controls. Keep all failures. Reconcile gross wealth
+paths in R. Compare equal-weight date averages on dates with both groups.
+Report the original one-lag HAC interval and leave-one-date-out range.
+Also pool the disjoint observations by date before comparing groups.
+These are observational composition effects. The four-date cohort is small.
+Do not treat the comparison as a test of individual trades.
