@@ -1,6 +1,6 @@
 """The CLI and Python API share Research and one database."""
 import argparse
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 import json
 import os
 from pathlib import Path
@@ -12,6 +12,17 @@ from .service import Research, serve
 COMMANDS = {"analyze":"get_company_snapshot", "events":"get_company_events",
             "risk":"get_risk_analysis", "valuation":"get_valuation", "verify":"get_verification",
             "quality":"get_data_quality","financials":"get_financial_statements","market":"get_market_data"}
+
+
+def diagnostics(path, count):
+    versions = {}
+    for library in ("numpy", "pandas", "scipy", "mcp", "financetoolkit", "duckdb", "exchange-calendars"):
+        try:
+            versions[library] = version(library)
+        except PackageNotFoundError:
+            versions[library] = None
+    return dict(python=sys.version.split()[0], versions=versions, database=path.is_file(),
+                watchlist=count, execution=False)
 
 
 def main(args):
@@ -52,12 +63,12 @@ def main(args):
             else:
                 result = worker.status()
         elif opts.command=="doctor":
-            result = dict(python=sys.version.split()[0],versions={k:version(k) for k in
-                          ("mcp","financetoolkit","duckdb","exchange-calendars","pandas","numpy")},
-                          database=path.is_file(),watchlist=len(service.cfg["companies"]),execution=False)
+            result = diagnostics(path, len(service.cfg["companies"]))
         elif opts.command=="mcp":
             serve(service)
             return 0
+        elif not path.is_file() and opts.command != "companies":
+            raise ValueError("no local snapshot database, run the example replay or monitor once")
         elif opts.command=="companies":
             result = service.list_companies()
         elif opts.command=="compare":
@@ -69,13 +80,20 @@ def main(args):
             print(f"{result['ticker']}  {result['company']['name']}   {result['status']} · {result['data_quality']}")
             volume = "n/a" if q["volume"] is None else f"{q['volume']:,}"
             print(f"{q['date']}   USD {q['close']:,.2f}   EOD   {volume} shares")
-            print(f"Fiscal period   {result['fiscal_period']}     Method   {v.get('method',v.get('reason'))}")
+            if result.get("fiscal_period"):
+                print(f"Fiscal period   {result['fiscal_period']}     Method   {v.get('method',v.get('reason'))}")
+            else:
+                print("Corporate valuation unavailable for this instrument or statement set.")
             for key in ("revenue","income","fcf","market_cap","enterprise_value"):
                 value=result["field_inputs"].get(key)
                 if value is not None:
                     print(f"{key:22} {value:20,.2f} USD")
             for key, item in result["risk"].get("checks",{}).items():
-                value = "n/a" if item["value"] is None else f"{item['value']:.6g}"
+                value = "n/a"
+                if item["value"] is not None:
+                    is_rate = item["unit"] in {"decimal_return", "decimal_loss", "annual_volatility",
+                                               "annual_decimal", "annualized_decimal"}
+                    value = format(item["value"], ".2%" if is_rate else ".6g")
                 print(f"{key:22} {value:>20}   {item['status']}")
             grid = v.get("equity_grid", {})
             if grid.get("status") == "SUCCESS":

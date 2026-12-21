@@ -28,6 +28,8 @@ assert {k: v["status"] for k, v in result["comparisons"].items()} == {
 }
 for cmd in ("openbb-research",):
     exe = Path(sys.prefix) / "bin" / cmd
+    report = json.loads(subprocess.check_output([exe, "doctor", "--json"], text=True))
+    assert report["versions"]["duckdb"] is None and report["versions"]["numpy"]
     for subcommand, expected in (("verify", result), ("schema", api.request_schema()),
                                  ("capabilities", api.list_capabilities())):
         out = subprocess.run([exe, subcommand], input=json.dumps(request), text=True,

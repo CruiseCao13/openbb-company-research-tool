@@ -13,12 +13,13 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
+from .. import __version__
 from .capture import event, filing, TAGS, normalize
 from .store import now, append, fingerprint
 
 
 def fetch(url, *, sec=False):
-    agent = "OpenBBCompanyResearchTool/4.5"
+    agent = f"OpenBBCompanyResearchTool/{__version__}"
     if sec:
         agent = os.environ.get("SEC_USER_AGENT", "")
         if "@" not in agent:

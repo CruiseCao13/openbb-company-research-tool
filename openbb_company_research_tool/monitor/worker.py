@@ -6,7 +6,7 @@ import re
 import shutil
 import time
 
-from . import store, capture, feeds
+from . import store
 
 
 def paths():
@@ -28,6 +28,7 @@ def config():
 
 
 def round_once(db, cfg, archive=None, services=None):
+    from . import capture, feeds
     from .analytics import publish
     start = time.monotonic()
     stamp = store.now()

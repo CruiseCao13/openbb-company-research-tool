@@ -15,4 +15,4 @@ PyYAML 6.0.3 (MIT) is needed by the FinanceToolkit 2.1.4 portfolio import, even 
 
 ## Scope of upstream review
 
-- Reviewed the model functions in the installed Toolkit distribution, including intrinsic value, profitability, WACC, drawdown and historic CVaR, plus the Python MCP SDK client and server. The SDK needs typed dictionary outputs for structured responses. The [OpenBB Yahoo provider](https://github.com/OpenBB-finance/OpenBB/tree/develop/openbb_platform/providers/yfinance) remains optional. A connector that routes to the same source cannot increase independence. No OpenBB Platform source is copied or bundled.
+- Reviewed the model functions in the installed Toolkit distribution, including intrinsic value, profitability, WACC, drawdown and historic CVaR, plus the Python MCP SDK client and server. The SDK needs typed dictionary outputs for structured responses. Two connectors relaying the same Yahoo observations share one upstream. No OpenBB Platform source is copied or bundled.
