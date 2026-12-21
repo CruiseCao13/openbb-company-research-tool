@@ -1,4 +1,4 @@
-"""One offline research entry point: status and frozen experiment replay."""
+"""One offline research entry point: status, historical assessment and frozen replay."""
 import argparse
 import json
 from pathlib import Path
@@ -41,15 +41,17 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="show published research status (not a signal)")
     run = commands.add_parser("replay", help="run the original frozen EXP-004")
-    run.add_argument("--snapshot", required=True, type=outside_checkout)
-    run.add_argument("--external", type=outside_checkout)
-    run.add_argument("--output", required=True, type=outside_checkout)
+    assess = commands.add_parser("assess", help="connect financial, market, liquidity and risk evidence")
+    for cmd in (run, assess):
+        cmd.add_argument("--snapshot", required=True, type=outside_checkout)
+        cmd.add_argument("--external", type=outside_checkout)
+        cmd.add_argument("--output", required=True, type=outside_checkout)
     run.add_argument("--verify", action="store_true", help="require exact published aggregates")
     args = parser.parse_args(argv)
     if args.command == "status":
         print(json.dumps(status(), indent=2))
         return 0
-    if args.verify and args.external is None:
+    if args.command == "replay" and args.verify and args.external is None:
         parser.error("--verify requires the original external capture")
     if not args.snapshot.is_dir() or (args.external and not args.external.is_dir()):
         parser.error("input directories must exist")
@@ -58,6 +60,13 @@ def main(argv=None):
     for source in (args.snapshot, args.external):
         if source and args.output.is_relative_to(source):
             parser.error("output must not be inside an evidence input directory")
+    if args.command == "assess":
+        from research.core.decision import evaluate
+        result = evaluate(args.snapshot, args.external, args.output)
+        print(json.dumps({"asof": result["asof"], "action": result["action"],
+                          "execution_allowed": False, "diagnostic": result["activity_diagnostic"],
+                          "flags": {s: row["flags"] for s, row in result["companies"].items()}}, indent=2))
+        return 0
     from research.experiments.exp004.__main__ import experiment
     experiment(args.snapshot, args.output, args.external)
     result = json.loads((args.output / "results.json").read_text())
