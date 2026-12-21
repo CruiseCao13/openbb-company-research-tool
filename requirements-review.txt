@@ -1,0 +1,5 @@
+-r requirements-exp004.txt
+# Only for the new offline probability reliability table. Not a validated lock.
+scikit-learn==1.7.2
+joblib==1.5.2
+threadpoolctl==3.6.0

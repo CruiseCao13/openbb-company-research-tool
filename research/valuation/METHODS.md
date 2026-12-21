@@ -31,6 +31,10 @@ separate causes. The benchmark is flat CFO less capital spending.
 Score only a complete FY+2 whose first day follows the quote date and lies
 365–372 days after the origin fiscal end. Take the initial reported outcome,
 including negative cash, available before 2022. Do not roll to a later year.
+Also report paired mean absolute errors for revenue, operating earnings,
+CFO and capital spending in USD and operating margin in fractional units.
+Each benchmark carries forward its own last observation. A missing target
+removes that component only. These secondary diagnostics are descriptive.
 Missing targets can bias the paired sample. No FY+1 partial-year outcome,
 DCF price or subsequent investment performance enters this score.
 

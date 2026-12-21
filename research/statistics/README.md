@@ -69,6 +69,10 @@ volatility CE contrast enter Holm. Unavailable tests occupy a slot at one.
 Logistic events, secondary gross matching and forecast diagnostics add no
 discovery tests. The numerical core reuses the frozen ranking, sector
 design, HAC, Holm and matched block bootstrap plus the existing pinned
-statsmodels OLS and binomial GLM. No new library or data access is required.
+statsmodels OLS and binomial GLM. For the logistic reliability diagnostic,
+requirements-review.txt adds scikit-learn 1.7.2 (BSD-3-Clause, unverified
+in this branch). Its calibration_curve reports averages in nonempty bins
+from five equal probability ranges on out-of-fold observations. Do not
+infer calibration, fit a recalibration, or select cutoffs on these bins.
 Inspect all failed folds and contrary effects. Choosing the best model,
 window or cost assumption after inspection invalidates prospective claims.

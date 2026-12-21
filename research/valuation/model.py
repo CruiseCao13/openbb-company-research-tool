@@ -45,10 +45,10 @@ def _read(drivers):
 def _history(row, issuer, doc):
     if issuer is None:
         return "no_drivers", None
-    seen = issuer.loc[
-        issuer.available_from.le(row.day)
-        & (issuer.censor_from.isna() | issuer.censor_from.gt(row.day))
-    ]
+    released = issuer.loc[issuer.available_from.le(row.day)]
+    if released.empty or released.iloc[-1].accession != row.accession:
+        return "stale_or_unavailable_original", None
+    seen = released.loc[released.censor_from.isna() | released.censor_from.gt(row.day)]
     if seen.empty or seen.iloc[-1].accession != row.accession:
         return "stale_or_unavailable_original", None
     cur = seen.iloc[-1]
@@ -136,12 +136,24 @@ def _error(r, issuer):
     t = target.iloc[0]
     if not r["day"] < t.fiscal_start <= t.fiscal_end < t.available_from < STOP:
         return dict(**result, status="ineligible_target_clock")
+    result.update(target_accession=t.accession, target_start=t.fiscal_start,
+                  target_end=t.fiscal_end, target_available_from=t.available_from)
+    # Report failed inputs independently. When CFO is missing, revenue can
+    # still have a paired error. Dollar errors and margin points stay separate.
+    for field in ("revenue", "operating_income", "cfo", "capex"):
+        observed = t[field]
+        if np.isfinite(observed) and (field != "capex" or observed >= 0):
+            result[field + "_observed_usd"] = observed
+            result[field + "_model_error_usd"] = r[field + "_forecast"] - observed
+            result[field + "_flat_error_usd"] = r[field] - observed
+    if t.revenue > 0 and np.isfinite(t.operating_income):
+        observed_margin = t.operating_income / t.revenue
+        result["margin_model_error"] = r["median_operating_margin"] - observed_margin
+        result["margin_flat_error"] = r["operating_income"] / r["revenue"] - observed_margin
     if not np.isfinite([t.cfo, t.capex, t.cfo - t.capex]).all() or t.capex < 0:
         return dict(**result, status="incomplete_target")
     actual = t.cfo - t.capex
-    result.update(target_accession=t.accession, target_start=t.fiscal_start,
-                  target_end=t.fiscal_end, target_available_from=t.available_from,
-                  observed_cash=actual)
+    result["observed_cash"] = actual
     for method, prediction in [("model", r["cash_forecast"]), ("flat", r["cash_flat"])]:
         error = prediction - actual
         scaled = abs(error) / r["cash_proxy"]
@@ -149,6 +161,18 @@ def _error(r, issuer):
             return {**{k: r[k] for k in KEY}, "status": "invalid_error"}
         result.update({method + "_error_usd": error, method + "_scaled_abs": scaled})
     return dict(**result, status="paired")
+
+
+def _driver_errors(errors):
+    results = {}
+    for field in ("revenue", "operating_income", "cfo", "capex", "margin"):
+        unit = "" if field == "margin" else "_usd"
+        keys = [field + "_" + method + "_error" + unit for method in ("model", "flat")]
+        pairs = [[abs(row[k]) for k in keys] for row in errors if all(k in row for k in keys)]
+        model, flat = np.mean(pairs, axis=0).tolist() if pairs else (None, None)
+        results[field] = dict(pairs=len(pairs), unit="USD" if unit else "fraction",
+                              model_mae=model, flat_mae=flat)
+    return results
 
 
 def evaluate(snapshot, drivers, out):
@@ -202,7 +226,7 @@ def evaluate(snapshot, drivers, out):
         policy="annual-valuation-v1", inputs_sha256=inputs, action="NO_ACTION",
         execution_allowed=False, origins=len(estimates), issuers=int(panel.cik.nunique()),
         exclusions=len(excluded), status=panel.status.value_counts().to_dict(),
-        paired_cash_forecasts=len(pairs),
+        paired_cash_forecasts=len(pairs), driver_errors=_driver_errors(errors),
         model_mae_over_start_cash=float(np.mean([p["model_scaled_abs"] for p in pairs])) if pairs else None,
         flat_mae_over_start_cash=float(np.mean([p["flat_scaled_abs"] for p in pairs])) if pairs else None,
         model_lower_error_count=sum(int(p["model_scaled_abs"] < p["flat_scaled_abs"]) for p in pairs),

@@ -246,6 +246,15 @@ def _forecast(frame, spec, model, start, end, round_trip):
         mean_observed=float(p[label].mean()),
     )
     if model == "logistic":
+        from sklearn.calibration import calibration_curve
+
+        reliability = {}
+        for name in ("base", "plus"):
+            observed, predicted = calibration_curve(
+                p.response.astype(int), p[name], n_bins=5, strategy="uniform", pos_label=1
+            )
+            reliability[name] = dict(observed=observed.tolist(), predicted=predicted.tolist())
+        result["reliability_nonempty_bins"] = reliability
         result.update(mean_probability=float(p.plus.mean()), calibrated=False)
     if not downside:
         result.update(mean_excess_less_assumed_cost=float(p[label].mean() - round_trip))
@@ -321,8 +330,8 @@ def evaluate(
     in contracts(). No inference is made about data provenance or external validity.
     A holdout is an exclusive boundary. This API cannot unseal 2022 onward.
     """
-    if model not in ("linear", "logistic"):
-        raise ValueError("model must be linear or logistic")
+    if model not in ("linear", "logistic", "both"):
+        raise ValueError("model must be linear, logistic or both")
     if not 2010 < first_test_year < holdout_year <= 2022:
         raise ValueError("invalid study window")
     if not np.isfinite(cost_bps) or not 0 <= cost_bps < 1e4:
@@ -344,9 +353,12 @@ def evaluate(
             )
             # Coverage is not an independent audit of market data.
             stats.pop("zero_audited_lookback")
-            forecast = _forecast(
-                frame, spec, model, first_test_year, end, 2 * cost_bps / 1e4
-            )
+            def predict(kind):
+                return _forecast(frame, spec, kind, first_test_year, end, 2 * cost_bps / 1e4)
+
+            forecast = predict("linear" if model == "both" else model)
+            if model == "both":
+                stats["event_diagnostic"] = predict("logistic")
             blockers = []
             if "p" not in stats:
                 blockers.append("slope inference unavailable")
