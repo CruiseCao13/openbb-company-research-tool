@@ -40,6 +40,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="show published research status (not a signal)")
+    review = commands.add_parser("review", help="compare offline assumptions, always NO_ACTION")
+    review.add_argument("--bundle", type=outside_checkout, required=True)
+    review.add_argument("--data", type=outside_checkout, required=True)
+    review.add_argument("--snapshot", type=outside_checkout)
+    review.add_argument("--output", type=outside_checkout, required=True)
+    valuation = commands.add_parser("valuation", help="unverified dated cash-flow research")
+    valuation.add_argument("--snapshot", type=outside_checkout, required=True)
+    valuation.add_argument("--drivers", type=outside_checkout, required=True)
+    valuation.add_argument("--output", type=outside_checkout, required=True)
     integrity = commands.add_parser("integrity", help="replay the historical panel follow-up")
     integrity.add_argument("--snapshot", type=outside_checkout, required=True)
     integrity.add_argument("--output", type=outside_checkout, required=True)
@@ -56,6 +65,24 @@ def main(argv=None):
     assess.add_argument("--review-risk", action="store_true", help="compare fixed risk reserve scenarios offline")
     run.add_argument("--verify", action="store_true", help="require exact published aggregates")
     args = parser.parse_args(argv)
+    if args.command in {"review", "valuation"}:
+        sources = ([args.drivers.parent, args.snapshot] if args.command == "valuation"
+                   else [args.bundle, args.data, args.snapshot])
+        if args.output.exists() or any(args.output.is_relative_to(p) for p in sources if p):
+            parser.error("use a fresh output directory outside the input directories")
+        if args.command == "valuation":
+            from research.valuation import evaluate as value
+            result = value(args.snapshot, args.drivers, args.output)
+            result["validation"] = "UNVERIFIED"
+        else:
+            from research.decision import review as compare_actions
+            result = compare_actions(args.bundle, args.data, args.snapshot)
+            args.output.mkdir(parents=True)
+        with (args.output / "record.json").open("x") as f:
+            json.dump(result, f, indent=2, allow_nan=False)
+        print(json.dumps({"action": "NO_ACTION", "execution_allowed": False,
+                          "status": result.get("validation", result.get("status"))}))
+        return 2 if result.get("status") == "BLOCKED" else 0
     if args.command == "integrity":
         from research.panel.integrity.run import run as audit_panel
         return audit_panel(args.snapshot, args.output)
