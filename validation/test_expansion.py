@@ -61,3 +61,34 @@ def test_damaged_manifest_rejected(tmp_path, monkeypatch):
     (tmp_path/"lock2015/result.json").write_text("{}")
     with pytest.raises(ValueError, match="manifest"):
         score.read_seals(tmp_path)
+
+
+def test_dispute_reversal_stays_in_audit(tmp_path, monkeypatch):
+    pytest.importorskip("research.decision.historical")
+    import audit
+    import json
+    for y in range(2015,2020):
+        directory = tmp_path / f"lock{y}"
+        directory.mkdir()
+        (directory/"exclusions.json").write_text("[]")
+    for name in ("market", "score", "audit"):
+        (tmp_path/name).mkdir()
+    dates = pd.bdate_range("2017-01-03", periods=21)
+    monkeypatch.setattr(audit, "session_index", lambda:dates)
+    monkeypatch.setattr(audit, "read_seals", lambda _: [{
+        "case":{"cik":"issuer", "observed_on":"2016-12-30", "as_of":"2017-01-03"},
+        "record":{"evidence":{"reference_return_days":2}}, "ticker":"example"}])
+    folder = tmp_path/"score"
+    (folder/"missing.json").write_text(json.dumps([
+        dict(cik="issuer",day="2016-12-30",end="2017-01-05")]))
+    pd.DataFrame(dict(day=dates[:3], ticker="example",close=[10.,10.,10.],
+                      reference_close=[10.,11.,10.],diff_bp=[None,1000.,909.09],
+                      dividend=0.,factor=False)).to_parquet(tmp_path/"market/bars.parquet")
+    pd.DataFrame(dict(cik="sample",origin="2016-12-30",day=dates,stock=0.,cash=0.,
+                      market=0.)).to_parquet(folder/"paths.parquet")
+    pd.DataFrame([dict(cik="sample",day="2016-12-30",action="sell",net=0.,cost=0.,
+                       market_weight=0.,stock_weight=0.)]).to_parquet(folder/"actions.parquet")
+    result = audit.audit(tmp_path,tmp_path/"audit")
+    assert result["disputes"]["disputed"] == 2
+    assert result["sessions"][0]["reconverged"] == 1
+    assert len(result["quarantined_sessions"]) == 2

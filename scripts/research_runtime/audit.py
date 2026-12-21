@@ -54,7 +54,7 @@ def audit(root, out):
                       from errors join held using(ticker)
                       where day>entry::date and day<=finish::date group by day order by day""").df()
         quality = db.sql("""select count(*) disputed, count(distinct ticker) symbols,
-            count(distinct day) days,countif(dividend>0) on_dividend_date, countif(factor) on_split_date,
+            count(distinct day) as session_count,countif(dividend>0) on_dividend_date, countif(factor) on_split_date,
             countif(before_i<>i-1 or i is null or before_i is null) nonconsecutive,
             countif(diff_bp>100) over_100bp from errors""").df()
     # Opening gaps use raw prices. The daily loss test includes the distribution.
