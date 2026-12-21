@@ -34,6 +34,25 @@ def quote_window(db, ticker, cfg, rate):
                        source=f"{ticker} {latest['source']} USD; cash reinvested on ex-date")
 
 
+def reconcile(db, ticker, quote):
+    """A rounded mirror can expose feed changes, never provide independence."""
+    if not quote:
+        return dict(status="MISSING")
+    observed = db.execute("""SELECT source, payload FROM prices
+        WHERE ticker=? AND entity_key=? ORDER BY seq DESC""", (ticker,quote["date"])).fetchall()
+    values = {}
+    import json
+    for record in observed:
+        p = json.loads(record["payload"])
+        values.setdefault(p["feed"],p)
+    check = dict(upstream="Yahoo", independent=False, date=quote["date"], feeds=list(values))
+    if "chart" not in values or "archive" not in values:
+        return dict(check,status="UNVERIFIED",reason="one_representation")
+    delta = abs(values["chart"]["close"]-values["archive"]["close"])
+    return dict(check,close_difference=delta,volume_equal=values["chart"]["volume"]==values["archive"]["volume"],
+                status="CONSISTENT" if delta<=.00005 else "LIMITED", limit_usd=.00005)
+
+
 def fiscal(db, ticker):
     reports = [r for r in rows(db,"financial_statements",ticker,1000,True)
                if r["published_at"] <= now()]
@@ -152,8 +171,13 @@ def analyze(db, ticker, cfg, benchmark, rate_row):
                                    source=rate_row["source"], convention="constant end-window yield proxy")
     annual, shares, quarter = fiscal(db,ticker)
     missing = []
+    agreement = reconcile(db,ticker,quote)
     if quote is None:
         missing.append("prices")
+    elif quote["volume"] is None:
+        missing.append("volume")
+    if agreement.get("status")=="LIMITED":
+        missing.append("price_rounding_discrepancy")
     if not risk.get("checks"):
         missing.append("aligned_risk")
     if quote and date.fromisoformat(quote["date"]) < date.fromisoformat(now()[:10])-timedelta(days=5):
@@ -197,7 +221,8 @@ def analyze(db, ticker, cfg, benchmark, rate_row):
         missing.append("new_filing_not_in_financials")
     return dict(ticker=ticker, company=cfg["companies"][ticker], industry=profile.get("industry"),
                 status="PARTIAL" if quote or event_rows or annual else "FAILED",data_quality="LIMITED",
-                missing=missing, provider_errors=errors, quote=quote, field_inputs=x, fiscal_period=base.get("period"),
+                missing=missing, provider_errors=errors, quote=quote, price_reconciliation=agreement,
+                field_inputs=x, fiscal_period=base.get("period"),
                 filed=base.get("filed"), accession=base.get("accession"), tags=base.get("tags"),
                 latest_quarter=quarter, share_record=shares, annual_changes=changes, risk=risk,
                 valuation=valuation_result, metrics=metrics, event_count=len(rows(db,"events",ticker,1000)),
@@ -226,6 +251,9 @@ def publish(db, cfg):
             x = snap["field_inputs"]
             if peers and x.get("revenue",0)>0 and x.get("shares",0)>0:
                 v["peer_ps_equivalent_per_share"] = median(peers.values())*x["revenue"]/x["shares"]
+                if v.get("market_cap_proxy") and len(peers)>=2:
+                    v["required_sales_at_peer_median"] = v["market_cap_proxy"]/median(peers.values())
+                    v["implied_sales_multiple"] = v["required_sales_at_peer_median"]/x["revenue"]
                 v["peer_limitation"] = "watchlist peers differ in growth, scale and fiscal dates"
             checks = {**snap["risk"].get("checks",{}), **{k:v[k] for k in ("wacc","dcf") if k in v}}
             basis = dict(quote=(snap["quote"] or {}).get("date"), fiscal_period=snap["fiscal_period"],

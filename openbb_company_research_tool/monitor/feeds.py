@@ -18,7 +18,7 @@ from .store import now, append, fingerprint
 
 
 def fetch(url, *, sec=False):
-    agent = "OpenBBCompanyResearchTool/4.4"
+    agent = "OpenBBCompanyResearchTool/4.5"
     if sec:
         agent = os.environ.get("SEC_USER_AGENT", "")
         if "@" not in agent:
@@ -153,15 +153,21 @@ def quotes(db, ticker, company):
     zone = ZoneInfo(chart["meta"]["exchangeTimezoneName"])
     def day(t):
         return datetime.fromtimestamp(t,zone).date().isoformat()
+    import exchange_calendars as xc
+    import pandas as pd
     today = datetime.now(zone).date().isoformat()
+    cal = xc.get_calendar("XNYS")
+    pending = cal.is_session(today) and pd.Timestamp.now(tz="UTC") < cal.session_close(today)+pd.Timedelta(minutes=30)
     count = 0
     for t, close, volume in zip(chart["timestamp"], values["close"], values["volume"], strict=True):
-        if not close or close <= 0:
+        if not close or close <= 0 or not math.isfinite(close):
             continue
         d = day(t)
         body = dict(close=close,volume=volume,basis="split_adjusted",currency="USD",feed="chart")
         # Keep the unfinished session out of the close-to-close series.
-        if d == today:
+        if d > today:
+            raise ValueError("future trading date")
+        if d == today and pending:
             body["provisional"] = True
             append(db, "prices", ticker, "provisional:"+d, body, "Yahoo delayed chart", event=d)
         else:

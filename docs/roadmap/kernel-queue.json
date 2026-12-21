@@ -92,15 +92,105 @@
     ]
   },
   {
+    "id": "dual-engine",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/monitor/test_dual.py",
+    "requires": [
+      "returns",
+      "extremes"
+    ]
+  },
+  {
+    "id": "sqlite",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/monitor/test_store.py",
+    "requires": [
+      "install"
+    ]
+  },
+  {
+    "id": "monitor",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/monitor/reference.py",
+    "requires": [
+      "sqlite",
+      "dual-engine"
+    ]
+  },
+  {
     "id": "mcp",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/monitor/test_mcp.py",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "decision-freeze",
+    "priority": 1,
+    "status": "VERIFIED",
+    "evidence": "validation/monitor/test_service.py",
+    "requires": [
+      "mcp"
+    ]
+  },
+  {
+    "id": "statement-freshness",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Reconcile missing latest filing dates, compare tags and annual amendments by accession. Keep incomplete USD fields separate from IFRS and ADR work.",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "multi-class",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Confirm class-specific share counts, ADR ratios, issuance changes and reporting currency before cross-company enterprise values.",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "events",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Add issuer IR feeds with an approved source list, classify event types and retain supporting and contrary evidence with time bounds. Do not infer causation.",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "source-recovery",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Audit delayed intraday close finalization, corporate action revisions, provider-specific cooldowns and the independent quote gap.",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "forward-controls",
+    "priority": 1,
+    "status": "READY",
+    "objective": "Test incomplete settlement windows, selected benchmark exclusions and cash controls. Keep the live ledger unseeded.",
+    "requires": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "remote-transport",
     "priority": 2,
     "status": "READY",
-    "objective": "Evaluate a read-only bounded MCP adapter only after the verification contracts stabilize. No user paths, code evaluation, credentials or network access.",
+    "objective": "Design an authenticated, scoped transport with access controls tested locally. No public binding or credentials in source.",
     "requires": [
-      "provenance",
-      "valuation",
-      "distribution",
-      "action-ledger"
+      "mcp",
+      "provenance"
     ]
   }
 ]

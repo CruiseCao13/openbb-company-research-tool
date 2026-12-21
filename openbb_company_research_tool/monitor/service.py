@@ -113,7 +113,7 @@ class Research:
         """List known data gaps, provider errors and limitations."""
         snap = self.get_company_snapshot(ticker)
         return {k:snap.get(k) for k in ("ticker","snapshot_id","data_quality","missing",
-                                        "provider_errors","limitations","status")}
+                                        "price_reconciliation","provider_errors","limitations","status")}
 
     def get_research_history(self, ticker: str, limit: int = 3) -> dict[str, Any]:
         """Read prior snapshots, newest first, capped at ten revisions."""

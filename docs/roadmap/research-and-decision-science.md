@@ -6,10 +6,12 @@ Use [the ordered queue](kernel-queue.json) as the current backlog. Resolve a rep
 | --- | --- | --- |
 | P0 | [Inventory and dependency audit](../architecture/kernel-audit.md), offline boundaries, canonical definitions, installable package | Reproduction of the old defect, clean imports without private data, wheel run outside the repository, edge cases and definition checks |
 | P1 | [Financial Return & Risk Verification](../architecture/return-risk.md), then valuation and provenance | Input checks, numerical diagnostics, Python/CLI parity and independent recalculation. Retain missing or invalid observations as explicit failures. |
-| P2 | Read-only MCP, probability and conditional Kelly calculations, constrained portfolio mathematics | Bounded tools and inputs, documented probability origin, independently verified assumptions, convergence and infeasibility reporting |
+| P2 | Authenticated remote MCP, probability and conditional Kelly calculations, constrained portfolio mathematics | Bounded tools and inputs, documented probability origin, independently verified assumptions, convergence and infeasibility reporting |
 | P3 | REST clients, measured performance and downstream evaluation | Documented use cases, accuracy, reproducibility, benchmark and resource budget |
 
 Keep the earlier experiments for replay. Freeze autonomous prediction, action selection, signal generation, mass collection without a calculation requirement, paper execution, broker access, AI reports, PDF and UI expansion. Reuse scientific libraries after reviewing definitions, license, version, alternatives and reproducibility. The external caller owns any interpretation or investment judgment.
+
+The approved [monitor integration](../architecture/research-monitor.md) adds local stdio MCP, configured company observations, SQLite history and an opt-in external judgment ledger. Prioritize missing disclosures, share classes and event evidence before expansion. Its acquisition daemon and developer recovery scheduler have separate roles. The latter may restart an interrupted process when monitoring is enabled. Preserve intentional stops.
 
 ## Local recovery
 

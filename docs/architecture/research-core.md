@@ -6,7 +6,8 @@ The installed Python API and JSON CLI share one implementation. All computations
 flowchart TD
     A[Python API] --> C[Validation and calculation interface]
     B[JSON CLI] --> C
-    F[Future read-only MCP and REST adapters] -.-> C
+    S[Optional local MCP and SQLite monitor] --> C
+    F[Future remote MCP and REST] -.-> C
     D[Caller or optional data provider] --> E[Normalized observations and provenance]
     E --> C
     C --> H[Python financial mathematics]
@@ -28,6 +29,8 @@ flowchart TD
 Preserve `research/finance.py`, `scripts/research_math.py` and `research/decision_gate.py` as adapters. Keep ledger, policy and eligibility checks on historical paths. The compact wheel excludes experimental datasets and replay packages. Its public import is `openbb_company_research_tool`. The bundled `research` namespace remains a compatibility risk when a different distribution already owns that name, so use an isolated environment.
 
 A first-party adapter may retrieve data only on an explicit request. Record instrument identity, point-in-time availability, unit, currency, upstream, transformations and digest before claiming independent verification. Two connectors to one feed count as one source. Never grant a future MCP client unrestricted paths, shell commands, network requests or credentials.
+
+The [optional monitor](research-monitor.md) uses the Python SDK over stdio. It can read snapshots without a provider request. The operator may expose one separate append-only judgment tool. Data acquisition is owned by a scheduled process outside the MCP server. The FinanceToolkit adapter is optional and cannot change a registered kernel definition.
 
 See the [pre-change audit](kernel-audit.md), [active roadmap](../roadmap/research-and-decision-science.md) and [independent import guards](../../validation/test_kernel_imports.py).
 

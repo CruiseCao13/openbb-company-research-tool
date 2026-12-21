@@ -36,6 +36,10 @@ def round_once(db, cfg, archive=None, services=None):
     before = store.summary(db)["counts"]
     with db:
         for ticker, meta in cfg["companies"].items():
+            prior = next((r for r in store.rows(db,"companies",ticker,5)
+                          if r["entity_key"]=="issuer"),None)
+            if prior and prior["payload"]["cik"] != meta["cik"]:
+                raise ValueError("issuer changed, use a new isolated database")
             store.append(db, "companies", ticker, "issuer", meta, "configured", quality="UNVERIFIED")
     errors = capture.ingest(db,archive,cfg) if archive else {}
     refresh = feeds.refresh(db,cfg,services if services is not None else cfg["minutes"])

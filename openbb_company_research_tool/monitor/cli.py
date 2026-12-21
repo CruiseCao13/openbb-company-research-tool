@@ -1,6 +1,5 @@
 """The existing console scripts and Python API share Research and one database."""
 import argparse
-from contextlib import closing
 from importlib.metadata import version
 import json
 import os
@@ -13,7 +12,6 @@ from .service import Research, serve
 COMMANDS = {"analyze":"get_company_snapshot", "snapshot":"get_company_snapshot", "events":"get_company_events",
             "risk":"get_risk_analysis", "valuation":"get_valuation", "verify":"get_verification",
             "quality":"get_data_quality","financials":"get_financial_statements","market":"get_market_data"}
-ALL = set(COMMANDS) | {"monitor","doctor","mcp","compare","companies"}
 
 
 def main(args):
@@ -70,7 +68,8 @@ def main(args):
         if not machine and opts.command=="analyze" and result.get("quote"):
             q,v = result["quote"],result["valuation"]
             print(f"{result['ticker']}  {result['company']['name']}   {result['status']} · {result['data_quality']}")
-            print(f"{q['date']}   USD {q['close']:,.2f}   EOD   {q['volume'] or 0:,} shares")
+            volume = "n/a" if q["volume"] is None else f"{q['volume']:,}"
+            print(f"{q['date']}   USD {q['close']:,.2f}   EOD   {volume} shares")
             print(f"Fiscal period   {result['fiscal_period']}     Method   {v.get('method',v.get('reason'))}")
             for key in ("revenue","income","fcf","market_cap","enterprise_value"):
                 value=result["field_inputs"].get(key)
