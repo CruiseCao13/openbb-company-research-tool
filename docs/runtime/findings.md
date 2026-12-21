@@ -66,3 +66,22 @@ Strict admission remains zero. A current ticker universe, selected managers,
 unobserved amendments, quote provenance and unavailable exit settlements limit
 every comparison. No protocol change, trading authority or performance claim.
 NO_ACTION.
+
+## Engineering checks
+
+Run from the topic checkout with the isolated environment on PATH and the
+reviewed kernel in the integration sibling. Local checks on this release
+included the following commands.
+
+    PYTHONPATH=../integration:scripts/research_runtime python -P -m pytest -q validation/test_expansion.py validation/test_worker.py validation/test_runtime.py validation/test_risk.py validation/test_decision.py tests/test_finance.py ../integration/validation/test_review_risk.py
+    python -m pytest -q validation/test_rebuild_case.py validation/test_decision.py validation/test_worker.py validation/test_runtime.py
+    cargo fmt --manifest-path research-rs/Cargo.toml --all -- --check
+    cargo test --offline --locked -j 2 --manifest-path research-rs/Cargo.toml
+
+The two overlapping Python selections passed 45 and 19 tests respectively.
+The Rust suite passed 210 tests. Local early failures included a reserved SQL
+alias, a test expectation with an incorrect two-date average and an unpinned
+kernel import. The incident test covers both a missing time feed and a notice
+inside a window. State tests exercise restart, backoff, concurrency and
+rejection of changed evidence. Raw filings, private positions and issuer
+outcomes are excluded from public CI.

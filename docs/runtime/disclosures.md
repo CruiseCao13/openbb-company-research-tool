@@ -41,3 +41,22 @@ day, distinguishing results disclosures under Item 2.02 and listing notices
 under 3.01. Use filing dates only for post-score diagnostics. Filing dates
 are not the time of a public announcement. The tests cannot identify causation.
 No changes to any frozen forecasts, decisions or holding-period returns.
+
+## Observations
+
+All 30,609 driver records matched a unique master accession and filing date.
+The 4,785 distinct amendment and CIK pairs in the driver population were also
+in the first mirror. Neither result verifies the completeness of as-released
+data. All 53 original acceptance timestamps remain unresolved by this check.
+The most recent manager accession preceded formation for each sealed record.
+
+Two earlier Form 25-NSE filings matched two CIKs across four formation windows.
+Neither notice was filed during the holding period. The affected class and
+settlement remain unknown. In the wider candidate set 33 filings matched 28
+issuers over 2014–20. See filing-coverage.json for filing and role counts.
+
+Five of the nine worst loss days had a nearby 8-K in the master index, covering
+six accessions. Only two had matching detail records. Both identified Item 2.02.
+The four missing lists cannot be classified as non-events. One of these two
+identified windows had an opening gap alone beyond the contribution threshold.
+Retain every case for review. No independent certification was established.

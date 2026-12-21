@@ -18,7 +18,8 @@ Use a linked checkout named core, with sibling directories integration
 (detached at the reviewed base in docs/runtime/origin-lock.json), research-env
 (Python 3.13, requirements-review.txt, Rscript on PATH or alongside python),
 data/raw (relative keys in sources.json and the original ff5_daily.json capture
-receipt), data/derived and state. Do not put private files under Git.
+receipt), data/derived and state. The later filing checks also require
+the two separate index captures described in docs/runtime/disclosures.md. Do not put private files under Git.
 The database, derived tables, quarantines, logs and interrupted work remain
 local. Keep the source archive and matching factor capture together. A later
 vendor release requires a separate review and new origin seals.

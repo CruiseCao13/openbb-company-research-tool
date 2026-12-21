@@ -1,0 +1,228 @@
+{
+  "filing_index": {
+    "by_form": [
+      {
+        "form": "10-K",
+        "records": 23917,
+        "accessions": 23020,
+        "entities": 10534
+      },
+      {
+        "form": "10-K/A",
+        "records": 11222,
+        "accessions": 10963,
+        "entities": 5995
+      },
+      {
+        "form": "13F-HR",
+        "records": 200203,
+        "accessions": 200203,
+        "entities": 8954
+      },
+      {
+        "form": "13F-HR/A",
+        "records": 13364,
+        "accessions": 13364,
+        "entities": 3846
+      },
+      {
+        "form": "15-12B",
+        "records": 2977,
+        "accessions": 2929,
+        "entities": 2675
+      },
+      {
+        "form": "15-12G",
+        "records": 3650,
+        "accessions": 3648,
+        "entities": 3477
+      },
+      {
+        "form": "15-15D",
+        "records": 5367,
+        "accessions": 2218,
+        "entities": 4394
+      },
+      {
+        "form": "25",
+        "records": 1090,
+        "accessions": 1034,
+        "entities": 1003
+      },
+      {
+        "form": "25-NSE",
+        "records": 7709,
+        "accessions": 7407,
+        "entities": 5167
+      },
+      {
+        "form": "25-NSE/A",
+        "records": 153,
+        "accessions": 136,
+        "entities": 131
+      },
+      {
+        "form": "25/A",
+        "records": 10,
+        "accessions": 10,
+        "entities": 9
+      },
+      {
+        "form": "8-K",
+        "records": 675072,
+        "accessions": 658791,
+        "entities": 17452
+      },
+      {
+        "form": "8-K/A",
+        "records": 23508,
+        "accessions": 23288,
+        "entities": 8536
+      }
+    ],
+    "authenticated_settlements": 0,
+    "independent_market_sources": 0
+  },
+  "master": {
+    "forms": [
+      {
+        "form": "10-K",
+        "records": 93374,
+        "accessions": 90037,
+        "quarter_count": 48
+      },
+      {
+        "form": "10-K/A",
+        "records": 16741,
+        "accessions": 16323,
+        "quarter_count": 48
+      },
+      {
+        "form": "13F-HR",
+        "records": 203457,
+        "accessions": 203457,
+        "quarter_count": 48
+      },
+      {
+        "form": "13F-HR/A",
+        "records": 13861,
+        "accessions": 13861,
+        "quarter_count": 48
+      },
+      {
+        "form": "15-12B",
+        "records": 3072,
+        "accessions": 3021,
+        "quarter_count": 48
+      },
+      {
+        "form": "15-12G",
+        "records": 3672,
+        "accessions": 3669,
+        "quarter_count": 48
+      },
+      {
+        "form": "15-15D",
+        "records": 5427,
+        "accessions": 2266,
+        "quarter_count": 48
+      },
+      {
+        "form": "25",
+        "records": 1250,
+        "accessions": 1193,
+        "quarter_count": 48
+      },
+      {
+        "form": "25-NSE",
+        "records": 17858,
+        "accessions": 8929,
+        "quarter_count": 48
+      },
+      {
+        "form": "25-NSE/A",
+        "records": 324,
+        "accessions": 162,
+        "quarter_count": 44
+      },
+      {
+        "form": "25/A",
+        "records": 13,
+        "accessions": 13,
+        "quarter_count": 9
+      },
+      {
+        "form": "8-K",
+        "records": 891231,
+        "accessions": 867821,
+        "quarter_count": 48
+      },
+      {
+        "form": "8-K/A",
+        "records": 28627,
+        "accessions": 28291,
+        "quarter_count": 48
+      }
+    ],
+    "authenticated_prices": 0,
+    "authenticated_settlements": 0
+  },
+  "filing_review": {
+    "clocks": {
+      "drivers": 30609,
+      "master_unmatched": 0,
+      "master_ambiguous": 0,
+      "master_date_mismatch": 0,
+      "detail_unmatched": 30609,
+      "detail_ambiguous": 0,
+      "detail_period_mismatch": 0,
+      "detail_availability_flags": 0
+    },
+    "amendments": {
+      "matched_population_amendments": 4785,
+      "absent_in_first_mirror": 0
+    },
+    "screening": {
+      "annual_amendment_watch": 0
+    },
+    "sealed": {
+      "origins": 53,
+      "master_date_flags": 0,
+      "detail_timing_unresolved": 53,
+      "amendment": 0,
+      "notices": 4,
+      "missing_prior_manager_filing": 0
+    },
+    "notices": {
+      "filing_count": 33,
+      "candidate_ciks": 28
+    },
+    "news": {
+      "worst_days": 9,
+      "nearby_filing": 2,
+      "nearby_results_item": 2,
+      "nearby_listing_item": 0,
+      "opening_and_results": 1
+    },
+    "execution_allowed": false,
+    "action": "NO_ACTION",
+    "authenticated_settlements": 0
+  },
+  "incidents": {
+    "events": {
+      "affected_windows": 5,
+      "nearby_accessions": 6,
+      "missing_detail": 4,
+      "results_item_windows": 2
+    },
+    "notices": {
+      "flagged_windows": 4,
+      "issuers": 2,
+      "distinct_notices": 2,
+      "within_window": 0,
+      "prior_to_window": 2
+    },
+    "identified_settlements": 0,
+    "action": "NO_ACTION"
+  }
+}

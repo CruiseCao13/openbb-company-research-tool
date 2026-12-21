@@ -1,5 +1,5 @@
 {
-  "policy": "bounded-research-runtime-v1",
+  "policy": "private-research-queue-v2",
   "action": "NO_ACTION",
   "tasks": [
     {
@@ -20,19 +20,19 @@
       "depends_on": [
         "DATA-001"
       ],
-      "scope": "Run existing valuation and conditional review with real inputs, preserve negative results"
+      "scope": "Replay of the original private longitudinal study only"
     },
     {
       "id": "MATH-001",
-      "status": "BLOCKED",
-      "scope": "Independent local R validation",
-      "unblock": "Rscript executable and recorded environment; existing GitHub R checks do not prove local validation"
+      "status": "VERIFIED",
+      "scope": "Base R 4.6.2 checks of cash, valuation, daily risk, drifting books, Brier arithmetic and selection returns",
+      "evidence": "retrospective.json and selection.json"
     },
     {
       "id": "P0-001",
       "status": "BLOCKED",
       "scope": "Independent dated security identity, corporate actions and terminal settlements",
-      "unblock": "Licensed independent source export and settlement records; shared Yahoo endpoints are not independent"
+      "unblock": "Independent instrument histories, documented price lineage, distributions, share factors and terminal payment records"
     },
     {
       "id": "REBUILD-001",
@@ -43,15 +43,87 @@
     },
     {
       "id": "REBUILD-002",
-      "status": "BLOCKED",
-      "scope": "Reconstruct dated market and corporate-action histories for complete decision chain",
-      "unblock": "Authorized usable data export with identity, adjustments and provenance; SEC403, Yahoo429 and Stooq challenge not retried automatically"
+      "status": "IMPLEMENTED",
+      "scope": "Separate data release with provisional joins and explicit disagreement exclusions",
+      "evidence": "quality.json and filing-coverage.json"
     },
     {
       "id": "SYNC-001",
+      "status": "VERIFIED",
+      "scope": "Read-only decision and risk kernel at cda18ec, separate formation seals and unmodified prospective register",
+      "evidence": "origin-lock.json"
+    },
+    {
+      "id": "LOCAL-002",
+      "status": "VERIFIED",
+      "scope": "Drain ready work in sequence with a shared lock, bounded recovery, private receipts and no duplicate calculations",
+      "evidence": "validation/test_worker.py"
+    },
+    {
+      "id": "CHAIN-002",
+      "status": "VERIFIED",
+      "scope": "Retrospective accounting for 50 provisional outcomes across 14 issuers and 300 hypothetical books. Three conflicts retained. Zero strict admissions.",
+      "evidence": "retrospective.json"
+    },
+    {
+      "id": "CASH-002",
+      "status": "VERIFIED",
+      "scope": "1679 observed target pairs. The positive pooled difference reversed under issuer weighting.",
+      "evidence": "findings.md"
+    },
+    {
+      "id": "SIGNAL-001",
+      "status": "FAILED",
+      "scope": "No incremental signal cleared the four-comparison Holm screen. The small date sample limits inference.",
+      "evidence": "retrospective.json"
+    },
+    {
+      "id": "SELECTION-001",
+      "status": "VERIFIED",
+      "scope": "1024 stock paths independently reconciled. The selected group had lower returns on common dates.",
+      "evidence": "selection.json"
+    },
+    {
+      "id": "CLOCK-001",
       "status": "BLOCKED",
-      "scope": "Review changed remote decision/risk contracts at cda18ec before advancing pinned runtime base",
-      "evidence": "No overlap with local sample model/runtime paths; no auto merge; isolated diagnostic commit remains reviewable"
+      "scope": "Original acceptance time and historical feed validation. Master dates match 30609 filings, but the item index supplies no corroborating original timestamp.",
+      "evidence": "filing-coverage.json"
+    },
+    {
+      "id": "EXIT-001",
+      "status": "BLOCKED",
+      "scope": "Two prior Form 25-NSE notices affect four sealed windows. Neither the instrument nor consideration is established.",
+      "evidence": "filing-coverage.json"
+    },
+    {
+      "id": "LIVE-001",
+      "status": "BLOCKED",
+      "scope": "Independent market evidence, frozen prospective validation, loss capacity and risk review remain unresolved. NO_ACTION."
+    }
+  ],
+  "scientifically_validated": false,
+  "checkpoint": "worker.py --status",
+  "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
+  "next_work": [
+    {
+      "id": "P0-ISSUE",
+      "scope": "Resolve both notices against primary documents, exchange, class, identifier and effective dates without inferring a common-share delisting. Retain unresolved cases."
+    },
+    {
+      "id": "P0-CONFLICT",
+      "scope": "Check the two-day August 2017 discrepancies against a third documented upstream. Retain exclusions and preserve the earlier seals."
+    },
+    {
+      "id": "P0-ITEMS",
+      "scope": "Identify the four missing 8-K item lists and official release times. Reconcile historical event exposure without touching the prospective WHR protocol."
+    },
+    {
+      "id": "P0-COVERAGE",
+      "scope": "For 987 unavailable joint forecasts or valuations, quantify missing original tags versus economically inadmissible inputs. Verify candidate XBRL substitutions against primary filings and withhold unproven equivalents."
+    },
+    {
+      "id": "P1-EXTEND",
+      "scope": "Register a separate enlarged cohort only after issuer and corporate action checks. Keep the unpriced controls outside the six-action study."
     }
   ]
 }

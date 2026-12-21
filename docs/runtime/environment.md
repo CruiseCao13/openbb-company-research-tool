@@ -1,5 +1,10 @@
 # Local bootstrap, 2026-12-21
 
+This is the initial environment record. The second release now uses a
+separate worktree at cda18ec, a private R 4.6.2 framework and the queue
+in scripts/research_runtime/README.md. The original bundle is still missing.
+See findings.md, selection.md and disclosures.md for the separate replication.
+
 The initial local checkout was at 83e2a42. The research branch had moved ahead. Use a separate linked worktree based
 on PR #8 head ff54d578c9b40be32d63fe2c7448ad110e9ac1a0. Main was d9276ff.
 No existing working files, other branches or historical results were replaced.
