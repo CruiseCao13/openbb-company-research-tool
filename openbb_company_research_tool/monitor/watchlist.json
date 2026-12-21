@@ -90,7 +90,9 @@
     "quotes": 30,
     "news": 60,
     "filings": 60,
-    "macro": 240
+    "macro": 240,
+    "facts": 360,
+    "policy": 60
   },
   "periods": 252,
   "confidence": 0.95
