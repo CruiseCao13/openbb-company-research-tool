@@ -102,7 +102,7 @@ def main(argv=None):
         if source and args.output.is_relative_to(source):
             parser.error("output must not be inside an evidence input directory")
     if args.command == "assess":
-        from research.core.decision import evaluate
+        from research.legacy.replay import evaluate
         result = evaluate(args.snapshot, args.external, args.output, review_risk=args.review_risk)
         print(json.dumps({"asof": result["asof"], "action": result["action"],
                           "execution_allowed": False, "diagnostic": result["activity_diagnostic"],

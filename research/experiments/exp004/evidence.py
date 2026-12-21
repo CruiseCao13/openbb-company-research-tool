@@ -10,6 +10,8 @@ import pandas as pd
 import numpy as np
 import openpyxl
 
+from research.legacy.activity import CUSIP
+
 SOURCE = Path(__file__).with_name("sources.json")
 SERIES = {
     "DGS10": "rates",
@@ -19,7 +21,6 @@ SERIES = {
     "BAA10Y": "credit_spread",
     "WALCL": "central_bank_assets",
 }
-CUSIP = {"MSFT": "594918104", "AAPL": "037833100", "NVDA": "67066G104"}
 
 
 def verify(folder, fetch=False):

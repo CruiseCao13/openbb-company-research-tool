@@ -2,21 +2,10 @@
 
 import numpy as np
 from research.finance import dcf, wacc
+from research.core.finance import bridge
 from scipy.stats import norm, spearmanr, triang
 
 from .vintages import METRICS, SHARES
-
-
-def bridge(ev, liquid, debt, shares):
-    if (
-        not np.isfinite([liquid, debt, shares]).all()
-        or min(liquid, debt) < 0
-        or shares <= 0
-        or not np.isfinite(ev).all()
-    ):
-        raise ValueError("invalid capital structure")
-    equity = ev + liquid - debt
-    return equity, equity / shares
 
 
 def value(rows, root):

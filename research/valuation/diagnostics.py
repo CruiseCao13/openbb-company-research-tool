@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from research.core.finance import dcf
-from research.experiments.exp003.valuation import bridge
+from research.core.finance import bridge
 
 from .model import KEY, STOP
 from .pricing import PATHS, TERMINAL

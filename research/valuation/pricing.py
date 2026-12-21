@@ -5,7 +5,7 @@ from scipy.stats import linregress
 
 from research.core.business import implied_growth
 from research.core.finance import dcf, wacc
-from research.experiments.exp003.valuation import bridge
+from research.core.finance import bridge
 
 SEED = 7401
 DRAWS = 4096

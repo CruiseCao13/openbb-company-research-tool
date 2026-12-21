@@ -22,9 +22,8 @@ from calendar_validation import audit_sessions
 from history_contract import provider_number
 from research.decision_gate import assess_snapshot
 
-START, END = "2020-01-01", "2024-12-31"
-ASOF = datetime(2024, 12, 31, 23, 59, 59, tzinfo=ZoneInfo("America/New_York"))
-COMPANIES = {"AAPL": "0000320193", "MSFT": "0000789019", "NVDA": "0001045810"}
+from research.legacy.business import START, END, ASOF, COMPANIES, filings_before
+
 FIELDS = {"open": "Open", "high": "High", "low": "Low", "close": "Close",
           "volume": "Volume", "adjusted_close": "Adj Close",
           "dividend": "Dividends", "split_ratio": "Stock Splits"}
@@ -107,25 +106,6 @@ def check_sdk(rows, sdk):
     # SDK may round floating-point dividend/price fields; no claim of independent vendor.
     matched = all(v <= (1 if k == "volume" else 0.005) for k, v in differences.items())
     return {"matched": matched, "max_abs_difference": differences, "same_upstream": True}
-
-
-def filings_before(submissions, cik):
-    if str(submissions["cik"]).zfill(10) != cik:
-        raise ValueError("SEC CIK mismatch")
-    recent = submissions["filings"]["recent"]
-    available = {}
-    for i, accession in enumerate(recent["accessionNumber"]):
-        try:
-            accepted = datetime.fromisoformat(recent["acceptanceDateTime"][i].replace("Z", "+00:00"))
-        except (ValueError, TypeError):
-            continue
-        if accepted.tzinfo is None or accepted > ASOF or recent["filingDate"][i] > END:
-            continue
-        form = recent["form"][i]
-        if form in ("10-K", "10-Q", "10-K/A", "10-Q/A"):
-            available[accession] = {"available_at": accepted.isoformat(), "filing_date": recent["filingDate"][i],
-                                    "form": form, "document": recent["primaryDocument"][i]}
-    return available
 
 
 def point_in_time_facts(facts, available, cik):
