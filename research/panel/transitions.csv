@@ -1,0 +1,11 @@
+ticker,panel_cik,event_date,listed_cik_after,status,source_url,secondary_url
+CB,0000020171,2016-01-14,0000896159,predecessor_cik,https://www.sec.gov/Archives/edgar/data/896159/000119312516430900/d113231d8k.htm,
+PRGO,0000820096,2013-12-18,0001585364,predecessor_cik,https://www.sec.gov/Archives/edgar/data/1585364/000119312513478663/d635467dex991.htm,
+MDT,0000064670,2015-01-26,0001613103,predecessor_cik,https://www.sec.gov/Archives/edgar/data/1613103/000119312515020681/d859999dex991.htm,
+CI,0000701221,2018-12-20,0001739940,predecessor_cik,https://www.sec.gov/Archives/edgar/data/701221/000114036118045478/ex99_1.htm,https://www.sec.gov/Archives/edgar/data/1739940/000173994021000007/ci-20201231.htm
+MYL,0000069499,2015-02-27,0001623613,predecessor_cik,https://www.sec.gov/Archives/edgar/data/69499/000119312515068777/d882093dex991.htm,
+FTI,0001135152,2017-01-16,0001681459,predecessor_cik,https://www.sec.gov/Archives/edgar/data/1681459/000168145919000011/technipfmc20181231-10k.htm,
+XRX,0000108772,2019-07-31,0001770450,predecessor_cik,https://www.sec.gov/Archives/edgar/data/1770450/000177045020000012/xrx-123119x10xk.htm,
+UA,0001336917,2016-12-07,0001336917,class_switch,https://www.sec.gov/Archives/edgar/data/1336917/000133691716000116/november282016form8-k.htm,https://www.sec.gov/Archives/edgar/data/1336917/000133691717000017/ua-20161231x10k.htm
+CCI,0001051470,2014-12-15,0001051470,same_cik_old_cusip,https://www.sec.gov/Archives/edgar/data/1051470/000095015714001382/s-8pos.htm,https://www.sec.gov/Archives/edgar/data/887509/000119312515301996/d94835dnpx.htm
+XRAY,0000818479,2016-02-29,0000818479,same_cik_old_cusip,https://www.sec.gov/Archives/edgar/data/818479/000081847917000007/dentsplysirona201610-k.htm,https://www.sec.gov/Archives/edgar/data/894024/000120677416007095/dgf_811-7055.htm

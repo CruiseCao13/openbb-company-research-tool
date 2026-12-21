@@ -107,3 +107,13 @@ Compare the two highest scored, half size, market and cash using training
 residual percentiles for uncertainty, no replacement of missing outcomes,
 and a constant 20 bp round-trip illustration per unit risky investment.
 All comparisons here are historical. No actionable forecast.
+
+## Identity audit, before issuer statistics
+
+Use the SEC documents in transitions.csv exclusively for retrospective
+data-quality exclusions. Censor labels crossing an identified merger or
+share-class break. Quarantine old issuer or class from effective date.
+For same-CIK CCI and XRAY require a subsequent quarter mark with a changed
+class identifier before re-entry. Merger dates are conservative boundaries,
+not asserted CUSIP change timestamps. Some supporting filings were later,
+so this cleaning is retrospective and cannot be a live signal.

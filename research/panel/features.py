@@ -1,7 +1,26 @@
 """Retrospective monthly observations. Keep eligibility separate from outcome availability."""
 
+from pathlib import Path
 import numpy as np
 import pandas as pd
+
+
+def quarantine(frame):
+    """Ex post quality exclusions only. No returns across identified discontinuities."""
+    x = frame.copy()
+    x["transition"] = pd.NaT
+    changes = pd.read_csv(Path(__file__).with_name("transitions.csv"), dtype=str)
+    for row in changes.itertuples():
+        hit = x.ticker.eq(row.ticker) & x.cik.eq(row.panel_cik)
+        date = pd.Timestamp(row.event_date)
+        x.loc[hit, "transition"] = date
+        block = hit & x.day.ge(date)
+        if row.status == "same_cik_old_cusip":
+            # Admit only a newly reported class identifier with a post-event mark.
+            before = x.loc[hit & x.mark.lt(date), "cusip"].dropna()
+            block &= x.mark.lt(date) | x.cusip.isin(before)
+        x.loc[block & x.stage.eq("eligible"), "stage"] = "issuer_transition"
+    return x
 
 
 def eligible(db):
@@ -48,7 +67,7 @@ def eligible(db):
     x.loc[ambiguous[ambiguous].index, "stage"] = "multiple_classes"
     if (x.available_after[mask] >= x.day[mask]).any():
         raise ValueError("future document")
-    return x
+    return quarantine(x)
 
 
 def market(db):
@@ -138,6 +157,19 @@ def features(db):
     x = all_rows.loc[all_rows.stage.eq("eligible")].merge(
         market(db), how="left", on=["security_id", "day"], validate="one_to_one"
     )
+    for h in [1, 12]:
+        # Last trading day is often earlier than calendar month end.
+        dates = (
+            db.sql("select max(day) as day from calendar group by year(day),month(day)")
+            .df()
+            .day
+        )
+        actual = (x.day.dt.to_period("M") + h).map(
+            pd.Series(dates.to_numpy(), index=dates.dt.to_period("M"))
+        )
+        cross = x.day.lt(x.transition) & actual.ge(x.transition)
+        x.loc[cross, f"r{h}"] = np.nan
+    x.loc[x.r1.isna(), "loss"] = np.nan
     x = attach_value(db, x)
     x["size"] = np.log(x.assets)
     x["fcf"] = x.fcf_proxy / x.assets
