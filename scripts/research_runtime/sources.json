@@ -1,0 +1,62 @@
+{
+  "edgar_xbrl_companyfacts/Facts_UsGaap.parquet": {
+    "url": "https://huggingface.co/datasets/DenyTranDFW/edgar_xbrl_companyfacts/resolve/e4088db1b10363c29719508935991a851587d17c/Facts_UsGaap.parquet",
+    "sha256": "a6ab4fef2aaddaa6c9324dadccf80f057e2fcae0d80bdaadf4ed1f2483faed81",
+    "bytes": 1498113812
+  },
+  "sec-13f-holdings/holdings.csv": {
+    "url": "https://huggingface.co/datasets/eagle0504/sec-13f-holdings/resolve/52bae99cec9f182451105e64def359215e4067ce/holdings.csv",
+    "sha256": "dec8e0c502e60f054b0511d41943ff9aa7d3cc932e932698af1196c99c00bc9e",
+    "bytes": 37527830
+  },
+  "sec-13f-holdings/quarters.csv": {
+    "url": "https://huggingface.co/datasets/eagle0504/sec-13f-holdings/resolve/52bae99cec9f182451105e64def359215e4067ce/quarters.csv",
+    "sha256": "a6134f8b2945a974ab11840548313fdc8253d56911b7e6e8f9bf53d7ecd39cea",
+    "bytes": 76967
+  },
+  "yahoo-finance-data/daily_treasury_yield.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/daily_treasury_yield.parquet",
+    "sha256": "60f185882ffd91ed049bfef325707404896ea4d73a33dc8b95f726c150ec6ae5",
+    "bytes": 151708
+  },
+  "yahoo-finance-data/stock_dividend_events.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/stock_dividend_events.parquet",
+    "sha256": "fe797ba29b0cd4cb04de97e454522016de1414d0ad7e9944eade8bc41d8312b9",
+    "bytes": 747597
+  },
+  "yahoo-finance-data/stock_prices.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/stock_prices.parquet",
+    "sha256": "7354781d57f4762a8cbcb0a2efa3a417e1470b3c5eee489276610e3db6997875",
+    "bytes": 480134927
+  },
+  "yahoo-finance-data/stock_sec_filing.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/stock_sec_filing.parquet",
+    "sha256": "2bf24992943c6678db5fecef24e59e902895562bb0425247bc0ea26f256b8bdf",
+    "bytes": 93737415
+  },
+  "yahoo-finance-data/stock_split_events.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/stock_split_events.parquet",
+    "sha256": "b94ba18ff77eaf05fee0bdecb402ca9dfafa82f3c2fd546c3f54fce1d7897ff1",
+    "bytes": 71052
+  },
+  "ff5_daily.zip": {
+    "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+    "sha256": "29ab4cd571e8bf181e2ec4146223f086bd335a74c42890bfdef51b966fa7e69e",
+    "bytes": 150745
+  },
+  "iex.csv": {
+    "url": "https://raw.githubusercontent.com/plotly/datasets/master/all_stocks_5yr.csv",
+    "sha256": "6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf",
+    "bytes": 29580549
+  },
+  "yahoo-finance-data/stock_profile.parquet": {
+    "url": "https://huggingface.co/datasets/bwzheng2010/yahoo-finance-data/resolve/4f9078cf20fcbec475d9f8d7be1e9a226fce4f4e/data/US/stock_profile.parquet",
+    "sha256": "34d4250c6167d8a35d0cb9305407f0c81f2ba04af2f40caa44222c432ba19818",
+    "bytes": 2663588
+  },
+  "edgar_xbrl_companyfacts/EntityCommonStockSharesOutstanding.parquet": {
+    "url": "https://huggingface.co/datasets/DenyTranDFW/edgar_xbrl_companyfacts/resolve/e4088db1b10363c29719508935991a851587d17c/EntityCommonStockSharesOutstanding.parquet",
+    "sha256": "667ca18bcb482394336ad504769d7ee78bb39e0de3c2308274bf2df660bb3340",
+    "bytes": 86872220
+  }
+}

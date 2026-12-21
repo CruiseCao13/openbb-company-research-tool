@@ -1,3 +1,5 @@
+mod desk;
+mod terminal;
 use anyhow::Result;
 use chrono::Local;
 use clap::{Parser, Subcommand};
@@ -31,7 +33,10 @@ use std::time::Instant;
 
 #[derive(Parser)]
 #[command(name = "research-rs")]
-#[command(about = "OpenBB Research Engine v5.0 — AI-led company research blueprint")]
+#[command(
+    about = "OpenBB  /  历史研究 · 美元计价 · 离线运行",
+    after_help = "示例   research-rs analyze NVDA\n       research-rs compare AAPL MSFT NVDA\n       research-rs replay STX --as-of 2017-09-29\n\n历史默认日 2021-11-30 · 环境变量 RESEARCH_HOME / RESEARCH_PYTHON\n旧版报告请使用 run，旧版数据源诊断请使用 provider-health。"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -39,16 +44,41 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// 诊断运行环境、研究内核与本地数据
+    Doctor(desk::Options),
+    /// 查看数据覆盖、研究限制与计算队列
+    Status(desk::Options),
+    /// 基本面、估值、风险与条件判断
+    Analyze(desk::Single),
+    /// 同一历史时点横向比较 2 到 12 家企业
+    Compare(desk::Many),
+    /// 现金流预测、双路径估值与隐含增长
+    Valuation(desk::Single),
+    /// 检查六种行动、预算否决与偏好稳定性
+    Decision(desk::Single),
+    /// 重算已封存样本的事后收益与比较误差
+    Backtest(desk::Backtest),
+    /// 检查业绩披露在风险漏判当日是否已可见
+    Events(desk::Events),
+    /// 在不读取事后结果的情况下复核封存案例
+    Replay(desk::Replay),
+    #[command(hide = true)]
     Fetch(RunArgs),
-    Analyze(RunArgs),
+    #[command(hide = true, alias = "legacy-analyze")]
     Run(RunArgs),
+    #[command(hide = true)]
     Batch(BatchArgs),
+    #[command(hide = true)]
     Train(TrainArgs),
+    #[command(hide = true)]
     Quality(QualityArgs),
-    Doctor,
+    #[command(hide = true)]
     ProviderHealth,
+    #[command(hide = true)]
     Lint { run_folder: String },
+    #[command(hide = true)]
     Pack { run_folder: String },
+    #[command(hide = true)]
     Samples,
 }
 
@@ -687,11 +717,23 @@ fn scan_secret_text(text: &str) -> SecretScanResult {
 }
 
 fn main() -> Result<()> {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) if error.use_stderr() && std::env::args_os().any(|s| s == "--json") => {
+            println!(
+                "{}",
+                serde_json::json!({"schema":1, "error":"Invalid arguments. See --help", "execution_allowed":false,"action":"NO_ACTION"})
+            );
+            std::process::exit(2);
+        }
+        Err(error) => error.exit(),
+    };
+    if let Some(exit) = desk::run(&cli.command) {
+        std::process::exit(exit);
+    }
     let _dotenv_loaded = load_repo_dotenv()?;
-    let cli = Cli::parse();
     match cli.command {
         Commands::Fetch(args) => run_one(&args, false),
-        Commands::Analyze(args) => run_one(&args, true),
         Commands::Run(args) => run_one(&args, true),
         Commands::Batch(args) => {
             let run_id = args
@@ -769,7 +811,15 @@ fn main() -> Result<()> {
             println!("Pack requested for {run_folder}. Use run --pack for v5 generated folders.");
             Ok(())
         }
-        Commands::Doctor => write_provider_health(),
+        Commands::Doctor(_)
+        | Commands::Status(_)
+        | Commands::Backtest(_)
+        | Commands::Events(_)
+        | Commands::Replay(_)
+        | Commands::Analyze(_)
+        | Commands::Compare(_)
+        | Commands::Decision(_)
+        | Commands::Valuation(_) => unreachable!(),
         Commands::ProviderHealth => write_provider_health(),
         Commands::Samples => write_sample_gallery(),
     }

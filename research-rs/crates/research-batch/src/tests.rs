@@ -336,8 +336,8 @@ fn batch_summary_counts_external_vs_local_ai() {
 }
 
 #[test]
-fn codex_self_review_records_ai_provenance() {
-    let review = include_str!("../../../../reports/release_checks/v5_0/codex_self_review.md");
+fn release_review_records_ai_provenance() {
+    let review = include_str!("../../../../reports/release_checks/v5_0/release_review.md");
     assert!(review.contains("AI Provenance Review"));
     assert!(review.contains("External OpenAI API used"));
     assert!(review.contains("Local fallback used"));

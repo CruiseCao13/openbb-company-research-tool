@@ -569,7 +569,7 @@ fn write_quality_outputs(
         &cases_jsonl,
     )?;
     write_if_changed(
-        &root.join("codex_spot_check_report.md"),
+        &root.join("report_spot_check.md"),
         &spot_check_report(reviews),
     )?;
     write_if_changed(&root.join("quality_iteration_log.md"), "# Quality Iteration Log\n\n1. Ran deterministic batch.\n2. Scored content quality with local rubric.\n3. Generated training cases for weak/fail reports.\n4. Next iteration should target recurring weak dimensions before broad_500 full run.\n")?;
@@ -610,5 +610,5 @@ fn spot_check_report(reviews: &[QualityReview]) -> String {
             )
         })
         .collect::<String>();
-    format!("# Codex Spot Check Report\n\n## Sampling Rule\n\nThis local spot check samples all hard failures plus a deterministic cross-section of generated reports. It is a guard against trusting summary scores blindly.\n\n## Sampled Reports\n\n| Ticker | Why Sampled | Score | Grade | Observed Issues |\n|---|---|---:|---|---|\n{}\n## Judgment\n\nThe run can be accepted only when hard failures are understood and training cases are generated for weak outputs. High scores still require periodic manual review before broad_500 is treated as product-grade.\n", rows)
+    format!("# Report Spot Check\n\n## Sampling Rule\n\nThis local spot check samples all hard failures plus a deterministic cross-section of generated reports. It is a guard against trusting summary scores blindly.\n\n## Sampled Reports\n\n| Ticker | Why Sampled | Score | Grade | Observed Issues |\n|---|---|---:|---|---|\n{}\n## Judgment\n\nThe run can be accepted only when hard failures are understood and training cases are generated for weak outputs. High scores still require periodic manual review before broad_500 is treated as product-grade.\n", rows)
 }

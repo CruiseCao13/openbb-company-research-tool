@@ -1,0 +1,204 @@
+{
+  "audit": {
+    "excluded": {
+      "unpriced_or_forecast_unavailable": 987,
+      "insufficient_history": 80,
+      "material_return_conflict": 94,
+      "no_bounded_path": 2,
+      "share_basis_change": 8,
+      "missing_quote_or_action": 2
+    },
+    "forecast": {
+      "forecast": 521,
+      "revenue_history_unavailable": 225,
+      "incomplete_operating_history": 241
+    },
+    "fcff": {
+      "missing_tax_or_nonpositive_pretax": 583,
+      "revenue_growth_unavailable": 3,
+      "interest_unavailable": 153,
+      "incomplete_debt_history": 162,
+      "effective_tax_out_of_domain": 69,
+      "priced": 12,
+      "missing_cash_bridge": 4,
+      "base_out_of_domain": 1
+    },
+    "fcfe": {
+      "missing_or_nonpositive_cash_flow": 937,
+      "revenue_growth_unavailable": 35,
+      "priced": 14,
+      "base_out_of_domain": 1
+    },
+    "disputes": {
+      "disputed": 855,
+      "symbols": 141,
+      "session_count": 144,
+      "on_dividend_date": 21.0,
+      "on_split_date": 14.0,
+      "nonconsecutive": 0.0,
+      "over_100bp": 388.0
+    },
+    "sessions": [
+      {
+        "session": "2017-08-01",
+        "disputed": 95,
+        "reconverged": 94.0,
+        "static_reference": 1.0,
+        "static_main": 0.0,
+        "peak_bp": 1018.7393526405464
+      },
+      {
+        "session": "2017-08-02",
+        "disputed": 95,
+        "reconverged": 0.0,
+        "static_reference": 26.0,
+        "static_main": 0.0,
+        "peak_bp": 912.3987623146446
+      },
+      {
+        "session": "2014-10-30",
+        "disputed": 74,
+        "reconverged": 60.0,
+        "static_reference": 0.0,
+        "static_main": 0.0,
+        "peak_bp": 1919.0680564071129
+      },
+      {
+        "session": "2014-08-01",
+        "disputed": 73,
+        "reconverged": 73.0,
+        "static_reference": 1.0,
+        "static_main": 2.0,
+        "peak_bp": 264.48852586542057
+      },
+      {
+        "session": "2014-08-04",
+        "disputed": 73,
+        "reconverged": 0.0,
+        "static_reference": 72.0,
+        "static_main": 0.0,
+        "peak_bp": 260.09850028741675
+      },
+      {
+        "session": "2014-10-31",
+        "disputed": 66,
+        "reconverged": 1.0,
+        "static_reference": 1.0,
+        "static_main": 1.0,
+        "peak_bp": 1655.4672988016862
+      },
+      {
+        "session": "2014-07-17",
+        "disputed": 35,
+        "reconverged": 35.0,
+        "static_reference": 0.0,
+        "static_main": 0.0,
+        "peak_bp": 223.64532019704342
+      },
+      {
+        "session": "2014-07-18",
+        "disputed": 35,
+        "reconverged": 0.0,
+        "static_reference": 35.0,
+        "static_main": 0.0,
+        "peak_bp": 228.7153652392937
+      },
+      {
+        "session": "2017-10-25",
+        "disputed": 23,
+        "reconverged": 23.0,
+        "static_reference": 0.0,
+        "static_main": 0.0,
+        "peak_bp": 23.42649819369713
+      },
+      {
+        "session": "2017-10-26",
+        "disputed": 23,
+        "reconverged": 0.0,
+        "static_reference": 0.0,
+        "static_main": 1.0,
+        "peak_bp": 24.372131724880177
+      }
+    ],
+    "quarantined_sessions": [
+      {
+        "session": "2017-08-01",
+        "conflicts": 3,
+        "peak_bp": 565.6708502739949
+      },
+      {
+        "session": "2017-08-02",
+        "conflicts": 3,
+        "peak_bp": 583.3591750462464
+      }
+    ],
+    "reference_window_days": {
+      "0": 30,
+      "126": 21,
+      "91": 1,
+      "27": 1
+    },
+    "worst_day_diagnostics": {
+      "misses": 9,
+      "opening_alone": 2,
+      "ex_dates": 0,
+      "worst": 0.01829201305390635
+    },
+    "within_window_drawdowns": {
+      "buy": {
+        "mean": 0.016177411540942873,
+        "max": 0.05574626819017725
+      },
+      "hold": {
+        "mean": 0.007928198288377491,
+        "max": 0.02691881974893895
+      },
+      "market": {
+        "mean": 0.009723823518994191,
+        "max": 0.035827031983508784
+      },
+      "reduce": {
+        "mean": 0.0038188248430070892,
+        "max": 0.013245909754909913
+      },
+      "sell": {
+        "mean": 9.999999999998899e-05,
+        "max": 9.999999999998899e-05
+      },
+      "wait": {
+        "mean": 0.007928198288377491,
+        "max": 0.02691881974893895
+      }
+    },
+    "action": "NO_ACTION"
+  },
+  "catalog": {
+    "tables": {
+      "annual": 1790181,
+      "filings": 689597,
+      "drivers": 30609,
+      "excluded": 10403,
+      "bars": 1670662,
+      "cover": 61791,
+      "factors": 3021,
+      "links": 13142,
+      "marks": 137923,
+      "positions": 52838,
+      "sectors": 11134,
+      "forecasts": 1811,
+      "errors": 1811,
+      "candidates": 1226,
+      "actions": 300,
+      "paths": 1050,
+      "scored": 50,
+      "probabilities": 29,
+      "disagreements": 855,
+      "misses": 9,
+      "treasury": 9248,
+      "split_events": 10434,
+      "dividend_events": 312069
+    },
+    "bytes": 104083456,
+    "action": "NO_ACTION"
+  }
+}

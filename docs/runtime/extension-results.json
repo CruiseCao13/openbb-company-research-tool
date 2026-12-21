@@ -1,0 +1,264 @@
+{
+  "managers": {
+    "reports": 1087,
+    "managers": 64,
+    "date_only": 1065,
+    "amendments": 53,
+    "positions": 957604
+  },
+  "additional_links": {
+    "accepted_marks": 168072,
+    "managers": 52,
+    "issuers": 1575,
+    "symbols": 1575,
+    "cusips": 1601
+  },
+  "additional_candidates": {
+    "screened": 3940,
+    "previous": 1100,
+    "expired": 35,
+    "added": 2805,
+    "issuers": 437,
+    "dates": 20
+  },
+  "extra_prices": {
+    "added_bars": 271152,
+    "new_tickers": 142,
+    "overlap": 31450,
+    "disputes": 121,
+    "independent_certifications": 0
+  },
+  "primary_clocks": {
+    "originals": 28,
+    "windows": 53,
+    "exact_clocks": 26,
+    "offsets": {
+      "0": 26,
+      "18000": 1,
+      "14400": 1
+    },
+    "conflicts": 2,
+    "changed_first_sessions": 0,
+    "late": 0,
+    "nearby_8k": 6,
+    "primary_results_items": 3,
+    "missing_item_detail": 2,
+    "action": "NO_ACTION",
+    "full_submission_replay": false
+  },
+  "notice_scope": {
+    "notices": 2,
+    "windows": 4,
+    "excluded_other_class": 4,
+    "unresolved": 0,
+    "conditional_cash_cases": 2,
+    "authenticated_exit_returns": 0,
+    "execution_allowed": false,
+    "action": "NO_ACTION"
+  },
+  "extended_score": {
+    "origins": 127,
+    "observed": 127,
+    "issuers": 25,
+    "dates": 20,
+    "actions": 762,
+    "missing": {},
+    "compliant_holds": 87,
+    "missed_holds": 14,
+    "near_8k": 7,
+    "stock_brier": 0.2911198600174979,
+    "constant_brier": 0.25,
+    "strict_origins": 0,
+    "action": "NO_ACTION",
+    "execution_allowed": false,
+    "comparisons": {
+      "buy": {
+        "mean": 0.0026761977410045133,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.0026593845021553354,
+        "utility": 0.0024938472679830615,
+        "shortfall": 0.0025516308066765815,
+        "hard": 121,
+        "reserve": 13,
+        "miss": 82,
+        "brier": 0.2963692038495188
+      },
+      "hold": {
+        "mean": 0.0018878579746277454,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.0018634257874200505,
+        "utility": 0.0018206387960724906,
+        "shortfall": 0.002080502520109788,
+        "hard": 40,
+        "reserve": 15,
+        "miss": 25,
+        "brier": 0.2989938757655293
+      },
+      "market": {
+        "mean": 0.0025864660846145475,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.0027272883193896775,
+        "utility": 0.0026582360588027158,
+        "shortfall": 0.0,
+        "hard": 40,
+        "reserve": 15,
+        "miss": 25,
+        "brier": 0.2670603674540683
+      },
+      "reduce": {
+        "mean": 0.0013935881496127194,
+        "cost": 5e-05,
+        "turnover": 0.05,
+        "expected": 0.0013653496930188436,
+        "utility": 0.0013537032135030414,
+        "shortfall": 0.0033888001484164688,
+        "hard": 1,
+        "reserve": 0,
+        "miss": 3,
+        "brier": 0.2758092738407699
+      },
+      "sell": {
+        "mean": 0.0008993183245976933,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.0008672735986176363,
+        "utility": 0.0008663508821526004,
+        "shortfall": 0.004945268658835542,
+        "hard": 1,
+        "reserve": 0,
+        "miss": 0,
+        "brier": 0.03740157480314961
+      },
+      "wait": {
+        "mean": 0.0018878579746277454,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.0018634257874200505,
+        "utility": 0.0018206387960724906,
+        "shortfall": 0.002080502520109788,
+        "hard": 40,
+        "reserve": 15,
+        "miss": 25,
+        "brier": 0.2989938757655293
+      }
+    },
+    "distinct_counts": {
+      "issuers": 27,
+      "observations": 177,
+      "dates": 20,
+      "new_issuers": 13
+    }
+  },
+  "extended_verify": {
+    "histories": "254",
+    "discounted": "132",
+    "cash_checks": "2",
+    "actions": "762",
+    "missed_holds": "14",
+    "observed": "127",
+    "stock_brier": "0.2911198600174978",
+    "status": "VERIFIED"
+  },
+  "extended_review": {
+    "windows": 127,
+    "unique_originals": 48,
+    "clocks": {
+      "same_clock": 113,
+      "wall_clock_conflict": 10,
+      "missing_primary": 4
+    },
+    "offset_seconds": {
+      "0": 113,
+      "18000": 7,
+      "14400": 3
+    },
+    "reference_days": {
+      "0": 109,
+      "126": 18
+    },
+    "distinct_union_primary": 56,
+    "notice_windows": 9,
+    "unknown_windows": 5,
+    "unknown_notices": 3,
+    "unknown_during_window": 1,
+    "strict_admissions": 0,
+    "action": "NO_ACTION"
+  },
+  "triangulation": {
+    "disputed": 976,
+    "by_alignment": {
+      "primary_only": 895,
+      "corporate_action": 36,
+      "comparison_only": 32,
+      "missing": 8,
+      "neither": 4,
+      "both": 1
+    },
+    "dates": {
+      "2017-08-01": {
+        "primary_only": 108,
+        "corporate_action": 1,
+        "missing": 1
+      },
+      "2017-08-02": {
+        "primary_only": 108,
+        "corporate_action": 1,
+        "missing": 1
+      }
+    },
+    "released": 0,
+    "independent_certifications": 0,
+    "action": "NO_ACTION"
+  },
+  "external_summary": {
+    "issuers": 474,
+    "managers": 2448,
+    "quarters": 20,
+    "comparisons": 294255,
+    "matches": 276898,
+    "targets": 4031,
+    "verdicts": {
+      "support": 4016,
+      "insufficient": 14,
+      "reject": 1
+    },
+    "r_check": "VERIFIED",
+    "independent_certifications": 0,
+    "action": "NO_ACTION"
+  },
+  "annual_review": {
+    "windows": 180,
+    "originals": 57,
+    "clocks": {
+      "exact": 164,
+      "offset_compatible": 12,
+      "missing": 4
+    },
+    "original_clocks": {
+      "exact": 52,
+      "offset_compatible": 4,
+      "missing": 1
+    },
+    "amendments": {},
+    "flagged_windows": 0,
+    "adjusted_clocks": 0,
+    "action": "NO_ACTION"
+  },
+  "mark_review": {
+    "reports": 294255,
+    "distinct_positions": 290871,
+    "prior_rejects": 1,
+    "persistent_rejects": 0,
+    "prior_support": 4016,
+    "persistent_support": 4016,
+    "scored_windows_for_rejected_issuers": 0,
+    "independent_certifications": 0,
+    "released": 0,
+    "action": "NO_ACTION"
+  },
+  "scientifically_validated": false,
+  "action": "NO_ACTION"
+}

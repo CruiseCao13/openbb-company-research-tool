@@ -1,0 +1,125 @@
+research-rs   454e9c907ca5d23ba5b7b1dccf5eb784c0a614c0
+Apple Silicon   ·   COLUMNS=96   ·   NO_COLOR=1
+
+$ research-rs --help
+[stdout]
+OpenBB  /  历史研究 · 美元计价 · 离线运行
+
+Usage: research-rs <COMMAND>
+
+Commands:
+  doctor     诊断运行环境、研究内核与本地数据
+  status     查看数据覆盖、研究限制与计算队列
+  analyze    基本面、估值、风险与条件判断
+  compare    同一历史时点横向比较 2 到 12 家企业
+  valuation  现金流预测、双路径估值与隐含增长
+  decision   检查六种行动、预算否决与偏好稳定性
+  backtest   重算已封存样本的事后收益与比较误差
+  replay     在不读取事后结果的情况下复核封存案例
+  help       Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+示例   research-rs analyze NVDA
+       research-rs compare AAPL MSFT NVDA
+       research-rs replay STX --as-of 2017-09-29
+
+历史默认日 2021-11-30 · 环境变量 RESEARCH_HOME / RESEARCH_PYTHON
+旧版报告请使用 run，旧版数据源诊断请使用 provider-health。
+[stderr]
+[exit 0]
+
+$ research-rs doctor
+[stdout]
+  OPENBB   /   环境诊断    离线
+────────────────────────────────────────────────────────────────────────────────────────────────
+  READY   Python 3.13.2   内核 cda18ecf2f
+   ✓   Python 版本
+   ✓   研究依赖
+   ✓   固定版本研究内核
+   ✓   原始来源清单
+   ✓   检查点账本
+   ✓   年报现金流
+   ✓   历史行情
+   ✓   股息与拆股事件
+   ✓   13F 持仓证据
+   ✓   封存案例收益
+   ✓   R 独立复核可用
+  默认信号日  2021-11-30   ·   计算时复核文件摘要
+  环境配置    RESEARCH_HOME / RESEARCH_PYTHON
+
+  历史 USD  ·  无实时行情  ·  执行关闭
+[stderr]
+[exit 0]
+
+$ research-rs status
+[stdout]
+  OPENBB   /   研究状态    离线
+────────────────────────────────────────────────────────────────────────────────────────────────
+  208 个检查点完成   ·   0 待处理   ·   0 失败
+  账本快照，不能据此推断进程仍在运行
+
+  ──  历史样本
+  候选 529 家   ·   计分 28 家   ·   183 个完整案例
+  行动 1098 次   ·   对照 3597 个   ·   现金流配对 1679
+
+  ──  证据缺口
+  原始年报时点   58 / 59     预算漏判   23
+  独立行情认证   0     退市结算认证   0
+  科学验收       BLOCKED     独立 R 复核   VERIFIED
+
+  历史 USD  ·  无实时行情  ·  执行关闭
+[stderr]
+[exit 0]
+
+$ research-rs backtest --verify-r --verbose
+[stdout]
+  OPENBB   /   历史回测    离线
+────────────────────────────────────────────────────────────────────────────────────────────────
+  183 个案例   ·   28 家企业   ·   20 个日期   ·   1098 个行动
+  2015-03-31 → 2019-11-29    封存 186   行情冲突剔除 3
+
+  ──  21 日净收益  /  日期等权
+  行动          收益     相对等待 bp   亏损样本占比    否决数
+  买入         0.02%         -3.95         49.73%       183
+  持有         0.06%          0.00         45.36%        69
+  减仓         0.07%          0.97         41.53%         4
+  卖出         0.08%          1.94         53.55%         2
+  等待         0.06%          0.00         45.36%        69
+  增配市场     0.13%          7.84         38.80%       183
+  含被否决的假设仓位，非可交易组合。
+
+  ──  条件判断复盘
+  58 次有偏好   ·   125 次排序不稳   ·   19 个偏好日期
+  相对等待 -4.68 bp    相对增配市场 -11.99 bp
+  对等待的差值  HAC 95% 区间 [-21.06, 11.70] bp
+  预算内持有 136 次，事后漏判 23 次，其中 9 次邻近业绩披露
+  样本经筛选，披露关联不代表因果。未验证样本外优势。
+  ✓ R 独立复核通过  ·  净收益、效用与 36 种权重调整
+  逐笔净收益最大绝对误差  0.0
+  偏好次数  {"hold":31,"reduce":8,"sell":19}
+
+  历史 USD  ·  无实时行情  ·  执行关闭
+[stderr]
+[exit 0]
+
+$ research-rs analyze MSFT --as-of 2026-01-02
+[stdout]
+[stderr]
+OpenBB  /  analyze  ·  Outside 2010–2021 archive or not an XNYS session
+请检查 research-rs doctor 或 analyze --help
+[exit 3]
+
+$ research-rs compare NVDA --json
+[stdout]
+{"action":"NO_ACTION","error":"Invalid arguments. See --help","execution_allowed":false,"schema":1}
+[stderr]
+[exit 2]
+
+$ research-rs status --data ./absent
+[stdout]
+[stderr]
+OpenBB  /  status  ·  Missing state/ledger.json next to data directory
+请检查 research-rs doctor 或 status --help
+[exit 3]

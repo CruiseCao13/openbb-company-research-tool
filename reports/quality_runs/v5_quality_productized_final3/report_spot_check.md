@@ -1,4 +1,4 @@
-# Codex Spot Check Report
+# Report Spot Check
 
 ## Sampling Rule
 

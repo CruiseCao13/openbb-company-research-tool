@@ -1,0 +1,35 @@
+{
+  "base": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
+  "source_sha256": "de4afef3e65c0e92256c603bd576dc281dba06fe0cb5098d7858b861fc5e8298",
+  "policy": "conditional-review-v2",
+  "action": "NO_ACTION",
+  "strict_origins": 0,
+  "years": {
+    "2015": {
+      "origins": 10,
+      "sha256": "944f5b0d96c2a0f923910cd1501491a7b0861fdd3339123b0279a2006a20ceb2"
+    },
+    "2016": {
+      "origins": 11,
+      "sha256": "9a66bda0960e8cd5b64318c8c02ce2508ebffe0fe7ec1bba50caa5778140b174"
+    },
+    "2017": {
+      "origins": 15,
+      "sha256": "c575d4d62f153453f501c6285bfd2c59905a1bc89f6f41af51f4f08c1043bc89"
+    },
+    "2018": {
+      "origins": 12,
+      "sha256": "741fe41999b7e1055f31f2379b164df80da31734a7bd84984f93ca513d97a8fd"
+    },
+    "2019": {
+      "origins": 5,
+      "sha256": "d777652ded22ab176881d147e1d9872eab3aa2c2cc9ca93f2cdba62afde16f6b"
+    }
+  },
+  "issuers": 15,
+  "paths": {
+    "both": 1,
+    "fcfe_only": 51,
+    "fcff_only": 1
+  }
+}

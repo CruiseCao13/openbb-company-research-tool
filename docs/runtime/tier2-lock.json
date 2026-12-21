@@ -1,0 +1,37 @@
+{
+  "source_sha256": "de4afef3e65c0e92256c603bd576dc281dba06fe0cb5098d7858b861fc5e8298",
+  "base": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
+  "action": "NO_ACTION",
+  "protocol_sha256": "7e1017afd34de169f8317a7a70b667e080b4f731fe1e095cb035f67298c78ade",
+  "holdings_sha256": "04f02ccc2a9db8eaace35c7ecbabdba002c38c9fdae302edcc3c01e14a96f5c9",
+  "tier": "tier2",
+  "years": {
+    "2015": {
+      "origins": 0,
+      "sha256": "4fbd89fea45f9a28cad33c3f6687f2eac44f4a90b21f43d9225f7eedf2b19a38"
+    },
+    "2016": {
+      "origins": 0,
+      "sha256": "d51e901a99e5c62b66a66698f5326bac21ae6354757461cafca42105bf7dcbce"
+    },
+    "2017": {
+      "origins": 0,
+      "sha256": "ff69b15c83fc1b5757758f193818ea8df2064bbe61d4e8062036e89b77d89bf6"
+    },
+    "2018": {
+      "origins": 1,
+      "sha256": "312e5d6372b851272c11ffa6d5216a2077455eafdc82360bb4c79a8b8893d9a6"
+    },
+    "2019": {
+      "origins": 0,
+      "sha256": "687a9221fa26cae8665a0f6352eca8b7755bd87f321a9ef061f21a4b632bd64c"
+    }
+  },
+  "origins": 1,
+  "issuers": 1,
+  "exclusions": {
+    "unpriced_or_forecast_unavailable": 35,
+    "insufficient_history": 7,
+    "missing_quote_or_action": 7
+  }
+}

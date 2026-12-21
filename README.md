@@ -149,12 +149,13 @@ See the [decision evidence](https://github.com/CruiseCao13/openbb-company-resear
 
 ## 6. Repository and reproducibility
 
-The main branch retains the original research tool. Run its legacy help and Rust CLI from the repository root:
+Start with the [offline research CLI](docs/runtime/terminal.md). The historical workspace uses a pinned Python kernel, local inputs and a Rust terminal. From the repository root run
 
 ```bash
 python scripts/company_research_tool.py --help
 cargo build --manifest-path research-rs/Cargo.toml --bin research-rs
 research-rs/target/debug/research-rs --help
+research-rs/target/debug/research-rs doctor
 ```
 
 On the [integration development branch](https://github.com/CruiseCao13/openbb-company-research-tool/tree/integration/research-core), use the unified offline entry:
@@ -172,7 +173,7 @@ research/experiments/   Frozen historical experiments and protocols
 research/panel/         Broad-sample research and eligibility protocol
 providers/              Data adapters and provenance contracts
 validation/             Independent numerical and statistical checks
-research-rs/            Rust engineering and legacy CLI
+research-rs/            Rust research CLI and legacy commands
 tests/                  Regression tests
 ```
 

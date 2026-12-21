@@ -1,0 +1,432 @@
+{
+  "pool_links": {
+    "accepted_marks": 254097,
+    "issuers": 1664,
+    "managers": 364
+  },
+  "pool_candidates": {
+    "screened": 3414,
+    "previous": 3052,
+    "expired": 28,
+    "added": 334,
+    "issuers": 114,
+    "dates": 20
+  },
+  "pool_prices": {
+    "added_bars": 63618,
+    "new_tickers": 32,
+    "overlap": 3774,
+    "disputes": 4,
+    "independent_certifications": 0
+  },
+  "pool_score": {
+    "origins": 4,
+    "observed": 4,
+    "issuers": 3,
+    "dates": 4,
+    "actions": 24,
+    "missing": {},
+    "compliant_holds": 3,
+    "missed_holds": 0,
+    "near_8k": 0,
+    "stock_brier": 0.3125,
+    "constant_brier": 0.25,
+    "strict_origins": 0,
+    "action": "NO_ACTION",
+    "execution_allowed": false,
+    "comparisons": {
+      "buy": {
+        "mean": -0.007943460746944854,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.004652354015563726,
+        "utility": 0.004397930594409112,
+        "shortfall": 0.006618805393402911,
+        "hard": 4,
+        "reserve": 0,
+        "miss": 3,
+        "brier": 0.31250000000000006
+      },
+      "hold": {
+        "mean": -0.003921730373472427,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.002376177007781863,
+        "utility": 0.002312128375316616,
+        "shortfall": 0.0025701814113203584,
+        "hard": 1,
+        "reserve": 0,
+        "miss": 1,
+        "brier": 0.31250000000000006
+      },
+      "market": {
+        "mean": -0.0021405551140632195,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.0022700264348592394,
+        "utility": 0.0021801250061379562,
+        "shortfall": 0.0,
+        "hard": 1,
+        "reserve": 1,
+        "miss": 1,
+        "brier": 0.31250000000000006
+      },
+      "reduce": {
+        "mean": -0.0020108651867362134,
+        "cost": 5e-05,
+        "turnover": 0.05,
+        "expected": 0.0011380885038909316,
+        "utility": 0.0011220885603071375,
+        "shortfall": 0.0030133328723976273,
+        "hard": 0,
+        "reserve": 0,
+        "miss": 0,
+        "brier": 0.31250000000000006
+      },
+      "sell": {
+        "mean": -0.0001,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": -0.0001,
+        "utility": -0.00010000500033335833,
+        "shortfall": 0.004144317964609174,
+        "hard": 0,
+        "reserve": 0,
+        "miss": 0,
+        "brier": 0.0
+      },
+      "wait": {
+        "mean": -0.003921730373472427,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.002376177007781863,
+        "utility": 0.002312128375316616,
+        "shortfall": 0.0025701814113203584,
+        "hard": 1,
+        "reserve": 0,
+        "miss": 1,
+        "brier": 0.31250000000000006
+      }
+    },
+    "distinct_counts": {
+      "issuers": 27,
+      "observations": 181,
+      "dates": 20,
+      "screened_candidates": 4365,
+      "screened_issuers": 512
+    }
+  },
+  "pool_verify": {
+    "histories": "8",
+    "discounted": "6",
+    "cash_checks": "2",
+    "actions": "24",
+    "missed_holds": "0",
+    "observed": "4",
+    "stock_brier": "0.3125000000000001",
+    "status": "VERIFIED"
+  },
+  "pool_review": {
+    "windows": 4,
+    "unique_originals": 3,
+    "clocks": {
+      "same_clock": 2,
+      "missing_primary": 2
+    },
+    "offset_seconds": {
+      "0": 2
+    },
+    "reference_days": {
+      "0": 4
+    },
+    "distinct_union_primary": 56,
+    "notice_windows": 0,
+    "unknown_windows": 0,
+    "unknown_notices": 0,
+    "unknown_during_window": 0,
+    "strict_admissions": 0,
+    "action": "NO_ACTION",
+    "unresolved_after_review": 0,
+    "remaining_windows": 0,
+    "total_originals": 58,
+    "new_originals": 1,
+    "authenticated_exit_returns": 0
+  },
+  "issue_scope": {
+    "notices": 3,
+    "windows": 5,
+    "other_class": 5,
+    "still_unresolved": 0,
+    "in_horizon_unresolved": 0,
+    "authenticated_exit_returns": 0,
+    "action": "NO_ACTION"
+  },
+  "quote_dates": {
+    "disputed": 110,
+    "repeated": 108,
+    "unique_next_session": 26,
+    "controls": 27327,
+    "control_repeats": 100,
+    "quarantined_checked": 3,
+    "quarantined_repeats": 3,
+    "independent_certifications": 0,
+    "released": 0,
+    "action": "NO_ACTION"
+  },
+  "vintages": {
+    "reports": 30609,
+    "sessions": {
+      "same_session_different_minute": 16402,
+      "same_minute": 11529,
+      "missing": 2678
+    },
+    "legacy_matches": 2107,
+    "legacy_equal_minutes": 876,
+    "sealed_windows": 184,
+    "originals": 58,
+    "missing_windows": 4,
+    "missing_originals": 1,
+    "missing_with_two_mirrors": 4,
+    "sealed_sessions": {
+      "same_session_different_minute": 109,
+      "missing": 42,
+      "same_minute": 33
+    },
+    "overwritten": 0,
+    "action": "NO_ACTION"
+  },
+  "coverage_gap": {
+    "exclusions": {
+      "unpriced_or_forecast_unavailable": 3615,
+      "insufficient_history": 304,
+      "material_return_conflict": 198,
+      "no_bounded_path": 9,
+      "share_basis_change": 24,
+      "missing_quote_or_action": 31
+    },
+    "pricing_exclusions": 3615,
+    "distinct_issuers": 473,
+    "forecasts": {
+      "forecast": 1839,
+      "revenue_history_unavailable": 902,
+      "incomplete_operating_history": 874
+    },
+    "fcff": {
+      "missing_tax_or_nonpositive_pretax": 2101,
+      "incomplete_debt_history": 676,
+      "interest_unavailable": 513,
+      "effective_tax_out_of_domain": 252,
+      "priced": 37,
+      "revenue_growth_unavailable": 30,
+      "missing_cash_bridge": 5,
+      "base_out_of_domain": 1
+    },
+    "fcfe": {
+      "missing_or_nonpositive_cash_flow": 3434,
+      "revenue_growth_unavailable": 128,
+      "priced": 50,
+      "base_out_of_domain": 3
+    },
+    "tax_reasons": {
+      "pretax_not_reported": 1895,
+      "other_path": 1514,
+      "nonpositive_pretax": 200,
+      "missing_tax": 6
+    },
+    "borrowing_unreported": 3396,
+    "alternative_present": 1814,
+    "alternative_cross_checks": 160,
+    "alternative_equal": 137,
+    "observed_bridge": {
+      "paired": 1676,
+      "equal_amounts": 1540,
+      "unequal_amounts": 136
+    },
+    "replacements": 0,
+    "action": "NO_ACTION"
+  },
+  "statement_review": {
+    "originals": 5253,
+    "comparable": 13355,
+    "equal": 13355,
+    "unequal": 0,
+    "fields": {
+      "capex": {
+        "pairs": 3544,
+        "differences": 0,
+        "current_only": 1,
+        "historical_only": 23
+      },
+      "cfo": {
+        "pairs": 2902,
+        "differences": 0,
+        "current_only": 1,
+        "historical_only": 0
+      },
+      "other": {
+        "pairs": 172,
+        "differences": 0,
+        "current_only": 0,
+        "historical_only": 0
+      },
+      "pretax": {
+        "pairs": 2430,
+        "differences": 0,
+        "current_only": 1,
+        "historical_only": 0
+      },
+      "tax": {
+        "pairs": 4307,
+        "differences": 0,
+        "current_only": 1,
+        "historical_only": 0
+      }
+    },
+    "quarters": 8,
+    "within_adjacent_minute": 4365,
+    "r_check": "VERIFIED",
+    "source_family": "SEC",
+    "replacements": 0,
+    "action": "NO_ACTION"
+  },
+  "affiliate_review": {
+    "originals": 7,
+    "issuers": 4,
+    "windows": 23,
+    "explained": 23,
+    "remaining": 0,
+    "verified_formula_substitutions": 0,
+    "action": "NO_ACTION"
+  },
+  "clock_offsets": {
+    "panel": {
+      "following_minute": 11699,
+      "same_minute": 11514,
+      "missing": 2678,
+      "utc_offset_plus_minute": 2321,
+      "utc_offset": 2255,
+      "other": 142
+    },
+    "windows": {
+      "following_minute": 101,
+      "missing": 42,
+      "same_minute": 33,
+      "utc_offset_plus_minute": 8
+    },
+    "timing_corrections": 0,
+    "action": "NO_ACTION"
+  },
+  "extra_contrast": {
+    "common_dates": 20,
+    "selected_minus_control": -0.005241261301164568,
+    "hac95": [
+      -0.02024249963929685,
+      0.009759977036967715
+    ],
+    "omit_date_range": [
+      -0.008572828805093066,
+      -0.001466860870292183
+    ],
+    "control": {
+      "origins": 2353,
+      "observed": 2342,
+      "issuers": 403,
+      "dates": 20,
+      "coverage": {
+        "observed": 2342,
+        "material_return_conflict": 11
+      },
+      "average_stock": 0.0022817478389609855,
+      "equal_date_excess": -0.004231672228221726,
+      "loss_rate": 0.4752348420153715
+    },
+    "selected": {
+      "origins": 127,
+      "observed": 127,
+      "issuers": 25,
+      "dates": 20,
+      "coverage": {
+        "observed": 127
+      },
+      "average_stock": 0.009883815348458435,
+      "equal_date_excess": -0.009472933529386387,
+      "loss_rate": 0.4566929133858268
+    },
+    "r_checked_paths": 2469,
+    "action": "NO_ACTION",
+    "strict_admissions": 0
+  },
+  "pool_contrast": {
+    "common_dates": 4,
+    "selected_minus_control": -0.049369542781937545,
+    "hac95": [
+      -0.19261042673790793,
+      0.09387134117403287
+    ],
+    "omit_date_range": [
+      -0.08173345982674746,
+      -0.01690089145375087
+    ],
+    "control": {
+      "origins": 282,
+      "observed": 281,
+      "issuers": 94,
+      "dates": 20,
+      "coverage": {
+        "observed": 281,
+        "missing_quote_or_action": 1
+      },
+      "average_stock": 0.0029646089200966023,
+      "equal_date_excess": -0.006713057015488048,
+      "loss_rate": 0.48398576512455516
+    },
+    "selected": {
+      "origins": 4,
+      "observed": 4,
+      "issuers": 3,
+      "dates": 4,
+      "coverage": {
+        "observed": 4
+      },
+      "average_stock": -0.03921730373472426,
+      "equal_date_excess": -0.05802905632881633,
+      "loss_rate": 0.75
+    },
+    "r_checked_paths": 285,
+    "action": "NO_ACTION",
+    "strict_admissions": 0
+  },
+  "selection_update": {
+    "common_dates": 20,
+    "selected_minus_control": -0.0074747065065350945,
+    "hac95": [
+      -0.019473635073129655,
+      0.004524222060059465
+    ],
+    "omit_date_range": [
+      -0.009225932176186646,
+      -0.005018169997536503
+    ],
+    "origins": 3808,
+    "observed": 3778,
+    "control_observations": 3597,
+    "control_issuers": 472,
+    "strict_admissions": 0,
+    "action": "NO_ACTION"
+  },
+  "totals": {
+    "origins": 184,
+    "observed": 181,
+    "actions": 1086,
+    "compliant_holds": 135,
+    "missed_holds": 23,
+    "strict_origins": 0,
+    "issuers": 27,
+    "observations": 181,
+    "dates": 20,
+    "screened_candidates": 4365,
+    "screened_issuers": 512
+  },
+  "scientifically_validated": false,
+  "action": "NO_ACTION"
+}
