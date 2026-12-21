@@ -77,3 +77,33 @@ truncated outcomes, do not extrapolate terminal wealth. For H4 use only
 contemporaneous positive common shares and legacy close on known archive
 basis. Undo split scale from share date to legacy archive end using simple
 reported split factors. Quarantine nonstandard factors and mismatches.
+
+## Implementation details locked before issuer outcome analysis
+
+Discard H4 observations with reported common shares below this manager's
+shares on a consistent split basis, or book equity above total assets.
+A reported SYK total of 378 shares triggered the check. Do not rescale
+suspect units. Differing share dates make the floor a screen only.
+Use the split-normalized close plus same-series cash per share, divided by
+prior close, chained through complete windows. An unrecorded distribution
+contributes zero in this diagnostic, never evidence of no distribution.
+Also flag observed volume discrepancies above 0.1%. Screen known issues
+in sensitivity analysis only. No inference that unobserved pairs match.
+
+Rank only at origin, before outcome availability filters. For inference
+demean within month and SIC2, omit singleton industries and require 30
+informative firms per month. Use calendar-spaced HAC even with missing
+months. For prediction fit pooled rank controls plus industry indicators
+on available prior outcomes from at least six origin months. Require 30
+eligible signals at forecast origin. Use relative MSE reduction vs controls.
+Report the sign, size and uncertainty of any contrary evidence as well.
+Factor diagnostics on H1 and H2 use gross next-month top minus bottom
+quartile returns. These are additional descriptions without discovery tests.
+
+Secondary joint log uses observed activity on declines, share changes,
+cash score, book/market, impact and the same controls. Center ranks,
+record missing indicators and set unavailable channels to neutral.
+Compare the two highest scored, half size, market and cash using training
+residual percentiles for uncertainty, no replacement of missing outcomes,
+and a constant 20 bp round-trip illustration per unit risky investment.
+All comparisons here are historical. No actionable forecast.
