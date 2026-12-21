@@ -1,0 +1,101 @@
+{
+  "benchmark": "SPY",
+  "companies": {
+    "AAPL": {
+      "name": "Apple Inc",
+      "cik": "0000320193"
+    },
+    "MSFT": {
+      "name": "Microsoft",
+      "cik": "0000789019"
+    },
+    "GOOGL": {
+      "name": "Alphabet Google",
+      "cik": "0001652044"
+    },
+    "META": {
+      "name": "Meta Platforms",
+      "cik": "0001326801"
+    },
+    "AMZN": {
+      "name": "Amazon.com",
+      "cik": "0001018724"
+    },
+    "NVDA": {
+      "name": "Nvidia",
+      "cik": "0001045810"
+    },
+    "AMD": {
+      "name": "Advanced Micro Devices",
+      "cik": "0000002488"
+    },
+    "TSM": {
+      "name": "Taiwan Semiconductor",
+      "cik": "0001046179"
+    },
+    "ASML": {
+      "name": "ASML",
+      "cik": "0000937966"
+    },
+    "AVGO": {
+      "name": "Broadcom",
+      "cik": "0001730168"
+    },
+    "RKLB": {
+      "name": "Rocket Lab",
+      "cik": "0001819994"
+    },
+    "LMT": {
+      "name": "Lockheed Martin",
+      "cik": "0000936468"
+    },
+    "NOC": {
+      "name": "Northrop Grumman",
+      "cik": "0001133421"
+    },
+    "TSLA": {
+      "name": "Tesla",
+      "cik": "0001318605"
+    },
+    "BYDDY": {
+      "name": "BYD Company",
+      "cik": "0001445162"
+    },
+    "JPM": {
+      "name": "JPMorgan Chase",
+      "cik": "0000019617"
+    },
+    "V": {
+      "name": "Visa Inc",
+      "cik": "0001403161"
+    },
+    "MA": {
+      "name": "Mastercard",
+      "cik": "0001141391"
+    },
+    "PLTR": {
+      "name": "Palantir",
+      "cik": "0001321655"
+    },
+    "COST": {
+      "name": "Costco Wholesale",
+      "cik": "0000909832"
+    },
+    "SPY": {
+      "name": "SPDR S&P 500 ETF",
+      "cik": "0000884394"
+    }
+  },
+  "minutes": {
+    "quotes": 30,
+    "news": 60,
+    "filings": 60,
+    "macro": 240,
+    "facts": 360,
+    "policy": 60,
+    "treasury": 240,
+    "speeches": 60
+  },
+  "periods": 252,
+  "confidence": 0.95
+}

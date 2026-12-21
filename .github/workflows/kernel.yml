@@ -44,3 +44,21 @@ jobs:
           fi
           python -m pytest -q validation/test_kernel_imports.py validation/test_metric_contracts.py validation/test_verification.py validation/test_kernel_queue.py
           Rscript --version
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify optional providers and isolated MCP permissions without market credentials
+        env:
+          OPENBB_MONITOR_HOME: ${{ runner.temp }}/monitor-smoke
+        run: |
+          python -m pip install ".[monitor,dev]"
+          python -m pip check
+          python -m pytest -q validation/monitor
+          cd "$RUNNER_TEMP"
+          openbb-research doctor --json
+          openbb-research monitor once --offline

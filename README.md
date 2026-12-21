@@ -4,6 +4,10 @@
 
 Check a historical return or risk calculation from the underlying observations. The engine reports the recomputed value, definition, units, assumptions, input digest and comparison for each claim. The caller supplies the data and interprets the result. The core works offline without a model, vendor account, database or Git checkout.
 
+### Monitor a company locally
+
+The optional [monitor and MCP guide](docs/architecture/research-monitor.md) describes SQLite, public feeds, cached filings, FinanceToolkit comparisons and the separate permission for recording judgments. Install with `python -m pip install ".[monitor]"` in a clean Python 3.13 environment. Configure private storage and sources before calling `openbb-research monitor start`. Use `openbb-research analyze RKLB` for a human summary, `openbb-research snapshot RKLB --json` for programmatic access and `openbb-research mcp serve` for a read-only stdio session.
+
 ### Run a verification
 
 Use Python 3.10 or later in a clean environment. Install from this revision or a wheel built from it. Only NumPy and pandas are direct runtime dependencies for the base calculation.
@@ -34,7 +38,7 @@ In the [synthetic example](examples/verify-returns.json), a split and cash distr
 
 - [Data, formulas and error handling](docs/architecture/return-risk.md) · [Architecture](docs/architecture/research-core.md) · [Source audit](docs/architecture/kernel-audit.md)
 - [Development rules](AGENTS.md) · [Queue and roadmap](docs/roadmap/research-and-decision-science.md) · [Independent R reference](validation/return_risk.R)
-- Optional extras include `calendars` for daily XNYS, `valuation` for the historical root solver, and `legacy` for earlier report arguments. Python exposes `dcf_path` and `wacc` separately. The JSON verification service currently covers returns and risk. MCP and REST are future work.
+- Optional extras include `calendars` for daily XNYS, `valuation` for the historical root solver, and `legacy` for earlier report arguments. Python exposes `dcf_path` and `wacc` separately. The JSON verification service currently covers returns and risk. The optional monitor exposes local stdio MCP. Remote MCP and REST are future work.
 
 ### Research archive
 
