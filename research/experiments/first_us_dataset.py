@@ -16,9 +16,11 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "providers"))
 from calendar_validation import audit_sessions
 from history_contract import provider_number
+from research.decision_gate import assess_snapshot
 
 START, END = "2020-01-01", "2024-12-31"
 ASOF = datetime(2024, 12, 31, 23, 59, 59, tzinfo=ZoneInfo("America/New_York"))
@@ -234,7 +236,14 @@ def replay(out):
         r["limitations"] = ["No independent quote-price comparison certified.",
                             "Issuer events are selected spot checks, not total-return validation.",
                             "Current SEC companyfacts snapshot filtered by acceptance; not a historical vintage or complete PIT database."]
-    save_json(out / "validation.json", results)
+    validation_path = out / "validation.json"
+    save_json(validation_path, results)
+    gate = assess_snapshot(
+        results, symbols=COMPANIES,
+        manifest_sha256=sha256((out / "manifest.json").read_bytes()).hexdigest(),
+        validation_sha256=sha256(validation_path.read_bytes()).hexdigest(),
+    )
+    save_json(out / "decision_gate.json", gate)
     return results
 
 

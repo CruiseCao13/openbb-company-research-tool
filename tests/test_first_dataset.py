@@ -66,6 +66,20 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual([row["value"] for row in rows], [10])
         self.assertEqual(excluded, 1)
 
+    def test_incomplete_replay_emits_blocked_decision_gate(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            (out / "manifest.json").write_text(json.dumps({"sources": {}, "versions": {}}))
+            study.replay(out)
+            gate = json.loads((out / "decision_gate.json").read_text())
+            self.assertFalse(gate["execution_allowed"])
+            self.assertEqual(gate["validation_sha256"], sha256((out / "validation.json").read_bytes()).hexdigest())
+            self.assertEqual(set(gate["symbols"]), set(study.COMPANIES))
+            for result in gate["symbols"].values():
+                self.assertEqual(result["action"], "NO_ACTION")
+                self.assertIn("observed_structure", result["blockers"])
+
     def test_replay_rejects_modified_source_before_processing(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)

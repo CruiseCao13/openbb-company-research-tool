@@ -42,3 +42,7 @@ Validation SHA-256: `7d6820463a96459f57bbaddea3fd663878edd912adb811985880c38b38a
 - Original contribution is source provenance, acceptance-time screening, missing-session reporting and deterministic replay.
 - Existing production Rust flow remains unchanged; the experiment is standalone. A-share fallback recency is only a coarse elapsed-day heuristic, not exchange-calendar certification.
 - Next gate: independent price feed, explicit price adjustment/total-return reconstruction, issuer-event coverage and historical PIT completeness. Do not open a trading or performance evaluation phase until those limitations are addressed.
+
+## Report-independent risk preflight
+
+Every successful replay also writes `decision_gate.json`, bound to the manifest and validation JSON by SHA-256. It reports the observed evidence checks and explicit blocking reasons per symbol. All symbols must remain `BLOCKED` / `NO_ACTION` until independent quote reconciliation, complete corporate actions/total return, vintage PIT, out-of-sample strategy evaluation and portfolio/execution risk gates are implemented and validated. No order fields or broker calls are produced; this is not a positive research-readiness certificate. The gate is deterministic and does not use AI, report rendering, PDF or dashboards.

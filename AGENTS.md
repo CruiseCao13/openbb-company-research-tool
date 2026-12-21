@@ -30,6 +30,13 @@ Develop a reproducible financial data science and decision research engine. Pres
 
 For any significant task, document investigated solutions, selected upstream (or reason for rejection), integration and compatibility requirements, independent validation, maintenance/licensing/data-access risks, and original project contribution. If a mature solution is rejected, explain the unmet requirement and evidence. Keep dependency additions scoped and justified; record the exact tested version and lock research environments before asserting reproducibility.
 
+## Risk-first architecture and scope control
+
+- The canonical product is a report-independent research and decision pipeline. Generated PDF, dashboards, language polish, and report-training features are optional legacy surfaces; freeze expansion and preserve compatibility until separate dependency and regression review authorizes retirement. Do not delete evidence, negative cases or tests.
+- Before strategy evaluation or simulated order creation, apply fail-closed, machine-readable evidence and risk gates. A structural PASS, same-upstream match, AI confidence, or historical profit is never sufficient. Missing, stale, inconsistent or unverified data; uncertain adjustment/PIT coverage; missing out-of-sample validation or portfolio risk limits all imply NO_ACTION. Record individual blockers, immutable input digests and the policy version. AI cannot override a deterministic gate.
+- Future execution must be separate from the research engine, default to no action, and enforce independently validated position limits, aggregate exposure, cash-only/no leverage, order idempotency, stale-data rejection, broker reconciliation and a kill switch. No real broker connection or orders are permitted under current authorization. Paper order generation is not enabled by a report or a successful data replay.
+- Favor evidence, conditional reasoning, falsifiable hypotheses and decision evaluation over cosmetic reports. Distinguish observed fact, model assumption, inference, and uncertainty; no automatic trading signal based on AI commentary.
+
 ## Validation gates
 
 1. Math: define variables, units, horizon, annualization, missing-data behavior, edge cases and formula. Use hand-calculable fixtures; where practical verify independent implementations (Python/R or trusted numerical libraries). Record tolerance and any definition differences.
