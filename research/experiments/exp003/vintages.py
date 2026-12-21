@@ -58,7 +58,18 @@ def build(load, root, companies=COMPANIES):
                 )
     df = pd.DataFrame(
         rows,
-        columns=["ticker", "cik", "tag", "unit", "begin_date", "period", "amount", "accession", "form", "accepted"],
+        columns=[
+            "ticker",
+            "cik",
+            "tag",
+            "unit",
+            "begin_date",
+            "period",
+            "amount",
+            "accession",
+            "form",
+            "accepted",
+        ],
     )
     df = df.drop_duplicates()
     if (

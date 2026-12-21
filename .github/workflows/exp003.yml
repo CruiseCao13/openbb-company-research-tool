@@ -26,5 +26,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends r-base-core
           fi
-          python -m validation.exp003_grid > "$RUNNER_TEMP/grid.csv"
+          python -m validation.exp003_grid "$RUNNER_TEMP/scenarios" > "$RUNNER_TEMP/grid.csv"
           Rscript --vanilla validation/exp003.R "$RUNNER_TEMP/grid.csv"
+          for f in "$RUNNER_TEMP"/scenarios/*.csv; do
+            Rscript --vanilla validation/exp003.R "$f"
+          done

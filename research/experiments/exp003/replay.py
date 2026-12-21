@@ -150,6 +150,7 @@ def ledger(bars, plans, passive, root):
     label = "passive" if passive else "trend"
     total = 25000.0
     exposures = {}
+    sleeves = {}
     fees = 0.0
     turnover = 0.0
     fills = 0
@@ -181,6 +182,7 @@ def ledger(bars, plans, passive, root):
         ):
             raise ValueError("invalid financing or timing")
         marks.to_csv(root / f"{label}_{name}.csv")
+        sleeves[name] = marks.wealth.iloc[-1]
         total = total + marks.wealth
         fees += marks.fee.sum()
         turnover += volume.abs().sum()
@@ -206,6 +208,7 @@ def ledger(bars, plans, passive, root):
         fees=fees,
         turnover_usd=turnover,
         fills=fills,
+        sleeve_ending=sleeves,
         peak_gross=gross.max(),
         peak_name=weights.max().max(),
         drift_days=int(breaches.sum()),
@@ -226,7 +229,10 @@ def run(db, prices, calendar, root):
     paid_loss = (-active).clip(lower=0)
     missed = (held.clip(lower=0) - active.clip(lower=0)).clip(lower=0)
     avoided = ((-held).clip(lower=0) - paid_loss).clip(lower=0)
+    by_name = {s: a["sleeve_ending"][s] - b["sleeve_ending"][s] for s in bars}
+    np.testing.assert_allclose(sum(by_name.values()), gap.sum(), atol=1e-7)
     return dict(
+        active_minus_passive_usd=by_name,
         active_loss_months=int((active < 0).sum()),
         gross_losing_months_usd=paid_loss.sum(),
         missed_upside_usd=missed.sum(),

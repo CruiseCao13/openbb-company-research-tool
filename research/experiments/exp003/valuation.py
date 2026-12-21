@@ -52,32 +52,9 @@ def value(rows, root):
     def price(a, b, c):
         return bridge(dcf(cash, a, b, c)[0], liquid, debt, shares)[1]
 
-    # Common random numbers isolate scenario dependence.
-    z, u, v = np.random.default_rng(3003).standard_normal((3, 20000))
-    lo, hi = growth.min(), growth.max()
-    gs = triang.ppf(norm.cdf(z), (g - lo) / (hi - lo), loc=lo, scale=hi - lo)
-    ts = triang.ppf(norm.cdf(v), 0.5, loc=0.015, scale=0.02)
-    scenarios = {}
-    for rho in [-0.6, 0, 0.6]:
-        ke = triang.ppf(
-            norm.cdf(rho * z + np.sqrt(1 - rho**2) * u), 0.5, loc=0.075, scale=0.04
-        )
-        ks = wacc(ke, kd, weight, tax)
-        prices = price(gs, ks, ts)
-        scenarios[str(rho)] = dict(
-            p05_p50_p95=np.quantile(prices, [0.05, 0.5, 0.95]).tolist(),
-            rank_correlations={
-                key: float(spearmanr(x, prices).statistic)
-                for key, x in zip(["growth", "wacc", "terminal"], [gs, ks, ts])
-            },
-        )
-        np.savetxt(
-            root / f"scenario_{rho}.csv",
-            np.column_stack([gs, ks, ts, prices]),
-            delimiter=",",
-            header="growth,wacc,terminal,unit",
-            comments="",
-        )
+    scenarios = simulate(
+        root, cash, liquid, debt, shares, kd, weight, tax, growth.min(), g, growth.max()
+    )
     return dict(
         fcff=flows.to_dict(),
         growth=g,
@@ -131,3 +108,37 @@ def forecast_errors(db):
     if len(results) != 2:
         raise ValueError("expected two annual outcomes")
     return results
+
+
+def simulate(root, cash, liquid, debt, shares, kd, weight, tax, lo, g, hi):
+    """Generate the same common draws for private replay and public R checks."""
+
+    def price(a, b, c):
+        return bridge(dcf(cash, a, b, c)[0], liquid, debt, shares)[1]
+
+    # Common random numbers isolate scenario dependence.
+    z, u, v = np.random.default_rng(3003).standard_normal((3, 20000))
+    gs = triang.ppf(norm.cdf(z), (g - lo) / (hi - lo), loc=lo, scale=hi - lo)
+    ts = triang.ppf(norm.cdf(v), 0.5, loc=0.015, scale=0.02)
+    scenarios = {}
+    for rho in [-0.6, 0, 0.6]:
+        ke = triang.ppf(
+            norm.cdf(rho * z + np.sqrt(1 - rho**2) * u), 0.5, loc=0.075, scale=0.04
+        )
+        ks = wacc(ke, kd, weight, tax)
+        prices = price(gs, ks, ts)
+        scenarios[str(rho)] = dict(
+            p05_p50_p95=np.quantile(prices, [0.05, 0.5, 0.95]).tolist(),
+            rank_correlations={
+                key: float(spearmanr(x, prices).statistic)
+                for key, x in zip(["growth", "wacc", "terminal"], [gs, ks, ts])
+            },
+        )
+        np.savetxt(
+            root / f"scenario_{rho}.csv",
+            np.column_stack([gs, ks, ts, prices]),
+            delimiter=",",
+            header="growth,wacc,terminal,unit",
+            comments="",
+        )
+    return scenarios
