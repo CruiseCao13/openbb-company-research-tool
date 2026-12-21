@@ -34,9 +34,9 @@ Three design principles govern the system:
 
 ## 2. System topology
 
-This is a **target architecture**, not a claim that every box is production-ready. Solid paths show the intended information flow; the feedback path repeats research without rewriting historical evidence.
+This is a **target architecture**, not a claim that every box is production-ready. The indicated paths show intended information flow. New or contradictory observations trigger a fresh review without rewriting historical evidence.
 
-The opening architecture figure maps the flow from three independent observation categories to the evidence layer, shared research models, alternative comparison and risk gates. Unverified inputs must be revisited before deployment.
+The opening architecture figure maps the flow from three distinct observation categories to the evidence layer, shared research models, alternative comparison and risk gates. Unverified inputs must be revisited before deployment.
 
 ## 3. How a decision is derived
 
