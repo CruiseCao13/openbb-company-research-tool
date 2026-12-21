@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 from provider_provenance import record_source
+from history_contract import history_errors, record_history_scope
 from urllib.request import Request, urlopen
 
 SCHEMA_VERSION = "v5.0.0"
@@ -329,14 +330,19 @@ def _fetch_price_history_akshare(payload: dict[str, Any], ticker: str, ak: Any) 
     date_col = "日期"
     close_col = "收盘"
     volume_col = "成交量"
-    for _, row in frame.tail(260).iterrows():
+    for _, row in frame.iterrows():
         payload["price_history"].append(
             {
                 "date": str(row.get(date_col) or "")[:10],
                 "close": _num(row.get(close_col)),
                 "volume": _num(row.get(volume_col)),
+                "open": _num(row.get("开盘")),
+                "high": _num(row.get("最高")),
+                "low": _num(row.get("最低")),
             }
         )
+    record_history_scope(payload, "2020-01-01 onward", "provider_qfq_close_unverified")
+    record_source(payload, "price_history", "akshare_package", "stock_zh_a_hist(adjust=qfq)", getattr(ak, "__version__", None))
     return True
 
 
@@ -350,7 +356,7 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
     url = (
         "https://push2his.eastmoney.com/api/qt/stock/kline/get?"
         f"secid={_secid(ticker)}&fields1=f1,f2,f3,f4,f5,f6&"
-        "fields2=f51,f52,f53,f56&"
+        "fields2=f51,f52,f53,f54,f55,f56&"
         "klt=101&fqt=1&beg=20200101&end=20500101"
     )
     try:
@@ -360,48 +366,59 @@ def _fetch_price_history(payload: dict[str, Any], ticker: str) -> None:
             jsonp_url = (
                 "https://push2his.eastmoney.com/api/qt/stock/kline/get?"
                 f"cb=jQuery&secid={_secid(ticker)}&ut=fa5fd1943c7b386f172d6893dbfba10b&"
-                "fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f56&"
+                "fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56&"
                 "klt=101&fqt=1&beg=20200101&end=20500101"
             )
             data = _fetch_jsonp(jsonp_url).get("data") or {}
         except Exception:
             _fetch_price_history_sina(payload, ticker)
             return
-    for line in (data.get("klines") or [])[-260:]:
+    for line in (data.get("klines") or []):
         fields = str(line).split(",")
-        if len(fields) < 4:
+        if len(fields) < 6:
+            payload["price_history"].append({"date": fields[0], "close": None, "volume": None})
             continue
         payload["price_history"].append(
             {
                 "date": fields[0],
                 "close": _num(fields[2]),
-                "volume": _num(fields[3]),
+                "volume": _num(fields[5]),
+                "open": _num(fields[1]),
+                "high": _num(fields[3]),
+                "low": _num(fields[4]),
             }
         )
 
     if payload["price_history"]:
+        record_history_scope(payload, "2020-01-01 onward", "provider_qfq_close_unverified")
         record_source(payload, "price_history", "eastmoney_public", "push2his / stock/kline/get")
 
 
 def _fetch_price_history_sina(payload: dict[str, Any], ticker: str) -> None:
     url = (
         "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?"
-        f"symbol={_sina_symbol(ticker)}&scale=240&ma=no&datalen=260"
+        f"symbol={_sina_symbol(ticker)}&scale=240&ma=no&datalen=1500"
     )
     rows = _fetch_json(url)
     if not isinstance(rows, list):
         return
-    for row in rows[-260:]:
+    for row in rows:
         if not isinstance(row, dict):
+            payload["price_history"].append({"date": "", "close": None, "volume": None})
             continue
         payload["price_history"].append(
             {
                 "date": str(row.get("day") or "")[:10],
                 "close": _num(row.get("close")),
                 "volume": _num(row.get("volume")),
+                "open": _num(row.get("open")),
+                "high": _num(row.get("high")),
+                "low": _num(row.get("low")),
             }
         )
     if payload["price_history"]:
+        record_history_scope(payload, "up to 1500 daily observations requested", "provider_close_adjustment_unspecified")
+        payload["metadata"]["provider_limitations"].append("Sina requested 1500 observations; provider-side cap and completeness unverified")
         record_source(payload, "price_history", "sina_public", "CN_MarketData.getKLineData")
         payload["metadata"]["fallback_reason"] = "Price history sourced from Sina public endpoint; financials/profile may use Eastmoney"
     payload["metadata"]["data_quality_warnings"].append(
@@ -486,12 +503,14 @@ def _finalize_coverage(payload: dict[str, Any]) -> None:
         for key in ("name", "sector", "industry", "description")
     )
     is_bank = any(word in profile_text.lower() for word in ["bank", "银行", "货币金融"])
+    history_failures = history_errors(payload["price_history"])
+    payload["metadata"]["data_quality_warnings"].extend(history_failures)
     coverage = {
         "company_profile": bool(
             payload["company_profile"].get("name")
             and payload["company_profile"].get("description")
         ),
-        "price_history": any(p.get("close") is not None for p in payload["price_history"]),
+        "price_history": not history_failures,
         "income_statement": any(r.get("value") is not None for r in payload["income_statement"]),
         "balance_sheet": any(r.get("value") is not None for r in payload["balance_sheet"]),
         "cash_flow": any(r.get("value") is not None for r in payload["cash_flow"]),
