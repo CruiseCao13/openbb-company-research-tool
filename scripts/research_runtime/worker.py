@@ -44,6 +44,12 @@ PLAN = {
     "incidents": (("filing_review",), "incidents.py"),
     "managers": (("master","market"), "breadth.py capture.py holdings.json"),
     **{f"marks{i}": (("managers",),"breadth.py") for i in range(8)},
+    "primary_clocks": (("incidents",), "primary.py"),
+    "notice_scope": (("incidents",), "primary.py"),
+    "additional_links": (tuple(f"marks{i}" for i in range(8)), "broader.py"),
+    "additional_candidates": (("additional_links","candidates"),"broader.py"),
+    "extra_prices": (("additional_candidates",),"broader.py"),
+    **{"extra_"+k:(("extra_prices",),"broader.py") for k in YEARS},
 }
 
 
@@ -181,6 +187,23 @@ def child(name, tmp):
     elif name.startswith("marks") and name in PLAN:
         import breadth
         result = breadth.match(DATA, tmp, int(name[-1]))
+    elif name == "primary_clocks":
+        import primary
+        result = primary.clocks(DATA, RAW, tmp)
+    elif name == "notice_scope":
+        import primary
+        result = primary.exits(DATA, tmp)
+    elif name in ("additional_links","additional_candidates","extra_prices"):
+        import broader
+        if name == "additional_links":
+            result = broader.combined(DATA, tmp)
+        elif name == "additional_candidates":
+            result = broader.identify(DATA, tmp)
+        else:
+            result = broader.prices(DATA, RAW, tmp)
+    elif name.startswith("extra_lock") and name in PLAN:
+        import broader
+        result = broader.form_year(DATA, tmp, int(name[-4:]))
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
