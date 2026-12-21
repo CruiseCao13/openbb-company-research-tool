@@ -2,10 +2,56 @@
   "policy": "bounded-research-runtime-v1",
   "action": "NO_ACTION",
   "tasks": [
-    {"id": "LOCAL-001", "status": "VERIFIED", "scope": "Bounded runtime engineering only; no scientific validation", "evidence": "validation/test_runtime.py"},
-    {"id": "DATA-001", "status": "BLOCKED", "scope": "Restore private release and externally pinned capture digests", "unblock": "Supply original data release, integrity snapshot and a genuine dated case outside checkout; see environment.md"},
-    {"id": "CHAIN-001", "status": "BLOCKED", "depends_on": ["DATA-001"], "scope": "Run existing valuation and conditional review with real inputs, preserve negative results"},
-    {"id": "MATH-001", "status": "BLOCKED", "scope": "Independent local R validation", "unblock": "Rscript executable and recorded environment; existing GitHub R checks do not prove local validation"},
-    {"id": "P0-001", "status": "BLOCKED", "scope": "Independent dated security identity, corporate actions and terminal settlements", "unblock": "Licensed independent source export and settlement records; shared Yahoo endpoints are not independent"}
+    {
+      "id": "LOCAL-001",
+      "status": "VERIFIED",
+      "scope": "Bounded runtime engineering only; no scientific validation",
+      "evidence": "validation/test_runtime.py"
+    },
+    {
+      "id": "DATA-001",
+      "status": "BLOCKED",
+      "scope": "Restore private release and externally pinned capture digests",
+      "unblock": "Supply original data release, integrity snapshot and a genuine dated case outside checkout; see environment.md"
+    },
+    {
+      "id": "CHAIN-001",
+      "status": "BLOCKED",
+      "depends_on": [
+        "DATA-001"
+      ],
+      "scope": "Run existing valuation and conditional review with real inputs, preserve negative results"
+    },
+    {
+      "id": "MATH-001",
+      "status": "BLOCKED",
+      "scope": "Independent local R validation",
+      "unblock": "Rscript executable and recorded environment; existing GitHub R checks do not prove local validation"
+    },
+    {
+      "id": "P0-001",
+      "status": "BLOCKED",
+      "scope": "Independent dated security identity, corporate actions and terminal settlements",
+      "unblock": "Licensed independent source export and settlement records; shared Yahoo endpoints are not independent"
+    },
+    {
+      "id": "REBUILD-001",
+      "status": "IMPLEMENTED",
+      "scope": "New real WHR disclosure capture, two prior fiscal years, one inspected cash-flow outcome; private Parquet and DuckDB created",
+      "scientific_status": "NOT_VALIDATED",
+      "evidence": "docs/runtime/rebuild.md"
+    },
+    {
+      "id": "REBUILD-002",
+      "status": "BLOCKED",
+      "scope": "Reconstruct dated market and corporate-action histories for complete decision chain",
+      "unblock": "Authorized usable data export with identity, adjustments and provenance; SEC403, Yahoo429 and Stooq challenge not retried automatically"
+    },
+    {
+      "id": "SYNC-001",
+      "status": "BLOCKED",
+      "scope": "Review changed remote decision/risk contracts at cda18ec before advancing pinned runtime base",
+      "evidence": "No overlap with local sample model/runtime paths; no auto merge; isolated diagnostic commit remains reviewable"
+    }
   ]
 }
