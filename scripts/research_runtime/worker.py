@@ -67,6 +67,8 @@ PLAN = {
     "pool_score": (tuple("pool_"+k for k in YEARS)+("extended_score",),"pool_score.py score.py"),
     "pool_verify": (("pool_score","notice_scope"),"pool_score.py confirm.py extension.R"),
     "pool_review": (("annual_review","pool_score","issue_scope"),"pool_review.py pool_score.py confirm.py"),
+    "vintages": (("pool_review","annual_review"),"vintages.py"),
+    "coverage_gap": (("pool_score","fundamentals"),"coverage_gap.py"),
 }
 
 
@@ -284,6 +286,12 @@ def child(name, tmp):
     elif name == "pool_review":
         import pool_review
         result = pool_review.verify_scope(DATA,RAW,tmp)
+    elif name=="vintages":
+        import vintages
+        result = vintages.audit(DATA,RAW,tmp)
+    elif name=="coverage_gap":
+        import coverage_gap
+        result = coverage_gap.audit(DATA,RAW,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -477,7 +485,8 @@ def status():
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
                 selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
                 budget_misses=sum(r.get("missed_holds",0) for r in (score,extra,pool)),
-                missing_primary_times=clocks.get("missing_primary",0)+fresh.get("missing_primary",0),
+                missing_primary_times=read(DATA/"vintages/result.json").get(
+                    "missing_windows",clocks.get("missing_primary",0)+fresh.get("missing_primary",0)),
                 conflicting_time_windows=previous.get("conflicts",0)+sum(
                     c.get("wall_clock_conflict",0) for c in (clocks,fresh)),
                 unresolved_notice_windows=unknown+latest.get("remaining_windows",0),

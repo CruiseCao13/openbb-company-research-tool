@@ -103,3 +103,24 @@ def test_repeat_requires_full_same_ticker_ohlc_and_trading_session_bounds():
         result = repeats(db)
     assert result.copies.tolist()==[1,1,0,0]
     assert result.first_offset.tolist()[:2]==[1,-1]
+
+
+def test_whole_minutes_do_not_override_the_next_trading_session():
+    from vintages import timing
+    idx = pd.to_datetime(["2019-08-30","2019-09-03","2019-09-04"])
+    x = pd.DataFrame(dict(filed=[idx[0]]*3,available_from=[idx[1]]*3,
+        accepted=[pd.Timestamp("2019-08-30 17:11:44")]*3,
+        comparison=pd.to_datetime(["2019-08-30 17:11","2019-09-03 17:11",None])))
+    y = timing(x,idx)
+    assert y.result.tolist()==["same_minute","session_disagreement","missing"]
+    assert y.accepted.equals(x.accepted)
+
+
+def test_reported_loss_is_not_a_missing_fact():
+    from coverage_gap import tax_reasons
+    x = pd.DataFrame(dict(fcff=["missing_tax_or_nonpositive_pretax"]*4,
+        pretax=[None,0,-1,1],tax=[None,1,2,None]))
+    assert tax_reasons(x).tolist()==["pretax_not_reported","nonpositive_pretax",
+                                      "nonpositive_pretax","missing_tax"]
+    with pytest.raises(ValueError):
+        tax_reasons(x.assign(pretax=1,tax=1))
