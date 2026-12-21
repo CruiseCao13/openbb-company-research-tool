@@ -685,7 +685,7 @@ fn generated_paths_anchor_to_repo_root() {
         .expect("repo root");
     for path in [
         "reports/samples/AAPL/dashboard.html",
-        "reports/release_checks/v5_0/legacy_v5_readme_review.md",
+        "reports/release_checks/v5_0/readme_review.md",
         "reports/quality_runs/v5_quality_broad_30/content_quality_summary.md",
     ] {
         let absolute = repo.join(path);
