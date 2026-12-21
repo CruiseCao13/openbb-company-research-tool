@@ -1,7 +1,6 @@
 # Local bootstrap, 2026-12-21
 
-Issue: the available Mac checkout was on v5-rust-ai-blueprint at 83e2a42,
-not the latest integration research code. Use a separate linked worktree based
+The initial local checkout was at 83e2a42. The research branch had moved ahead. Use a separate linked worktree based
 on PR #8 head ff54d578c9b40be32d63fe2c7448ad110e9ac1a0. Main was d9276ff.
 No existing working files, other branches or historical results were replaced.
 No open issues were returned by the connected repository issue search.
