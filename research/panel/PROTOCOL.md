@@ -55,3 +55,25 @@ insufficient evidence. No discovery authorizes deployment.
    481, 2000 replicates, 95% interval and two-sided centered bootstrap p.
    FF5 HAC lag 6. Supplementary VW high-low OP and BE/ME quintile spreads.
    No substitution of industry findings for stock-level evidence.
+
+## Eligibility amendment before stock regressions
+
+Inspection of the identifiers revealed noncolliding ticker hints associated
+with a different issuer (e.g. SCG). A unique filename prefix alone is unsafe.
+Require an additional prior 13F issuer-name **and** price match on the
+same spell and CIK, no older than 550 days, not withdrawn, before inclusion
+in primary stock tests. Require the SEC original annual period within 550
+days, available during the spell and no unresolved same-day key ties.
+Withdraw a financial observation following an intervening amendment of
+the same period until a new annual period. Use the latest disclosed manager
+quarter globally for H2, censor at either amendment. No H1–H5 results have
+yet been inspected. These rules narrow the estimand to a selected
+name-and-price-matched large-cap panel and may exclude many failed names.
+Holdings already needed to establish identity imply H2 is especially
+conditional. Retain diagnostic counts before filtering. Test removal of
+windows with observed >5 bp return discrepancies, never treat unaudited
+rows as verified. Do not let index exits roll onto another issuer. Flag
+truncated outcomes, do not extrapolate terminal wealth. For H4 use only
+contemporaneous positive common shares and legacy close on known archive
+basis. Undo split scale from share date to legacy archive end using simple
+reported split factors. Quarantine nonstandard factors and mismatches.
