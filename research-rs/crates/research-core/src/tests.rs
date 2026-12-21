@@ -8,7 +8,8 @@ use crate::provider::{discover_repo_root, discover_repo_root_from, resolve_provi
 use crate::run_folder::RunFolder;
 use crate::types::{
     AiSelfReview, CheckStatus, CompanyProfile, CompanyUnderstanding, Confidence,
-    FinancialInterpretation, ProviderPayload, ResearchBlueprint, RunContext, StatementRow,
+    FinancialInterpretation, PricePoint, ProviderPayload, ResearchBlueprint, RunContext,
+    StatementRow,
 };
 use crate::validation::{
     apply_framework_challenge_guard, detect_wrong_framework_conflicts, has_space_lunar_identity,
@@ -45,6 +46,19 @@ fn normalized_financials_preserve_cashflow_signs() {
             currency: "USD".into(),
             ..Default::default()
         },
+        price_history: vec![
+            PricePoint {
+                date: "2025-01-02".into(),
+                close: Some(100.0),
+                adjusted_close: Some(98.0),
+                ..Default::default()
+            },
+            PricePoint {
+                date: "2025-01-03".into(),
+                close: None,
+                ..Default::default()
+            },
+        ],
         cash_flow: vec![
             StatementRow {
                 period: "FY2025".into(),
@@ -88,6 +102,12 @@ fn normalized_financials_preserve_cashflow_signs() {
     assert!(normalized.contains("\"value\": -25.0"));
     assert!(normalized.contains("\"value\": 100.0"));
     assert!(folder.data.join("valuation_snapshot.json").exists());
+    let price_path = folder.data.join("normalized_price_history.json");
+    let prices: crate::types::NormalizedPriceHistory =
+        crate::io::read_json(&price_path).expect("normalized price history");
+    assert_eq!(prices.points.len(), 2);
+    assert_eq!(prices.points[0].adjusted_close, Some(98.0));
+    assert_eq!(prices.points[1].close, None);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

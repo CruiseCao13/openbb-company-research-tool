@@ -441,15 +441,15 @@ fn cannot_claim_external_ai_without_ai_usage_proof() {
 }
 
 #[test]
-fn readme_has_v5_title() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_v5_title() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("OpenBB Company Research Tool v5.0"));
     assert!(readme.contains("Rust-Powered AI-Led Company Research Engine"));
 }
 
 #[test]
-fn readme_has_bilingual_sections() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_bilingual_sections() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("## English Product Overview"));
     assert!(readme.contains("## 中文产品说明"));
     assert!(readme.contains("Rust 驱动、AI 主导"));
@@ -457,8 +457,8 @@ fn readme_has_bilingual_sections() {
 }
 
 #[test]
-fn readme_has_mermaid_pipeline() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_mermaid_pipeline() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("```mermaid"));
     assert!(readme.contains("Provider Data"));
     assert!(readme.contains("Responsibility Split"));
@@ -466,8 +466,8 @@ fn readme_has_mermaid_pipeline() {
 }
 
 #[test]
-fn readme_primary_quickstart_uses_research_rs() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_primary_quickstart_uses_research_rs() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("Primary entry point: `research-rs`."));
     assert!(readme.contains("source \"$HOME/.cargo/env\""));
     assert!(readme
@@ -482,8 +482,8 @@ fn readme_primary_quickstart_uses_research_rs() {
 }
 
 #[test]
-fn readme_legacy_commands_not_in_primary_quickstart() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_legacy_commands_not_in_primary_quickstart() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(!readme.contains("openbb-research"));
     assert!(!readme.contains("cresearch"));
     assert!(!readme.contains("python scripts/company_research_tool.py"));
@@ -496,13 +496,13 @@ fn readme_legacy_commands_not_in_primary_quickstart() {
 }
 
 #[test]
-fn readme_legacy_commands_only_under_legacy_section() {
-    readme_legacy_commands_not_in_primary_quickstart();
+fn legacy_v5_readme_legacy_commands_only_under_legacy_section() {
+    legacy_v5_readme_legacy_commands_not_in_primary_quickstart();
 }
 
 #[test]
-fn readme_no_v43_current_product_sections() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_no_v43_current_product_sections() {
+    let readme = include_str!("../../../../README.v5.md");
     for banned in [
         "30-Second Demo",
         "v4.3 Asset-Aware Workflow",
@@ -526,26 +526,26 @@ fn readme_no_v43_current_product_sections() {
 }
 
 #[test]
-fn readme_not_stuck_on_v43_current_status() {
-    readme_no_v43_current_product_sections();
+fn legacy_v5_readme_not_stuck_on_v43_current_status() {
+    legacy_v5_readme_no_v43_current_product_sections();
 }
 
 #[test]
-fn readme_current_product_is_v5() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_current_product_is_v5() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.starts_with("# OpenBB Company Research Tool v5.0"));
     assert!(readme.contains("Rust-Powered AI-Led Company Research Engine"));
     assert!(readme.contains("An AI-led company research assistant, not a stock picker."));
 }
 
 #[test]
-fn readme_no_v43_current_body() {
-    readme_no_v43_current_product_sections();
+fn legacy_v5_readme_no_v43_current_body() {
+    legacy_v5_readme_no_v43_current_product_sections();
 }
 
 #[test]
-fn readme_legacy_sections_moved_to_history() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_legacy_sections_moved_to_history() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("docs/history_v2_v4.md"));
     assert!(!readme.contains("## v4.3 Asset-Aware Workflow"));
     assert!(!readme.contains("## v4.4 Batch Evaluation Foundation"));
@@ -561,8 +561,8 @@ fn docs_history_v2_v4_exists() {
 }
 
 #[test]
-fn readme_has_us_and_cn_sample_gallery() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_us_and_cn_sample_gallery() {
+    let readme = include_str!("../../../../README.v5.md");
     for needle in [
         "## v5 Sample Gallery",
         "reports/samples/AAPL/report/AAPL_research_report.md",
@@ -578,8 +578,8 @@ fn readme_has_us_and_cn_sample_gallery() {
 }
 
 #[test]
-fn readme_has_external_ai_usage_proof() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_external_ai_usage_proof() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("## How to Verify Real OpenAI API Usage"));
     assert!(readme.contains("metadata/ai_usage.json"));
     assert!(readme.contains("\"external_ai_used\": true"));
@@ -591,18 +591,18 @@ fn readme_has_external_ai_usage_proof() {
 }
 
 #[test]
-fn readme_explains_external_ai_usage() {
-    readme_has_external_ai_usage_proof();
+fn legacy_v5_readme_explains_external_ai_usage() {
+    legacy_v5_readme_has_external_ai_usage_proof();
 }
 
 #[test]
-fn readme_is_bilingual() {
-    readme_has_bilingual_sections();
+fn legacy_v5_readme_is_bilingual() {
+    legacy_v5_readme_has_bilingual_sections();
 }
 
 #[test]
-fn readme_has_limitations_and_disclaimer() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_limitations_and_disclaimer() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("## Limitations"));
     assert!(readme.contains("## Disclaimer"));
     assert!(readme.contains("## 免责声明"));
@@ -613,7 +613,7 @@ fn readme_has_limitations_and_disclaimer() {
 }
 
 #[test]
-fn readme_links_existing_v5_samples() {
+fn legacy_v5_readme_links_existing_v5_samples() {
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../");
     for path in [
         "reports/samples/AAPL/report/AAPL_research_report.md",
@@ -664,8 +664,8 @@ fn readme_links_existing_v5_samples() {
 }
 
 #[test]
-fn readme_sample_links_exist() {
-    readme_links_existing_v5_samples();
+fn legacy_v5_readme_sample_links_exist() {
+    legacy_v5_readme_links_existing_v5_samples();
 }
 
 #[test]
@@ -752,8 +752,8 @@ fn v5_sample_reports_use_v5_structure() {
 }
 
 #[test]
-fn readme_has_roadmap() {
-    let readme = include_str!("../../../../README.md");
+fn legacy_v5_readme_has_roadmap() {
+    let readme = include_str!("../../../../README.v5.md");
     assert!(readme.contains("v5.0"));
     assert!(readme.contains("v5.1"));
     assert!(readme.contains("v5.2"));
@@ -1062,4 +1062,41 @@ fn money_flow_specificity_report_lists_issue() {
     assert!(source.contains("Generic money-flow phrasing detected"));
     assert!(source.contains("money_flow_accuracy_report.md"));
     assert!(source.contains("data_limited_specificity"));
+}
+
+#[test]
+fn research_readme_describes_current_scope() {
+    let readme = include_str!("../../../../README.md");
+    assert!(readme.starts_with("# OpenBB Company Research Tool\n"));
+    for required in [
+        "Quantitative Research & Decision Science Engine",
+        "not independent price confirmation",
+        "BLOCKED / NO_ACTION",
+        "live trading is prohibited",
+        "not a full vintage point-in-time database",
+    ] {
+        assert!(readme.contains(required), "README missing {required}");
+    }
+}
+
+#[test]
+fn research_readme_links_docs_and_figures() {
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../");
+    let readme = include_str!("../../../../README.md");
+    for path in [
+        "README.v5.md",
+        "docs/roadmap/research-and-decision-science.md",
+        "docs/assets/research-architecture.png",
+        "docs/assets/experiment-001.png",
+        "docs/assets/risk-preflight.png",
+        "research/experiments/README.first-us-dataset.md",
+        "research/decision_gate.py",
+        "AGENTS.md",
+    ] {
+        assert!(readme.contains(path), "README missing link {path}");
+        assert!(
+            repo.join(path).is_file(),
+            "missing documentation file {path}"
+        );
+    }
 }

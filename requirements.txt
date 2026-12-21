@@ -5,6 +5,6 @@ pandas
 matplotlib
 plotly
 openai
-pydantic
+pydantic>=2,<3
 rich
 pytest

@@ -3,7 +3,7 @@ use crate::config::EngineConfig;
 use crate::io::{ensure_dir, read_json, write_if_changed, write_json};
 use crate::types::{ProviderPayload, ProviderStatus, RunContext};
 use anyhow::{anyhow, Result};
-use chrono::Local;
+use chrono::{Local, NaiveDate};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -73,7 +73,7 @@ pub fn fetch_provider_payload(
         write_provider_status(ctx, out_path, true, 0, "", "", status)?;
         if status != "PASS" && payload.error.is_none() {
             return Err(anyhow!(
-                "Cached payload failed provenance/status validation; retry with --force."
+                "Cached payload failed provenance/history/status validation; retry with --force."
             ));
         }
         return Ok(payload);
@@ -109,7 +109,7 @@ pub fn fetch_provider_payload(
     write_provider_status(ctx, out_path, false, 1, &stdout, &stderr, status)?;
     if status != "PASS" && payload.error.is_none() {
         return Err(anyhow!(
-            "Provider payload failed provenance/status validation."
+            "Provider payload failed provenance/history/status validation."
         ));
     }
     Ok(payload)
@@ -135,7 +135,67 @@ fn payload_status(payload: &ProviderPayload, requested: &str) -> &'static str {
     {
         return "PROVENANCE_UNVERIFIED";
     }
+    if !history_contract_valid(payload) {
+        return "HISTORY_UNVERIFIED";
+    }
     "PASS"
+}
+
+fn history_contract_valid(payload: &ProviderPayload) -> bool {
+    let Some(scope) = &payload.metadata.price_history_scope else {
+        return false;
+    };
+    let rows = &payload.price_history;
+    if rows.len() < 2
+        || scope.contract_version != "observed-history-v2"
+        || scope.returned_count != rows.len()
+        || scope.first_date.as_deref() != rows.first().map(|row| row.date.as_str())
+        || scope.last_date.as_deref() != rows.last().map(|row| row.date.as_str())
+        || scope.requested_range.trim().is_empty()
+        || scope.price_basis.trim().is_empty()
+        || scope.calendar_verified
+        || scope.adjustment_verified
+    {
+        return false;
+    }
+    let mut previous = None;
+    for row in rows {
+        let Ok(date) = NaiveDate::parse_from_str(&row.date, "%Y-%m-%d") else {
+            return false;
+        };
+        if date.format("%Y-%m-%d").to_string() != row.date
+            || previous.is_some_and(|last| date <= last)
+            || !row
+                .close
+                .is_some_and(|close| close.is_finite() && close > 0.0)
+        {
+            return false;
+        }
+        if [row.open, row.high, row.low, row.adjusted_close]
+            .into_iter()
+            .flatten()
+            .any(|value| !value.is_finite() || value <= 0.0)
+            || row
+                .volume
+                .is_some_and(|value| !value.is_finite() || value < 0.0)
+            || row
+                .split_ratio
+                .is_some_and(|value| !value.is_finite() || value < 0.0)
+            || row.dividend.is_some_and(|value| !value.is_finite())
+        {
+            return false;
+        }
+        for value in [row.open, row.close, row.high, row.low]
+            .into_iter()
+            .flatten()
+        {
+            if row.high.is_some_and(|high| high < value) || row.low.is_some_and(|low| low > value) {
+                return false;
+            }
+        }
+        previous = Some(date);
+    }
+    true
 }
 
 fn excerpt(text: &str) -> String {
@@ -288,7 +348,9 @@ fn write_provider_status(
 #[cfg(test)]
 mod provenance_tests {
     use super::*;
-    use crate::types::{ProviderDatasetSource, ProviderError, ProviderProvenance};
+    use crate::types::{
+        PriceHistoryScope, PricePoint, ProviderDatasetSource, ProviderError, ProviderProvenance,
+    };
 
     fn verified_payload() -> ProviderPayload {
         let mut payload = ProviderPayload {
@@ -297,6 +359,27 @@ mod provenance_tests {
             fetched_at: "2026-01-01T00:00:00Z".into(),
             ..Default::default()
         };
+        payload.price_history = vec![
+            PricePoint {
+                date: "2025-12-30".into(),
+                close: Some(101.0),
+                ..Default::default()
+            },
+            PricePoint {
+                date: "2025-12-31".into(),
+                close: Some(100.0),
+                ..Default::default()
+            },
+        ];
+        payload.metadata.price_history_scope = Some(PriceHistoryScope {
+            contract_version: "observed-history-v2".into(),
+            requested_range: "5y".into(),
+            returned_count: 2,
+            first_date: Some("2025-12-30".into()),
+            last_date: Some("2025-12-31".into()),
+            price_basis: "provider_close_auto_adjust_false".into(),
+            ..Default::default()
+        });
         payload.metadata.provenance = Some(ProviderProvenance {
             requested_provider: "openbb".into(),
             selected_adapter: "yfinance".into(),
@@ -341,6 +424,38 @@ mod provenance_tests {
         assert_eq!(payload_status(&payload, "openbb"), "PROVENANCE_UNVERIFIED");
         payload.error = Some(ProviderError::default());
         assert_eq!(payload_status(&payload, "openbb"), "PROVIDER_ERROR");
+    }
+
+    #[test]
+    fn truncated_legacy_cache_and_mismatched_scope_are_rejected() {
+        let mut payload = verified_payload();
+        payload.metadata.price_history_scope = None;
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
+        let mut payload = verified_payload();
+        let scope = payload.metadata.price_history_scope.as_mut().unwrap();
+        scope.returned_count = 260;
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
+    }
+
+    #[test]
+    fn invalid_or_duplicate_prices_cannot_pass_history_gate() {
+        let mut payload = verified_payload();
+        payload.price_history[0].close = None;
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
+        let mut payload = verified_payload();
+        payload.price_history.push(payload.price_history[0].clone());
+        let scope = payload.metadata.price_history_scope.as_mut().unwrap();
+        scope.returned_count = 3;
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
+    }
+
+    #[test]
+    fn malformed_ohlcv_cannot_pass_cached_history_gate() {
+        let mut payload = verified_payload();
+        payload.price_history[0].high = Some(50.0);
+        payload.price_history[0].low = Some(150.0);
+        payload.price_history[0].volume = Some(-2.0);
+        assert_eq!(payload_status(&payload, "openbb"), "HISTORY_UNVERIFIED");
     }
 
     #[test]

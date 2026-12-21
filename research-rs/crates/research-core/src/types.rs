@@ -69,6 +69,8 @@ pub struct NormalizedPriceHistory {
     pub ticker: String,
     pub price_currency: String,
     pub points: Vec<PricePoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price_history_scope: Option<PriceHistoryScope>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -86,6 +88,24 @@ pub struct PricePoint {
     pub date: String,
     pub close: Option<f64>,
     pub volume: Option<f64>,
+    pub open: Option<f64>,
+    pub high: Option<f64>,
+    pub low: Option<f64>,
+    pub adjusted_close: Option<f64>,
+    pub dividend: Option<f64>,
+    pub split_ratio: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PriceHistoryScope {
+    pub contract_version: String,
+    pub requested_range: String,
+    pub returned_count: usize,
+    pub first_date: Option<String>,
+    pub last_date: Option<String>,
+    pub price_basis: String,
+    pub calendar_verified: bool,
+    pub adjustment_verified: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -123,6 +143,8 @@ pub struct ProviderProvenance {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProviderMetadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price_history_scope: Option<PriceHistoryScope>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provenance: Option<ProviderProvenance>,
     #[serde(default)]

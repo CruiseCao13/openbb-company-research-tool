@@ -40,6 +40,6 @@ jobs:
       - name: Install offline-test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "pandas==2.2.3" matplotlib plotly yfinance openai pydantic rich pytest tabulate
+          python -m pip install "pandas==2.2.3" matplotlib plotly yfinance openai pydantic rich pytest tabulate "exchange-calendars==4.11.1"
       - name: Python regression suite (no live provider calls)
         run: python -m pytest -q tests

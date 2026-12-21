@@ -33,16 +33,157 @@
       "type": "object"
     },
     "price_history": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "close",
+          "volume"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "close": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "open": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "adjusted_close": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dividend": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "split_ratio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
     },
     "income_statement": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "period",
+          "metric",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
     },
     "balance_sheet": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "period",
+          "metric",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
     },
     "cash_flow": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "period",
+          "metric",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
     },
     "valuation_snapshot": {
       "type": "object"
@@ -136,11 +277,64 @@
               "format": "date-time"
             }
           }
+        },
+        "price_history_scope": {
+          "type": "object",
+          "required": [
+            "contract_version",
+            "requested_range",
+            "returned_count",
+            "first_date",
+            "last_date",
+            "price_basis",
+            "calendar_verified",
+            "adjustment_verified"
+          ],
+          "properties": {
+            "requested_range": {
+              "type": "string",
+              "minLength": 1
+            },
+            "returned_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "first_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "last_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "price_basis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendar_verified": {
+              "type": "boolean"
+            },
+            "adjustment_verified": {
+              "type": "boolean"
+            },
+            "contract_version": {
+              "const": "observed-history-v2"
+            }
+          }
         }
       }
     },
     "error": {
-      "type": "object"
+      "type": [
+        "object",
+        "null"
+      ]
     }
   }
 }

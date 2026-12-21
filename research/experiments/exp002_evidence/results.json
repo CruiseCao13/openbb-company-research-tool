@@ -1,0 +1,339 @@
+{
+  "assets": {
+    "AAPL": {
+      "total": 2.4399629860867313,
+      "mean_daily": 0.001182093345235335,
+      "variance_daily": 0.00039822217746472076,
+      "quantiles": [
+        -0.030124510683711355,
+        0.0011866605511687833,
+        0.030365548975349335
+      ],
+      "volatility": 0.3167838201693856,
+      "sharpe": 0.940349550807307,
+      "sortino": 1.3949307388248342,
+      "max_drawdown": -0.3142726566427495,
+      "var95": 0.03046536903791064,
+      "es95": 0.04442800614344017
+    },
+    "MSFT": {
+      "total": 1.7437434123047635,
+      "mean_daily": 0.0009878586190248707,
+      "variance_daily": 0.000369067616871357,
+      "quantiles": [
+        -0.028580510851021777,
+        0.0011111402906782697,
+        0.02794318750036285
+      ],
+      "volatility": 0.30496727603397383,
+      "sharpe": 0.8162855216194905,
+      "sortino": 1.1912979922722362,
+      "max_drawdown": -0.3714101689943654,
+      "var95": 0.02913491760892095,
+      "es95": 0.043094892393703475
+    },
+    "NVDA": {
+      "total": 21.483671753211187,
+      "mean_daily": 0.0030498525719448266,
+      "variance_daily": 0.0011519448907519206,
+      "quantiles": [
+        -0.05093175778777215,
+        0.003291166281398361,
+        0.055376885490176574
+      ],
+      "volatility": 0.538785776045994,
+      "sharpe": 1.4264720456623325,
+      "sortino": 2.233090758314757,
+      "max_drawdown": -0.6633518517921557,
+      "var95": 0.05122298645458634,
+      "es95": 0.06947665953357768
+    }
+  },
+  "annual_covariance": {
+    "AAPL": {
+      "AAPL": 0.1003519887211096,
+      "MSFT": 0.07229476067779753,
+      "NVDA": 0.10349896840375483
+    },
+    "MSFT": {
+      "AAPL": 0.07229476067779753,
+      "MSFT": 0.09300503945158196,
+      "NVDA": 0.11208300755494251
+    },
+    "NVDA": {
+      "AAPL": 0.10349896840375483,
+      "MSFT": 0.11208300755494251,
+      "NVDA": 0.29029011246948416
+    }
+  },
+  "correlation": {
+    "AAPL": {
+      "AAPL": 1.0,
+      "MSFT": 0.74832558174521,
+      "NVDA": 0.606396809357779
+    },
+    "MSFT": {
+      "AAPL": 0.74832558174521,
+      "MSFT": 1.0,
+      "NVDA": 0.6821351256083775
+    },
+    "NVDA": {
+      "AAPL": 0.606396809357779,
+      "MSFT": 0.6821351256083775,
+      "NVDA": 1.0
+    }
+  },
+  "exploratory_forecasts": {
+    "AAPL": {
+      "origins": 625,
+      "first": "2022-07-06",
+      "last": "2024-12-27",
+      "excess_mse": -2.7968832209529236e-07,
+      "hac95": [
+        -2.210788128071063e-06,
+        1.6514114838804783e-06
+      ],
+      "iid_beta11_win_mean": 0.4800637958532695
+    },
+    "MSFT": {
+      "origins": 625,
+      "first": "2022-07-06",
+      "last": "2024-12-27",
+      "excess_mse": 1.0095930099321557e-06,
+      "hac95": [
+        2.953828062103448e-07,
+        1.723803213653967e-06
+      ],
+      "iid_beta11_win_mean": 0.4433811802232855
+    },
+    "NVDA": {
+      "origins": 625,
+      "first": "2022-07-06",
+      "last": "2024-12-27",
+      "excess_mse": 3.5708306598068574e-06,
+      "hac95": [
+        -7.90575175836129e-07,
+        7.932236495449846e-06
+      ],
+      "iid_beta11_win_mean": 0.4784688995215311
+    }
+  },
+  "manifest": "6162b042cf27843370d80a8e05ce84ebe22293bf355431098337ccbc52874d57",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "duckdb": "1.4.3",
+    "pyarrow": "21.0.0",
+    "exchange-calendars": "4.11.1",
+    "statsmodels": "0.14.6",
+    "scipy": "1.17.0",
+    "pydantic": "2.13.4"
+  },
+  "same_vendor_diagnostics": {
+    "AAPL": {
+      "max_daily_difference_bp": 0.6417940767833308,
+      "date": "2020-05-08",
+      "dividends": 20,
+      "splits": 1,
+      "price_return": 2.3350423583162914
+    },
+    "MSFT": {
+      "max_daily_difference_bp": 1.0559922802155786,
+      "date": "2022-05-18",
+      "dividends": 20,
+      "splits": 0,
+      "price_return": 1.6242062807465274
+    },
+    "NVDA": {
+      "max_daily_difference_bp": 0.33408351638453126,
+      "date": "2020-02-27",
+      "dividends": 20,
+      "splits": 2,
+      "price_return": 21.39006254714012
+    }
+  },
+  "msft": {
+    "inputs_usd": {
+      "NetCashProvidedByUsedInOperatingActivities": 118548000000,
+      "PaymentsToAcquirePropertyPlantAndEquipment": 44477000000,
+      "InterestExpense": 2935000000,
+      "IncomeTaxExpenseBenefit": 19651000000,
+      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 107787000000
+    },
+    "effective_tax": 0.18231326597827197,
+    "fcff_proxy": 76470910564.35378,
+    "accepted": "2024-07-30T20:06:22+00:00",
+    "scenarios": {
+      "low": {
+        "growth": 0.02,
+        "wacc": 0.10758843367010865,
+        "terminal_growth": 0.015,
+        "ev": 855942340476.2914,
+        "pv_terminal": 555282985237.9054,
+        "terminal_share": 0.6487387747741474
+      },
+      "central": {
+        "growth": 0.07,
+        "wacc": 0.08958843367010864,
+        "terminal_growth": 0.025,
+        "ev": 1470557556516.208,
+        "pv_terminal": 1108337022787.9036,
+        "terminal_share": 0.7536848985452735
+      },
+      "high": {
+        "growth": 0.12,
+        "wacc": 0.07158843367010864,
+        "terminal_growth": 0.035,
+        "ev": 3135410555862.529,
+        "pv_terminal": 2698005433304.0776,
+        "terminal_share": 0.8604951043044109
+      }
+    },
+    "sensitivity": [
+      {
+        "wacc": 0.075,
+        "terminal": 0.015,
+        "ev": 1640879318833.9617
+      },
+      {
+        "wacc": 0.075,
+        "terminal": 0.025,
+        "ev": 1908586510505.5571
+      },
+      {
+        "wacc": 0.075,
+        "terminal": 0.035,
+        "ev": 2310147298012.951
+      },
+      {
+        "wacc": 0.09,
+        "terminal": 0.015,
+        "ev": 1305197073306.402
+      },
+      {
+        "wacc": 0.09,
+        "terminal": 0.025,
+        "ev": 1461057025300.0537
+      },
+      {
+        "wacc": 0.09,
+        "terminal": 0.035,
+        "ev": 1673593323473.2153
+      },
+      {
+        "wacc": 0.105,
+        "terminal": 0.015,
+        "ev": 1081742455293.053
+      },
+      {
+        "wacc": 0.105,
+        "terminal": 0.025,
+        "ev": 1181658110676.2388
+      },
+      {
+        "wacc": 0.105,
+        "terminal": 0.035,
+        "ev": 1310121096168.9062
+      }
+    ],
+    "simulated_ev_p05_p50_p95": [
+      1156232971308.4597,
+      1473231949594.684,
+      1926292269103.318
+    ]
+  },
+  "portfolio_es95": 0.03577682716388756,
+  "stress_return": -0.2,
+  "preflight": {
+    "policy_version": "research-preflight-v1",
+    "scope": "historical_snapshot_preflight_only",
+    "manifest_sha256": "6162b042cf27843370d80a8e05ce84ebe22293bf355431098337ccbc52874d57",
+    "validation_sha256": "7d6820463a96459f57bbaddea3fd663878edd912adb811985880c38b38a1f274",
+    "research_ready": false,
+    "execution_allowed": false,
+    "live_trading_allowed": false,
+    "symbols": {
+      "AAPL": {
+        "status": "BLOCKED",
+        "action": "NO_ACTION",
+        "research_ready": false,
+        "execution_allowed": false,
+        "checks": {
+          "observed_structure": "PASS",
+          "library_calendar_coverage": "PASS",
+          "same_upstream_consistency": "PASS",
+          "selected_corporate_action_spot_checks": "PASS",
+          "selected_sec_facts": "PASS"
+        },
+        "blockers": [
+          "independent_quote_reconciliation",
+          "complete_corporate_actions_and_total_return",
+          "historical_point_in_time_vintage",
+          "out_of_sample_strategy_validation",
+          "portfolio_and_execution_risk_validation",
+          "paper_execution_authorization"
+        ]
+      },
+      "MSFT": {
+        "status": "BLOCKED",
+        "action": "NO_ACTION",
+        "research_ready": false,
+        "execution_allowed": false,
+        "checks": {
+          "observed_structure": "PASS",
+          "library_calendar_coverage": "PASS",
+          "same_upstream_consistency": "PASS",
+          "selected_corporate_action_spot_checks": "PASS",
+          "selected_sec_facts": "PASS"
+        },
+        "blockers": [
+          "independent_quote_reconciliation",
+          "complete_corporate_actions_and_total_return",
+          "historical_point_in_time_vintage",
+          "out_of_sample_strategy_validation",
+          "portfolio_and_execution_risk_validation",
+          "paper_execution_authorization"
+        ]
+      },
+      "NVDA": {
+        "status": "BLOCKED",
+        "action": "NO_ACTION",
+        "research_ready": false,
+        "execution_allowed": false,
+        "checks": {
+          "observed_structure": "PASS",
+          "library_calendar_coverage": "PASS",
+          "same_upstream_consistency": "PASS",
+          "selected_corporate_action_spot_checks": "PASS",
+          "selected_sec_facts": "PASS"
+        },
+        "blockers": [
+          "independent_quote_reconciliation",
+          "complete_corporate_actions_and_total_return",
+          "historical_point_in_time_vintage",
+          "out_of_sample_strategy_validation",
+          "portfolio_and_execution_risk_validation",
+          "paper_execution_authorization"
+        ]
+      }
+    },
+    "limitations": [
+      "Calendar comparison is against a library, not independent certification.",
+      "Yahoo and its SDK are the same upstream.",
+      "Selected issuer events and SEC facts do not establish total return or full vintage PIT.",
+      "This output is a negative eligibility gate, not an investment recommendation or an order."
+    ]
+  },
+  "risk_screen": {
+    "action": "NO_ACTION",
+    "blockers": [
+      "execution_disabled",
+      "evidence",
+      "model_uncertainty",
+      "liquidity",
+      "opportunity_cost",
+      "tail_risk"
+    ],
+    "execution_allowed": false
+  }
+}

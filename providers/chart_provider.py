@@ -10,8 +10,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from research_math import DRAWDOWN_FORMULA_VERSION, drawdown_path
 
 import matplotlib
 
@@ -20,7 +27,7 @@ import matplotlib.pyplot as plt
 
 
 FIGURES = [
-    ("Figure_01_price_vs_benchmark.png", "Price / Benchmark Performance", "price"),
+    ("Figure_01_price_vs_benchmark.png", "Observed Close Price History", "price"),
     ("Figure_02_drawdown.png", "Drawdown / Risk Path", "drawdown"),
     ("Figure_03_financial_trend.png", "Financial Trend", "financial"),
     ("Figure_04_money_flow.png", "Money Flow / Cash Flow Bridge", "money_flow"),
@@ -91,38 +98,65 @@ def generate(payload_path: Path, chart_dir: Path) -> list[dict[str, Any]]:
 
     prices = payload.get("price_history", [])
     price_file = chart_dir / FIGURES[0][0]
-    if len(prices) >= 5:
-        tail = prices[-120:]
-        x = [p["date"] for p in tail]
-        y = [float(p["close"]) for p in tail if p.get("close") is not None]
-        if len(y) == len(x):
-            _save_line_chart(
-                price_file,
-                f"Figure 1. {ticker} price path",
-                f"{ticker} | provider: {provider} | unit: {currency}",
-                x,
-                y,
-                f"Price ({currency})",
-            )
-            manifest.append({"figure": 1, "title": "Price / Benchmark Performance", "file": price_file.name, "status": "PASS", "source": "provider_payload.json", "data_used": ["price_history.close"], "research_question": "How did the stock's price path behave over the available period?", "why_selected": "Price path is the starting evidence for opportunity cost and volatility context."})
-        else:
-            manifest.append(_write_gap(price_file, 1, "Price / Benchmark Performance", "price history has missing close values"))
-    else:
-        manifest.append(_write_gap(price_file, 1, "Price / Benchmark Performance", "not enough price history"))
-
     drawdown_file = chart_dir / FIGURES[1][0]
-    if len(prices) >= 5 and manifest[0]["status"] == "PASS":
-        closes = [float(p["close"]) for p in prices[-120:] if p.get("close") is not None]
-        dates = [p["date"] for p in prices[-120:] if p.get("close") is not None]
-        peak = closes[0]
-        dd = []
-        for c in closes:
-            peak = max(peak, c)
-            dd.append((c / peak - 1.0) * 100.0)
-        _save_line_chart(drawdown_file, f"Figure 2. {ticker} drawdown path", f"{ticker} | provider: {provider} | unit: %", dates, dd, "Drawdown (%)", THEME["risk"])
-        manifest.append({"figure": 2, "title": "Drawdown / Risk Path", "file": drawdown_file.name, "status": "PASS", "source": "provider_payload.json", "data_used": ["price_history.close"], "research_question": "How large were the peak-to-trough losses?", "why_selected": "Drawdown makes the risk path visible instead of hiding it behind return numbers."})
+    try:
+        if not isinstance(prices, list) or len(prices) < 5:
+            raise ValueError("not enough price history")
+        dates = [p["date"] for p in prices]
+        # Reject non-ISO dates and invalid order, rather than silently sorting
+        # or dropping observations. This is not an exchange-calendar check.
+        parsed = [date.fromisoformat(d) for d in dates]
+        if any(d.isoformat() != raw for d, raw in zip(parsed, dates)):
+            raise ValueError("price history requires ISO session dates")
+        raw_closes = [p["close"] for p in prices]
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in raw_closes):
+            raise ValueError("price history requires numeric close values")
+        close = pd.Series(raw_closes, index=pd.Index(parsed))
+        full_drawdown = drawdown_path(close)
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+        manifest.append(_write_gap(price_file, 1, FIGURES[0][1], str(exc)))
+        manifest.append(_write_gap(drawdown_file, 2, FIGURES[1][1], str(exc)))
     else:
-        manifest.append(_write_gap(drawdown_file, 2, "Drawdown / Risk Path", "not enough valid price history"))
+        # Limit visual density only; never reset the running peak at the crop.
+        x = dates[-120:]
+        scope = {
+            "calculation_start": dates[0],
+            "calculation_end": dates[-1],
+            "calculation_observations": len(dates),
+            "display_start": x[0],
+            "display_end": x[-1],
+            "display_observations": len(x),
+            "price_basis": "provider_payload.price_history.close; adjustment unverified",
+            "calendar_verified": False,
+            "benchmark_included": False,
+        }
+        subtitle = f"{ticker} | observed close | {x[0]} to {x[-1]}"
+        _save_line_chart(price_file, f"Figure 1. {ticker} close price",
+                         subtitle, x, close.iloc[-120:].tolist(), f"Price ({currency})")
+        manifest.append({
+            "figure": 1, "title": FIGURES[0][1], "file": price_file.name,
+            "status": "PASS", "source": "provider_payload.json",
+            "data_used": ["price_history.close"],
+            "research_question": "How did the observed close price behave?",
+            "why_selected": "Single-security price history; no benchmark or total-return claim.",
+            "scope": scope,
+        })
+        _save_line_chart(
+            drawdown_file, f"Figure 2. {ticker} observed drawdown",
+            f"Peak history starts {dates[0]} | displayed from {x[0]}",
+            x, (full_drawdown.iloc[-120:] * 100).tolist(), "Drawdown (%)", THEME["risk"],
+        )
+        manifest.append({
+            "figure": 2, "title": FIGURES[1][1], "file": drawdown_file.name,
+            "status": "PASS", "source": "provider_payload.json",
+            "data_used": ["price_history.close"],
+            "research_question": "How large were the observed close-price peak-to-trough losses?",
+            "why_selected": "Drawdown uses the entire available price series before display cropping.",
+            "scope": scope,
+            "formula_version": DRAWDOWN_FORMULA_VERSION,
+            "max_drawdown": float(full_drawdown.min()),
+            "last_drawdown": float(full_drawdown.iloc[-1]),
+        })
 
     fin_file = chart_dir / FIGURES[2][0]
     revenue = _rows(payload, "income_statement", ["revenue", "营业收入"])

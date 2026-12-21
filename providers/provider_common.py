@@ -17,10 +17,12 @@ from pathlib import Path
 from typing import Any
 
 from provider_provenance import finalize_provenance, record_source
+from history_contract import history_errors, provider_number, record_history_scope
 
 
 def _base_payload(ticker: str, market: str, provider: str) -> dict[str, Any]:
     return {
+        "schema_version": "v5.0.0",
         "ticker": ticker.upper(),
         "market": market.upper(),
         "provider": provider,
@@ -82,11 +84,7 @@ def _error_payload(ticker: str, market: str, provider: str, error_type: str, mes
 
 
 def _finite_number(value: Any) -> float | None:
-    try:
-        number = float(value)
-        return number if math.isfinite(number) else None
-    except (TypeError, ValueError, OverflowError):
-        return None
+    return provider_number(value)
 
 
 def _statement_rows(frame: Any, unit: str) -> list[dict[str, Any]]:
@@ -137,16 +135,25 @@ def fetch_yfinance(ticker: str, market: str, provider: str) -> dict[str, Any]:
             "exchange": info.get("exchange") or "",
             "currency": info.get("currency") or "",
         }
-        hist = tk.history(period="5y", auto_adjust=False)
+        hist = tk.history(period="5y", auto_adjust=False, actions=True, keepna=True)
         if hist is not None and not hist.empty:
-            for date, row in hist.tail(260).iterrows():
+            for date, row in hist.iterrows():
                 payload["price_history"].append({
                     "date": str(date.date()),
                     "close": _finite_number(row.get("Close")),
                     "volume": _finite_number(row.get("Volume")),
+                    "open": _finite_number(row.get("Open")),
+                    "high": _finite_number(row.get("High")),
+                    "low": _finite_number(row.get("Low")),
+                    "adjusted_close": _finite_number(row.get("Adj Close")),
+                    "dividend": _finite_number(row.get("Dividends")),
+                    "split_ratio": _finite_number(row.get("Stock Splits")),
                 })
+        record_history_scope(payload, "5y", "provider_close_auto_adjust_false")
+        history_failures = history_errors(payload["price_history"])
+        payload["metadata"]["data_quality_warnings"].extend(history_failures)
         if any(row.get("close") is not None and math.isfinite(row["close"]) and row["close"] > 0 for row in payload["price_history"]):
-            record_source(payload, "price_history", "yfinance", "Ticker.history(period=5y, auto_adjust=False)", version)
+            record_source(payload, "price_history", "yfinance", "Ticker.history(period=5y, auto_adjust=False, actions=True, keepna=True)", version)
         payload["income_statement"] = _statement_rows(getattr(tk, "financials", None), payload["company_profile"]["currency"])
         payload["balance_sheet"] = _statement_rows(getattr(tk, "balance_sheet", None), payload["company_profile"]["currency"])
         payload["cash_flow"] = _statement_rows(getattr(tk, "cashflow", None), payload["company_profile"]["currency"])
@@ -170,8 +177,11 @@ def fetch_yfinance(ticker: str, market: str, provider: str) -> dict[str, Any]:
         payload["missing_fields"] = [field for field, present in coverage.items() if not present]
         if not payload["company_profile"]["currency"]:
             payload["metadata"]["data_quality_warnings"].append("currency_missing; no currency inferred")
-        if "price_history" not in payload["metadata"].get("dataset_sources", {}):
-            payload["error"] = {"error_type": "ProviderDataGap", "error_message": "No usable price observations returned by yfinance.", "stage": "provider_fetch"}
+        if history_failures:
+            payload["data_coverage"]["price_history"] = False
+            if "price_history" not in payload["missing_fields"]:
+                payload["missing_fields"].append("price_history")
+            payload["error"] = {"error_type": "ProviderDataGap", "error_message": "; ".join(history_failures), "stage": "provider_fetch"}
             payload["provider_status"] = "PROVIDER_ERROR"
         if not payload["income_statement"]:
             payload["metadata"]["data_quality_warnings"].append("income_statement_missing")
@@ -204,6 +214,10 @@ def fetch_cn_placeholder(ticker: str, market: str, provider: str) -> dict[str, A
             payload = module.fetch(ticker)
             if payload.get("error") or payload.get("provider_status") != "PASS":
                 messages.append(module_name + ": returned failed payload")
+                attempts.append({"adapter": module_name, "status": "FAILED"})
+                continue
+            if history_errors(payload["price_history"]):
+                messages.append(module_name + ": invalid or insufficient price history")
                 attempts.append({"adapter": module_name, "status": "FAILED"})
                 continue
             if not payload["metadata"].get("dataset_sources", {}).get("price_history"):

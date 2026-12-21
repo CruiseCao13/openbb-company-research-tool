@@ -62,12 +62,8 @@ pub fn write_normalized_outputs(folder: &RunFolder, payload: &ProviderPayload) -
         schema_version: SCHEMA_VERSION.to_string(),
         ticker: payload.ticker.clone(),
         price_currency: payload.company_profile.currency.clone(),
-        points: payload
-            .price_history
-            .iter()
-            .filter(|point| point.close.map(|value| value.is_finite()).unwrap_or(false))
-            .cloned()
-            .collect(),
+        points: payload.price_history.clone(),
+        price_history_scope: payload.metadata.price_history_scope.clone(),
     };
     write_json(&folder.data.join("normalized_financials.json"), &financials)?;
     write_json(
@@ -78,7 +74,7 @@ pub fn write_normalized_outputs(folder: &RunFolder, payload: &ProviderPayload) -
     write_if_changed(
         &folder.audit.join("normalizer_report.md"),
         &format!(
-            "# Normalizer Report\n\nStatus: PASS\n\nProvider data was normalized before report rendering. Non-finite numeric values and empty metric rows are removed from normalized outputs; raw provider data remains locked in `raw/provider_payload.json`.\n\n| Output | Rows / Fields |\n|---|---:|\n| normalized income rows | {} |\n| normalized balance rows | {} |\n| normalized cash-flow rows | {} |\n| normalized price points | {} |\n| valuation raw keys | {} |\n\nRenderer and dashboard should use typed normalized data or typed AI artifacts, not ad hoc raw JSON field access.\n",
+            "# Normalizer Report\n\nStatus: PASS\n\nProvider data was normalized before report rendering. Invalid financial rows are excluded; price observations (including missing prices) are retained without compression. Normalization alone does not verify price integrity or calendar completeness; raw provider data remains locked in `raw/provider_payload.json`.\n\n| Output | Rows / Fields |\n|---|---:|\n| normalized income rows | {} |\n| normalized balance rows | {} |\n| normalized cash-flow rows | {} |\n| normalized price points | {} |\n| valuation raw keys | {} |\n\nRenderer and dashboard should use typed normalized data or typed AI artifacts, not ad hoc raw JSON field access.\n",
             financials.income_statement.len(),
             financials.balance_sheet.len(),
             financials.cash_flow.len(),
