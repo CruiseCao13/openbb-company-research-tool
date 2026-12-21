@@ -1,0 +1,783 @@
+{
+  "action": "NO_ACTION",
+  "actions": {
+    "assumed_costs_bp": {
+      "0": {
+        "comparisons": {
+          "cash": {
+            "better": 34,
+            "ci95": [
+              -0.0015379666386571133,
+              0.00578083782561772
+            ],
+            "lags": 6,
+            "mean_net_difference": 0.0021214355934803027,
+            "months": 57,
+            "p": 0.2558586304427206
+          },
+          "controls": {
+            "better": 29,
+            "ci95": [
+              -0.00028784376430332134,
+              0.00012088661751941735
+            ],
+            "lags": 6,
+            "mean_net_difference": -8.347857339195199e-05,
+            "months": 57,
+            "p": 0.42336261178970735
+          },
+          "market": {
+            "better": 13,
+            "ci95": [
+              -0.020732073452191135,
+              -0.008133827290672836
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.01443295037143198,
+            "months": 57,
+            "p": 7.095821930270041e-06
+          },
+          "same_gross": {
+            "better": 25,
+            "ci95": [
+              -0.0032641529382971043,
+              0.0027100688332211886
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.00027704205253795735,
+            "months": 57,
+            "p": 0.85575658181368
+          },
+          "same_volatility": {
+            "better": 18,
+            "ci95": [
+              -0.005912711942164324,
+              -4.4810623041113655e-05
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.002978761282602718,
+            "months": 57,
+            "p": 0.04660208700668413
+          }
+        },
+        "options": {
+          "active": {
+            "loss_vs_cash": 0.03244506291475541,
+            "mean_exposure": 1.0,
+            "mean_net": 0.011054094383131123,
+            "missed_if_wait": 0.04287284150841284,
+            "n": 57
+          },
+          "bounded": {
+            "loss_vs_cash": 0.0036755913302665604,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.0027477513829539915,
+            "missed_if_wait": 0.005797026923746863,
+            "n": 57
+          },
+          "cap_only": {
+            "loss_vs_cash": 0.008111265728688852,
+            "mean_exposure": 0.25,
+            "mean_net": 0.0032332604378880474,
+            "missed_if_wait": 0.01071821037710321,
+            "n": 57
+          },
+          "cash": {
+            "loss_vs_cash": 0.0,
+            "mean_exposure": 0.0,
+            "mean_net": 0.0006263157894736892,
+            "missed_if_wait": 0.0,
+            "n": 57
+          },
+          "controls": {
+            "loss_vs_cash": 0.003708794301062669,
+            "mean_exposure": 0.1287373522824493,
+            "mean_net": 0.0028312299563459445,
+            "missed_if_wait": 0.005913708467934923,
+            "n": 57
+          },
+          "market": {
+            "loss_vs_cash": 0.007552631578947378,
+            "mean_exposure": 1.0,
+            "mean_net": 0.017180701754385973,
+            "missed_if_wait": 0.024107017543859664,
+            "n": 57
+          },
+          "same_gross": {
+            "loss_vs_cash": 0.0008698253496571433,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.0030247934354919494,
+            "missed_if_wait": 0.003268302995675404,
+            "n": 57
+          },
+          "same_volatility": {
+            "loss_vs_cash": 0.002809894704191374,
+            "mean_exposure": 0.36393020992409064,
+            "mean_net": 0.005726512665556709,
+            "missed_if_wait": 0.007910091580274394,
+            "n": 57
+          }
+        }
+      },
+      "10": {
+        "comparisons": {
+          "cash": {
+            "better": 33,
+            "ci95": [
+              -0.001765654617524314,
+              0.005498627414048486
+            ],
+            "lags": 6,
+            "mean_net_difference": 0.001866486398262086,
+            "months": 57,
+            "p": 0.3138447993584288
+          },
+          "controls": {
+            "better": 28,
+            "ci95": [
+              -0.0002835460597286943,
+              0.0001216399316381538
+            ],
+            "lags": 6,
+            "mean_net_difference": -8.095306404527021e-05,
+            "months": 57,
+            "p": 0.43352632265107227
+          },
+          "market": {
+            "better": 14,
+            "ci95": [
+              -0.01898536848661665,
+              -0.006390430646683753
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.012687899566650196,
+            "months": 57,
+            "p": 7.852409711593481e-05
+          },
+          "same_gross": {
+            "better": 25,
+            "ci95": [
+              -0.0032641529382971034,
+              0.0027100688332211886
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.0002770420525379574,
+            "months": 57,
+            "p": 0.8557565818136801
+          },
+          "same_volatility": {
+            "better": 20,
+            "ci95": [
+              -0.00542352119764364,
+              0.00041182108169813235
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.002505850057972753,
+            "months": 57,
+            "p": 0.09231304923029951
+          }
+        },
+        "options": {
+          "active": {
+            "loss_vs_cash": 0.033261852363123796,
+            "mean_exposure": 1.0,
+            "mean_net": 0.009054094383131123,
+            "missed_if_wait": 0.04168963095678122,
+            "n": 57
+          },
+          "bounded": {
+            "loss_vs_cash": 0.003772595121183552,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.0024928021877357754,
+            "missed_if_wait": 0.005639081519445637,
+            "n": 57
+          },
+          "cap_only": {
+            "loss_vs_cash": 0.008315463090780949,
+            "mean_exposure": 0.25,
+            "mean_net": 0.0027332604378880474,
+            "missed_if_wait": 0.010422407739195306,
+            "n": 57
+          },
+          "cash": {
+            "loss_vs_cash": 0.0,
+            "mean_exposure": 0.0,
+            "mean_net": 0.0006263157894736892,
+            "missed_if_wait": 0.0,
+            "n": 57
+          },
+          "controls": {
+            "loss_vs_cash": 0.0038067878997690074,
+            "mean_exposure": 0.1287373522824493,
+            "mean_net": 0.0025737552517810457,
+            "missed_if_wait": 0.0057542273620763635,
+            "n": 57
+          },
+          "market": {
+            "loss_vs_cash": 0.008007017543859659,
+            "mean_exposure": 1.0,
+            "mean_net": 0.015180701754385972,
+            "missed_if_wait": 0.022561403508771942,
+            "n": 57
+          },
+          "same_gross": {
+            "loss_vs_cash": 0.0009292619108342903,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.0027698442402737324,
+            "missed_if_wait": 0.0030727903616343337,
+            "n": 57
+          },
+          "same_volatility": {
+            "loss_vs_cash": 0.0029955287750624833,
+            "mean_exposure": 0.36393020992409064,
+            "mean_net": 0.004998652245708528,
+            "missed_if_wait": 0.007367865231297323,
+            "n": 57
+          }
+        }
+      },
+      "25": {
+        "comparisons": {
+          "cash": {
+            "better": 32,
+            "ci95": [
+              -0.0021076823303043876,
+              0.005075807541173909
+            ],
+            "lags": 6,
+            "mean_net_difference": 0.0014840626054347609,
+            "months": 57,
+            "p": 0.41803685466497
+          },
+          "controls": {
+            "better": 28,
+            "ci95": [
+              -0.00027719556894633616,
+              0.000122865968895841
+            ],
+            "lags": 6,
+            "mean_net_difference": -7.716480002524756e-05,
+            "months": 57,
+            "p": 0.4495983396368912
+          },
+          "market": {
+            "better": 19,
+            "ci95": [
+              -0.016365814400444944,
+              -0.003774832318510105
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.010070323359477523,
+            "months": 57,
+            "p": 0.001717511577490008
+          },
+          "same_gross": {
+            "better": 25,
+            "ci95": [
+              -0.003264152938297104,
+              0.002710068833221189
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.00027704205253795724,
+            "months": 57,
+            "p": 0.8557565818136801
+          },
+          "same_volatility": {
+            "better": 22,
+            "ci95": [
+              -0.00469408957962929,
+              0.0011011231375736765
+            ],
+            "lags": 6,
+            "mean_net_difference": -0.001796483221027807,
+            "months": 57,
+            "p": 0.22430677483620176
+          }
+        },
+        "options": {
+          "active": {
+            "loss_vs_cash": 0.03457113456753244,
+            "mean_exposure": 1.0,
+            "mean_net": 0.006054094383131122,
+            "missed_if_wait": 0.039998913161189885,
+            "n": 57
+          },
+          "bounded": {
+            "loss_vs_cash": 0.003933846295237864,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.00211037839490845,
+            "missed_if_wait": 0.005417908900672625,
+            "n": 57
+          },
+          "cap_only": {
+            "loss_vs_cash": 0.00864278364188311,
+            "mean_exposure": 0.25,
+            "mean_net": 0.0019832604378880476,
+            "missed_if_wait": 0.009999728290297471,
+            "n": 57
+          },
+          "cash": {
+            "loss_vs_cash": 0.0,
+            "mean_exposure": 0.0,
+            "mean_net": 0.0006263157894736892,
+            "missed_if_wait": 0.0,
+            "n": 57
+          },
+          "controls": {
+            "loss_vs_cash": 0.003969519178721881,
+            "mean_exposure": 0.1287373522824493,
+            "mean_net": 0.0021875431949336973,
+            "missed_if_wait": 0.005530746584181891,
+            "n": 57
+          },
+          "market": {
+            "loss_vs_cash": 0.008914035087719313,
+            "mean_exposure": 1.0,
+            "mean_net": 0.012180701754385972,
+            "missed_if_wait": 0.0204684210526316,
+            "n": 57
+          },
+          "same_gross": {
+            "loss_vs_cash": 0.001045764383611574,
+            "mean_exposure": 0.12747459760910848,
+            "mean_net": 0.002387420447446407,
+            "missed_if_wait": 0.002806869041584292,
+            "n": 57
+          },
+          "same_volatility": {
+            "loss_vs_cash": 0.0033780993294862463,
+            "mean_exposure": 0.36393020992409064,
+            "mean_net": 0.003906861615936257,
+            "missed_if_wait": 0.006658645155948813,
+            "n": 57
+          }
+        }
+      }
+    },
+    "bad_predictions": 0,
+    "matched_origins": 57,
+    "previous_origins": 57,
+    "realized_stock_day_breaches": {
+      "bounded": {
+        "above": 24,
+        "mean_excess": 0.0015257304249443422,
+        "observed": 57
+      },
+      "cap_only": {
+        "above": 48,
+        "mean_excess": 0.006577068383447457,
+        "observed": 57
+      },
+      "controls": {
+        "above": 24,
+        "mean_excess": 0.0016121132799948497,
+        "observed": 57
+      }
+    },
+    "risk_budget": 0.005,
+    "unmatchable_volatility": 0
+  },
+  "cash_flow": {
+    "cases": {
+      "0.08": {
+        "median_implied_growth": 0.062391697683477076,
+        "median_terminal_share": 0.75141884282545,
+        "median_value_price": 0.8325483442349151,
+        "reverse_observations": 108
+      },
+      "0.1": {
+        "median_implied_growth": 0.13511968116208836,
+        "median_terminal_share": 0.6855473130871587,
+        "median_value_price": 0.6244112581761864,
+        "reverse_observations": 108
+      },
+      "0.12": {
+        "median_implied_growth": 0.19787166983491838,
+        "median_terminal_share": 0.6264850986190418,
+        "median_value_price": 0.4995290065409491,
+        "reverse_observations": 108
+      }
+    },
+    "eligible_originals": 110,
+    "flat_median": 0.23013879408418658,
+    "growth_beats_flat": 61,
+    "growth_underperforms_flat": 39,
+    "issuers": 43,
+    "known_next_period_only": true,
+    "mean_paired_error_difference": -0.0041992996805817195,
+    "median_abs_error_over_start_cash": 0.24952555385680833,
+    "originals": 108,
+    "paired_cash_forecasts": 100,
+    "status": {
+      "accepted": 108,
+      "share_basis": 2
+    }
+  },
+  "confirmed_independent_pair": false,
+  "disclosure_clock": {
+    "accepted_before_filing_date": 4,
+    "amended_pairs": 15,
+    "changed_by_tag": {
+      "assets": 2,
+      "capex": 1,
+      "cfo": 0,
+      "net_income": 3
+    },
+    "changed_pairs": 3,
+    "different_filed_date": 0,
+    "different_first_session": 0,
+    "different_period_end": 6,
+    "exact_header_acceptance": 0,
+    "fact_comparisons": {
+      "both_absent": 22,
+      "fsds_absent": 2,
+      "match": 96
+    },
+    "issuers": 15,
+    "max_clock_delta_seconds": 30,
+    "panel_alignment": {
+      "after_expiry_excluded": 178,
+      "candidate_months": 206,
+      "eligible_months": 22,
+      "eligible_outside_window": 0
+    },
+    "submissions": 30
+  },
+  "execution_allowed": false,
+  "h5": {
+    "2015_17": {
+      "ci95": [
+        3.9932304398107716e-08,
+        2.807796667416333e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 1.4238644859072208e-06,
+      "months": 22,
+      "months_improved": 14,
+      "p": 0.04374591669743556,
+      "relative_mse_gain": 0.0028911725696015855,
+      "rows": 4340,
+      "securities": 233
+    },
+    "2018_21": {
+      "ci95": [
+        -1.9436751816147615e-06,
+        1.4649429572737904e-05
+      ],
+      "lags": 6,
+      "monthly_delta": 6.3528771955615745e-06,
+      "months": 35,
+      "months_improved": 20,
+      "p": 0.1334090234015736,
+      "relative_mse_gain": 0.0058985384154676135,
+      "rows": 6683,
+      "securities": 263
+    },
+    "all": {
+      "ci95": [
+        -9.833363513100732e-07,
+        9.884238826208812e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 4.450451237449367e-06,
+      "months": 57,
+      "months_improved": 34,
+      "p": 0.10843326730529376,
+      "relative_mse_gain": 0.005206510055923097,
+      "rows": 11023,
+      "securities": 289
+    },
+    "both_windows": {
+      "ci95": [
+        -7.23555465909298e-07,
+        3.4415860885087167e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 1.35901531129971e-06,
+      "months": 20,
+      "months_improved": 13,
+      "p": 0.20089485085590297,
+      "relative_mse_gain": 0.0028166838722812892,
+      "rows": 463,
+      "securities": 167
+    },
+    "both_windows_legacy": {
+      "ci95": [
+        -7.235423172868833e-07,
+        3.4415491794811907e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 1.3590034310971541e-06,
+      "months": 20,
+      "months_improved": 13,
+      "p": 0.20089337514882255,
+      "relative_mse_gain": 0.0028166600279114773,
+      "rows": 463,
+      "securities": 167
+    },
+    "clean_lookback": {
+      "ci95": [
+        -9.126541925306615e-07,
+        5.106583933547317e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 2.096964870508328e-06,
+      "months": 22,
+      "months_improved": 13,
+      "p": 0.17206039042822707,
+      "relative_mse_gain": 0.006233592821498712,
+      "rows": 1551,
+      "securities": 212
+    },
+    "common_history": {
+      "ci95": [
+        3.9932304398107716e-08,
+        2.807796667416333e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 1.4238644859072208e-06,
+      "months": 22,
+      "months_improved": 14,
+      "p": 0.04374591669743556,
+      "relative_mse_gain": 0.0028911725696015855,
+      "rows": 4340,
+      "securities": 233
+    },
+    "common_history_legacy": {
+      "ci95": [
+        3.961956562040922e-08,
+        2.800642291624681e-06
+      ],
+      "lags": 6,
+      "monthly_delta": 1.4201309286225452e-06,
+      "months": 22,
+      "months_improved": 14,
+      "p": 0.04377766850362229,
+      "relative_mse_gain": 0.0028838829812702915,
+      "rows": 4340,
+      "securities": 233
+    },
+    "omitting_sic2": {
+      "10": 0.005183556257583932,
+      "13": 0.005165834927268298,
+      "15": 0.00520840582467752,
+      "16": 0.005184787054538065,
+      "20": 0.0047682677287673725,
+      "21": 0.005167248820962866,
+      "22": 0.005147067296073726,
+      "23": 0.005285043283744351,
+      "24": 0.0052266138508993976,
+      "25": 0.005234180310563774,
+      "26": 0.005149491413795504,
+      "28": 0.004928468034977707,
+      "29": 0.005093404457048534,
+      "30": 0.004858246435354374,
+      "31": 0.005202151533886923,
+      "33": 0.005122968432590969,
+      "34": 0.00522649160038402,
+      "35": 0.004997784183643272,
+      "36": 0.006383933352307247,
+      "37": 0.005258076700235259,
+      "38": 0.006400188974552967,
+      "39": 0.005183951957029254,
+      "40": 0.005233742086681259,
+      "42": 0.005213758238067578,
+      "45": 0.005098093286610261,
+      "47": 0.005237688910430083,
+      "48": 0.005171403472508995,
+      "49": 0.00583810236099469,
+      "50": 0.004840446390956377,
+      "51": 0.005035303619784215,
+      "52": 0.005191398046713758,
+      "53": 0.004621479004586537,
+      "54": 0.005174396096351064,
+      "55": 0.005251471654730722,
+      "56": 0.005204969277635918,
+      "57": 0.005268928127475481,
+      "58": 0.005172213772476342,
+      "59": 0.005080199723843437,
+      "60": 0.004903284579170886,
+      "61": 0.005210718031379513,
+      "62": 0.005503039590576186,
+      "63": 0.004613156613999525,
+      "64": 0.005352391091269393,
+      "67": 0.0054071908148422,
+      "70": 0.004922072622978502,
+      "73": 0.005721226285960168,
+      "78": 0.005234911817837418,
+      "80": 0.0051951627159030345,
+      "87": 0.005153129968440862
+    },
+    "omitting_year": {
+      "2015": 0.005324573901583918,
+      "2016": 0.005943212288783917,
+      "2017": 0.004973735741893748,
+      "2018": 0.006147179348925613,
+      "2019": 0.004984088429452305,
+      "2020": 0.001792942421019128,
+      "2021": 0.005711235819992999
+    }
+  },
+  "independent_checks": {
+    "dcf": 324,
+    "reverse": 324,
+    "venue_cells": 9374
+  },
+  "input_count": 92,
+  "observed_trading_costs": {
+    "H5_posthoc_marketable_limit": {
+      "cluster_ci95": [
+        -10.297526058463921,
+        22.380147836747646
+      ],
+      "coefficient_cents_per_percentile_25_to_75": 6.041310889141863,
+      "industries": 48,
+      "issuers": 260,
+      "months": 30,
+      "nonpositive_variances": 27,
+      "p_unadjusted": 0.4556127982791778,
+      "rows": 5611,
+      "status": "exploratory",
+      "weighted_by_executed_shares": false
+    },
+    "action": "NO_ACTION",
+    "eligible": 6182,
+    "forecasts_sha256": "9a3dc460afe297ad19db4a1f0d7cfa9d6b28f8e4ca933e27a7e5d4ecc93a28db",
+    "market": {
+      "covered_orders": 178523,
+      "executed_shares": 6094368,
+      "half_spread_cents_p10_p90": [
+        0.1,
+        5.0
+      ],
+      "issuer_months": 3204,
+      "issuers": 277,
+      "median_cell_half_spread_cents": 0.8924999999999998,
+      "months": 36,
+      "prior_h5_overlap": 2865,
+      "routed_shares": 4388525,
+      "securities": 277,
+      "share_weighted_half_spread_cents": 1.5427934209092724
+    },
+    "marketable_limit": {
+      "covered_orders": 292019158,
+      "executed_shares": 4930326101,
+      "half_spread_cents_p10_p90": [
+        0.485,
+        7.876500000000005
+      ],
+      "issuer_months": 6170,
+      "issuers": 286,
+      "median_cell_half_spread_cents": 1.645,
+      "months": 36,
+      "prior_h5_overlap": 5611,
+      "routed_shares": 170808791,
+      "securities": 286,
+      "share_weighted_half_spread_cents": 1.4054340394704452
+    },
+    "max_marketable_limit_half_cents": 8537.0,
+    "panel_sha256": "61b3f19276b1a6fb0d59c56fc3f0a3afe65c9deec1946066b1efc1fb53623905",
+    "period": [
+      "201807",
+      "202106"
+    ],
+    "prior_forecast_keys": 5622,
+    "reports": 36,
+    "sensitivity_share_weighted": {
+      "cluster_ci95": [
+        -0.1536517207933709,
+        0.510107740828342
+      ],
+      "coefficient_cents_per_percentile_25_to_75": 0.17822801001748553,
+      "industries": 48,
+      "issuers": 260,
+      "months": 30,
+      "nonpositive_variances": 12,
+      "p_unadjusted": 0.2810911447272079,
+      "rows": 5611,
+      "status": "exploratory",
+      "weighted_by_executed_shares": true
+    },
+    "source_counts": {
+      "accepted": 318670,
+      "excluded_inconsistent": 612,
+      "no_fill": 74136,
+      "scope_cells": 393418,
+      "source_rows": 3540502
+    },
+    "venue": "Cboe EDGA",
+    "verification": "venue aggregate only; symbol links provisional"
+  },
+  "permanent_ids": false,
+  "price_review": {
+    "all_within": 370069,
+    "cash_shift_hints": 71,
+    "clustered_price_return_gaps": 1556,
+    "failures": 155387,
+    "id_conflict_rows": 19866,
+    "incomplete": 197569,
+    "issuer_event_days": 1,
+    "issues": 72503,
+    "linked_days": 116745,
+    "n": 629174,
+    "prior_links": 144760,
+    "reinvested_pairs": 477413,
+    "reinvestment_gaps": 1874,
+    "session_shift_hints": 289,
+    "strict_days": 357000,
+    "zero_cash_records": 35
+  },
+  "real_portfolio_fills": false,
+  "scope": "exploratory retrospective checks",
+  "settlements": {
+    "computed_returns": 0,
+    "missing_returns": 8,
+    "old_securities": 8,
+    "outcomes": {
+      "cash": 3,
+      "no_distribution": 3,
+      "stock_fractional_cash": 1,
+      "stock_warrants_or_rights": 1
+    },
+    "panel_previous_session_price_status": {
+      "no_candidate_spell": 5,
+      "no_close": 3
+    },
+    "scope": "Retrospective old common share terms only. No payment receipts, trade signals or extrapolation.",
+    "sec_filings_verified": 10,
+    "source_sha256": "9447b6934cc3de0425a147d387244b6b2e276a6517a49e0f8a8ec50c028ad2e9",
+    "special_dividend_record_dates": 1
+  },
+  "share_basis_proxy": {
+    "2b_to_10b": 601,
+    "300m_to_2b": 1180,
+    "at_least_10b": 68,
+    "below_300m": 1229,
+    "unknown": 641
+  },
+  "universe": {
+    "cfo": {
+      "negative_ciks": 1013,
+      "negative_rows": 6468,
+      "observed_rows": 22765
+    },
+    "equity": {
+      "negative_ciks": 286,
+      "negative_rows": 1829,
+      "observed_rows": 33364
+    },
+    "fcf_proxy": {
+      "negative_ciks": 1058,
+      "negative_rows": 6935,
+      "observed_rows": 18305
+    },
+    "issuer_ciks": 2581,
+    "net_income": {
+      "negative_ciks": 1548,
+      "negative_rows": 13850,
+      "observed_rows": 31499
+    },
+    "rows": 34824,
+    "sic2_groups": 66
+  }
+}

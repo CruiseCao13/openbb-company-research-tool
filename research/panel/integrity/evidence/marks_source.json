@@ -1,0 +1,29 @@
+{
+  "source_file": "yahoo.parquet",
+  "source_hash": "b9bd3272b876224bcc48824ce52e4ffb8fd516479206d5ba2e33fef6abba0e02",
+  "archive": {
+    "filename": "kag-jackson.zip",
+    "method": "GET",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/jacksoncrow/stock-market-dataset",
+    "started_utc": "2026-12-21T02:41:25.961345+00:00",
+    "elapsed_secs": 26.69,
+    "http_status": 200,
+    "sha256": "072d36a18e3e2f675e7775fcd4ff1af6508a439dc7c39d73ce3be2b432f0f356",
+    "size_bytes": 547714524,
+    "version": 2,
+    "published": "2020-04-02T10:55:57.307Z",
+    "metadata": {
+      "filename": "jackmeta.json",
+      "method": "GET",
+      "url": "https://www.kaggle.com/api/v1/datasets/view/jacksoncrow/stock-market-dataset",
+      "started_utc": "2026-12-21T02:42:03.703871+00:00",
+      "elapsed_secs": 4.899,
+      "http_status": 200,
+      "sha256": "e30326036b6a7467c42e75aa0af9d56bd57ece78dfe167ba11f4e585903d9861",
+      "size_bytes": 7900
+    },
+    "license_label": "CC0: Public Domain",
+    "notes": "Jacksoncrow snapshot from Yahoo Finance via yfinance. Close reported split-adjusted, Adj Close split/dividend-adjusted. Same vendor as defeatbeta."
+  },
+  "purpose": "24 quarter-end price snapshots only, last XNYS sessions, 2014\u20132019"
+}

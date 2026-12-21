@@ -40,6 +40,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="show published research status (not a signal)")
+    integrity = commands.add_parser("integrity", help="replay the historical panel follow-up")
+    integrity.add_argument("--snapshot", type=outside_checkout, required=True)
+    integrity.add_argument("--output", type=outside_checkout, required=True)
     panel = commands.add_parser("panel", help="audit the private historical US panel")
     panel.add_argument("--database", type=outside_checkout, required=True)
     panel.add_argument("--output", type=outside_checkout, required=True)
@@ -53,6 +56,9 @@ def main(argv=None):
     assess.add_argument("--review-risk", action="store_true", help="compare fixed risk reserve scenarios offline")
     run.add_argument("--verify", action="store_true", help="require exact published aggregates")
     args = parser.parse_args(argv)
+    if args.command == "integrity":
+        from research.panel.integrity.run import run as audit_panel
+        return audit_panel(args.snapshot, args.output)
     if args.command == "panel":
         from research.panel.replay import replay
         return replay(args)
