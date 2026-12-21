@@ -55,6 +55,7 @@ PLAN = {
     "triangulation": (("third_quotes","extra_prices"),"quotes_audit.py"),
     "extended_review": (("extended_score","primary_clocks","notice_scope"),"confirm.py"),
     "extended_verify": (("extended_score","notice_scope"),"confirm.py extension.R"),
+    "withheld": (("additional_candidates","master"),"external.py capture.py holdings.json"),
 }
 
 
@@ -224,6 +225,15 @@ def child(name, tmp):
     elif name == "extended_verify":
         import confirm
         result = confirm.verify(DATA,tmp)
+    elif name == "withheld":
+        import external
+        result = external.extract(DATA, RAW,tmp)
+    elif name.startswith("comparison_") and name in discover(DATA):
+        import external
+        result = external.quarter(DATA,tmp,name.removeprefix("comparison_"))
+    elif name == "external_summary":
+        import external
+        result = external.combine(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))
@@ -273,6 +283,35 @@ def decide(old, key, target, now):
     return "run"
 
 
+def discover(root):
+    """Generate only approved follow-ons, using actual observed periods."""
+    from datetime import date
+    quarters = read(root/"withheld/result.json").get("quarters",[])
+    jobs = {}
+    for day in quarters:
+        d = date.fromisoformat(day)
+        if (d.isoformat()!=day or not "2014-03-31"<=day<="2019-09-30"
+                or day[5:] not in {"03-31","06-30","09-30","12-31"}):
+            raise ValueError("unexpected period")
+        jobs["comparison_"+day] = (("withheld",),"external.py")
+    if not jobs or len(jobs)!=len(quarters):
+        raise ValueError("empty or duplicate periods")
+    jobs["external_summary"] = (tuple(jobs),"external.py marks.R")
+    return jobs
+
+
+def work():
+    """Resume at the first unprocessed parent, then dispatch its ready children in this pass."""
+    for name in tuple(PLAN):
+        if name.startswith("comparison_") or name=="external_summary":
+            continue
+        yield name, PLAN[name]
+        if name=="withheld" and (DATA/name/"result.json").exists():
+            for key,recipe in discover(DATA).items():
+                PLAN[key] = recipe
+                yield key,recipe
+
+
 def drain(lock):
     ledger = read(STATE / "ledger.json")
     checks = read(STATE / "preflight.json")
@@ -291,7 +330,7 @@ def drain(lock):
     if checks:
         save(STATE / "preflight.json", {})
     done, ran, blocked = set(), [], {}
-    for name, (deps, _) in PLAN.items():
+    for name, (deps, _) in work():
         if not set(deps) <= done:
             blocked[name] = "dependency"
             continue
@@ -349,15 +388,24 @@ def status():
     ledger = read(STATE / "ledger.json")
     last = read(STATE / "preflight.json") or read(STATE / "last.json")
     score = read(DATA / "score/result.json")
-    review = read(DATA / "filing_review/result.json")
-    return dict(last_check=last, checkpoints={k:ledger.get(k,{}).get("status","pending") for k in PLAN},
+    review = read(DATA / "extended_review/result.json")
+    extra = read(DATA / "extended_score/result.json")
+    counts = extra.get("distinct_counts",{})
+    previous = read(DATA / "primary_clocks/result.json")
+    clocks = review.get("clocks",{})
+    return dict(last_check=last, checkpoints={k:ledger.get(k,{}).get("status","pending") for k,_ in work()},
                 cash_pairs=read(DATA / "cash/result.json").get("pairs"),
-                outcomes=score.get("observed"), firms=score.get("issuers"), actions=score.get("actions"),
+                outcomes=counts.get("observations",score.get("observed")),
+                firms=counts.get("issuers",score.get("issuers")),
+                actions=score.get("actions",0)+extra.get("actions",0),
+                extension_r=read(DATA/"extended_verify/result.json").get("status"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
                 selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
-                budget_misses=score.get("missed_holds"),
-                unresolved_acceptance_times=review.get("sealed",{}).get("detail_timing_unresolved"),
-                unresolved_notice_windows=review.get("sealed",{}).get("notices"),
+                budget_misses=score.get("missed_holds",0)+extra.get("missed_holds",0),
+                missing_primary_times=clocks.get("missing_primary"),
+                conflicting_time_windows=previous.get("conflicts",0)+clocks.get("wall_clock_conflict",0),
+                unresolved_notice_windows=review.get("unknown_windows"),
+                independent_certifications=read(DATA/"triangulation/result.json").get("independent_certifications"),
                 scientific_review="BLOCKED", scientifically_validated=False, action="NO_ACTION")
 
 

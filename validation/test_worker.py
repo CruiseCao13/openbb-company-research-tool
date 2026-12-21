@@ -71,6 +71,25 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(w.decide(old,"id",self.root/"a",0),"blocked")
         self.assertEqual(w.decide(old,"changed",self.root/"a",0),"run")
 
+    def test_discovery_continues_during_the_same_drain(self):
+        def capture(name,tmp,lock):
+            if name == "withheld":
+                w.save(tmp/"result.json", {"quarters":["2015-03-31","2015-06-30"]})
+            else:
+                self.fixture(name,tmp,lock)
+        with patch.object(w,"PLAN",{"withheld":((),"worker.py")}), patch.object(w,"launch",side_effect=capture):
+            self.assertEqual(w.drain(None)["ran"], ["withheld","comparison_2015-03-31",
+                                                   "comparison_2015-06-30","external_summary"])
+            self.assertEqual(w.drain(None)["ran"], [])
+
+    def test_unsafe_or_repeated_periods_do_not_become_tasks(self):
+        folder = self.root/"withheld"
+        folder.mkdir()
+        for quarters in [["../bad"],["2022-03-31"],["2019-06-30"]*2,[]]:
+            w.save(folder/"result.json", {"quarters":quarters})
+            with self.assertRaises(ValueError):
+                w.discover(self.root)
+
     def test_no_space(self):
         with patch.object(w.shutil,"disk_usage",return_value=w.shutil._ntuple_diskusage(1,1,0)):
             self.assertEqual(w.drain(None)["ran"], [])
