@@ -1,0 +1,70 @@
+{
+  "DGS102024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=DGS10&vintage_date=2024-09-30",
+    "sha256": "d1601016cd90f2c927f058151fa16ae0bd0b142a449446d5f0bd6e9c208cf95e"
+  },
+  "DGS102024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=DGS10&vintage_date=2024-12-31",
+    "sha256": "ea0ee2bf41881c20e6373c885b513fdb2417bd2cc27aceba1c842855643e402b"
+  },
+  "CPIAUCSL2024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=CPIAUCSL&vintage_date=2024-09-30",
+    "sha256": "7fb461394e2d9abff92cc6f60fe4dc1f0132fb7c16ff453d7f5e29a91852a2ca"
+  },
+  "CPIAUCSL2024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=CPIAUCSL&vintage_date=2024-12-31",
+    "sha256": "fa89e8e25b56bb44322bd648d73438a26338189346431eda7cecaa62a4e51831"
+  },
+  "GDPC12024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=GDPC1&vintage_date=2024-09-30",
+    "sha256": "83c3d1433f6b321da23c03b112a168bcfef86393b701ae75941af60780c426cc"
+  },
+  "GDPC12024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=GDPC1&vintage_date=2024-12-31",
+    "sha256": "26b30fc12c38ddae1d6275c50f9b16f7fd8773200c031c0a4fa40cc03adb75ab"
+  },
+  "UNRATE2024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=UNRATE&vintage_date=2024-09-30",
+    "sha256": "a177861f77c1777831688e998618dd20a0acf3397974067e08f9236d08dba1af"
+  },
+  "UNRATE2024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=UNRATE&vintage_date=2024-12-31",
+    "sha256": "f2822bc0eb5ce2eaf52a711c0a7af2183b93ad1eaf95b2e317dff3008ab6d8e0"
+  },
+  "BAA10Y2024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=BAA10Y&vintage_date=2024-09-30",
+    "sha256": "4e80b4a14e3de1476d46ea173fd42f15e48129604b7758b61711e65a1bfd7f73"
+  },
+  "BAA10Y2024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=BAA10Y&vintage_date=2024-12-31",
+    "sha256": "29a696eb77fd501aeabedc2000dc26f6083560fd4bb468990ee9174bc4bb9ac8"
+  },
+  "WALCL2024-09-30": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=WALCL&vintage_date=2024-09-30",
+    "sha256": "ca282ac86986d45fff62bfcc518d280cbde3a7a3dd54504f2ce8062e6aaff011"
+  },
+  "WALCL2024-12-31": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=WALCL&vintage_date=2024-12-31",
+    "sha256": "9e5f8dba870e47477f223066e05dcbe9cfcd200c088ac0a6d05ca76dd7938eff"
+  },
+  "ms.xlsx": {
+    "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/Microsofts-Dividend-History",
+    "sha256": "b2aae1dc29d7fc2b69c39ce84bb37e78e250461eabfa5af699540ac6074c4eaf"
+  },
+  "spindex": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500",
+    "sha256": "333dafeeb274b47dc418e906d70fe999095e77c595eca20152b57931e550a698"
+  },
+  "FREDGDP2024": {
+    "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?bgcolor=%23ebf3fb&id=GDPC1&vintage_date=2024-07-31",
+    "sha256": "8bdf504928e2c860f8c8d9273e0c83fe4b3826e595db44fd689b82ad8e7c4c41"
+  },
+  "q3": {
+    "url": "https://www.sec.gov/Archives/edgar/data/102909/000175272424248565/13F_0000102909_20240930.xml",
+    "sha256": "d097dd86778077e0eb2fe99d62d41a78f5a0ce868cfa2f3eeb90513da58016d0"
+  },
+  "13f": {
+    "url": "https://www.sec.gov/Archives/edgar/data/102909/000175272425022205/13F_0000102909_20241231.xml",
+    "sha256": "fc440379aa9319d1106c6b81aa4e3a37168636f0db3af199c4230bb8fd80f48f"
+  }
+}
