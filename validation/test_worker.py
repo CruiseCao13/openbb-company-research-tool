@@ -120,3 +120,24 @@ class TestWorker(unittest.TestCase):
             w.save(folder/"result.json", {"batches":groups})
             with self.assertRaises(ValueError):
                 w.pool_jobs(self.root)
+
+    def test_manager_tiers_use_disjoint_receipts_and_resume(self):
+        self.plan.clear()
+        self.plan.update(tier1=((),"worker.py"),tier2=(("tier1_links",),"worker.py"))
+        def finish(name,tmp,lock):
+            w.save(tmp/"result.json",{"batches":[0,1]} if name in w.TIERS else {"name":name})
+        with patch.object(w,"launch",side_effect=finish):
+            expected = [tier+suffix for tier in w.TIERS for suffix in ("","_group_00","_group_01","_links")]
+            self.assertEqual(w.drain(None)["ran"],expected)
+            self.assertEqual(w.drain(None)["ran"],[])
+        with self.assertRaises(ValueError):
+            w.pool_jobs(self.root,"../bad")
+
+    def test_brief_distinguishes_current_job_from_last_pass(self):
+        w.save(self.root/"last.json",dict(status="DEVELOPMENT_READY"))
+        w.save(self.root/"ledger.json",dict(a=dict(status="DONE"),b=dict(status="RUNNING")))
+        result = w.brief()
+        self.assertEqual(result["completed"],1)
+        self.assertEqual(result["pending"],1)
+        self.assertEqual(result["running"],["b"])
+        self.assertEqual(result["last_pass"],"DEVELOPMENT_READY")

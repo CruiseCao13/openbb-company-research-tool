@@ -138,9 +138,33 @@
     },
     {
       "id": "STATEMENT-001",
+      "status": "VERIFIED",
+      "scope": "Eight quarterly archives covering 5253 originals, 13355 comparable amounts agree. Independent R totals.",
+      "evidence": "replication.json"
+    },
+    {
+      "id": "BASIS-001",
+      "status": "VERIFIED",
+      "scope": "Signed affiliate earnings reconcile 23 windows across seven annual statements. No replacement.",
+      "evidence": "replication.md"
+    },
+    {
+      "id": "TIME-002",
+      "status": "VERIFIED",
+      "scope": "First eligible sessions agree for the 27931 mirror matches. Intraday times remain unresolved.",
+      "evidence": "replication.md"
+    },
+    {
+      "id": "SELECTION-002",
+      "status": "VERIFIED",
+      "scope": "R reconciled 3778 paths including 3597 controls. The 20-date interval includes zero.",
+      "evidence": "replication.md"
+    },
+    {
+      "id": "ROSTER-001",
       "status": "IMPLEMENTED",
-      "scope": "Cross-check selected original statement values across the eight available quarterly releases and compare totals independently in R.",
-      "evidence": "vintages.md"
+      "scope": "Bounded expansion through two further original manager blocks. Require new formation seals before opening returns.",
+      "evidence": "replication.md"
     }
   ],
   "scientifically_validated": false,
@@ -148,24 +172,24 @@
   "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
   "next_work": [
     {
-      "id": "P0-STATEMENTS",
+      "id": "P0-ROSTER",
       "status": "READY",
-      "scope": "Review all eight original quarterly statements partitions, reconcile independent R output and publish an aggregate coverage report."
-    },
-    {
-      "id": "P0-ALTERNATE",
-      "status": "READY",
-      "scope": "Investigate the seven underlying original filings that account for 23 conflicting pretax windows. Separate equity method income and incompatible reporting scope."
-    },
-    {
-      "id": "P0-SESSION",
-      "status": "READY",
-      "scope": "Identify rounded minute differences and hour offsets by source and year. Keep all ambiguous clocks outside intraday analysis."
+      "scope": "Verify the two subsequent roster receipts, disjointness and attrition. Publish new formation hashes before scoring. Reconcile outcomes in R. Stop expanding by rank after the two preregistered tiers."
     },
     {
       "id": "P0-ITEM",
       "status": "READY",
-      "scope": "Check earnings items and other event classifications in the added action histories with original filings. Preserve the prospective register."
+      "scope": "Check 8-K item 2.02 timing and unclassified filings against all 23 compliant hold breaches and a matched control. Keep the WHR register unchanged."
+    },
+    {
+      "id": "P0-CAPEX",
+      "status": "READY",
+      "scope": "Inspect the 23 historical-only capital expenditure facts and four current-only facts for timing, period and scope differences. No automatic backfill."
+    },
+    {
+      "id": "P0-EXITS",
+      "status": "READY",
+      "scope": "Reconcile effective date, settlement terms, entitlement and payment evidence across the complete existing exit catalog. Do not assign an exit return without a verified final mark."
     },
     {
       "id": "P0-PRIMARY",

@@ -80,6 +80,15 @@ PLAN = {
 }
 
 
+TIERS = ("tier1","tier2")
+for tier, before in zip(TIERS,("pool","tier1")):
+    PLAN[tier] = ((before,),"roster.py pool.py capture.py holdings.json")
+    PLAN[tier+"_candidates"] = ((tier+"_links",before+"_candidates"),"roster.py pool.py broader.py origins.py")
+    PLAN[tier+"_prices"] = ((tier+"_candidates",before+"_prices"),"roster.py pool.py broader.py")
+    for year in YEARS:
+        PLAN[tier+"_"+year] = ((tier+"_prices",),"roster.py pool.py origins.py")
+
+
 def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -312,6 +321,9 @@ def child(name, tmp):
     elif name=="clock_offsets":
         import basis
         result = basis.clocks(DATA,tmp)
+    elif name.partition("_")[0] in TIERS and (name in PLAN or name in pool_jobs(DATA,name.partition("_")[0])):
+        import roster
+        result = roster.evaluate(DATA,RAW,tmp,name)
     elif name in {"extra_contrast","pool_contrast"}:
         import contrast
         result = contrast.evaluate(DATA,tmp,name.split("_")[0])
@@ -384,14 +396,17 @@ def discover(root):
     return jobs
 
 
-def pool_jobs(root):
-    batches = read(root/"pool/result.json").get("batches")
+def pool_jobs(root,label="pool"):
+    if label not in ("pool",*TIERS):
+        raise ValueError("unknown group label")
+    batches = read(root/label/"result.json").get("batches")
     if (not isinstance(batches,list) or not batches
             or any(type(i) is not int or not 0<=i<28 for i in batches)
             or sorted(set(batches))!=batches):
         raise ValueError("invalid manager groups")
-    jobs = {f"pool_group_{i:02d}":(("pool",),"pool.py breadth.py") for i in batches}
-    jobs["pool_links"] = (tuple(jobs),"pool.py")
+    implementation = "pool.py" if label=="pool" else "roster.py pool.py"
+    jobs = {f"{label}_group_{i:02d}":((label,),implementation+" breadth.py") for i in batches}
+    jobs[label+"_links"] = (tuple(jobs),implementation)
     return jobs
 
 
@@ -403,12 +418,13 @@ def development():
 def work():
     """Resume at the first unprocessed parent, then dispatch its ready children in this pass."""
     for name in tuple(PLAN):
-        if name.startswith(("comparison_","pool_group_")) or name in {"external_summary","pool_links"}:
+        if name.startswith("comparison_") or name=="external_summary" or any(
+                name.startswith(prefix+"_group_") or name==prefix+"_links" for prefix in ("pool",*TIERS)):
             continue
         yield name, PLAN[name]
-        expand = {"withheld":discover,"pool":pool_jobs}.get(name)
-        if expand and (DATA/name/"result.json").exists():
-            for key,recipe in expand(DATA).items():
+        if name in ("withheld","pool",*TIERS) and (DATA/name/"result.json").exists():
+            jobs = discover(DATA) if name=="withheld" else pool_jobs(DATA,name)
+            for key,recipe in jobs.items():
                 PLAN[key] = recipe
                 yield key,recipe
 
@@ -509,7 +525,8 @@ def status():
                 pool_r=read(DATA/"pool_verify/result.json").get("status"),
                 extension_r=read(DATA/"extended_verify/result.json").get("status"),
                 strict=score.get("strict_origins"), r_check=read(DATA / "verify/result.json").get("status"),
-                selection_controls=read(DATA / "selection/result.json").get("control",{}).get("observed"),
+                selection_controls=read(DATA/"selection_update/result.json").get("control_observations",
+                    read(DATA / "selection/result.json").get("control",{}).get("observed")),
                 budget_misses=sum(r.get("missed_holds",0) for r in (score,extra,pool)),
                 missing_primary_times=read(DATA/"vintages/result.json").get(
                     "missing_windows",clocks.get("missing_primary",0)+fresh.get("missing_primary",0)),
@@ -521,15 +538,30 @@ def status():
                 scientific_review="BLOCKED", scientifically_validated=False, action="NO_ACTION")
 
 
+def brief():
+    record = status()
+    checkpoints = record.pop("checkpoints")
+    last = record.pop("last_check")
+    record["completed"] = sum(v=="DONE" for v in checkpoints.values())
+    record["running"] = [k for k,v in checkpoints.items() if v=="RUNNING"]
+    record["failed"] = [k for k,v in checkpoints.items() if v=="FAILED"]
+    record["pending"] = sum(v=="pending" for v in checkpoints.values())
+    record["last_pass"] = last.get("status")
+    record["last_blocks"] = last.get("blocked",{})
+    return record
+
+
 def main():
     parser = argparse.ArgumentParser()
     op = parser.add_mutually_exclusive_group(required=True)
-    for arg in ("drain", "status", "claim", "release"):
+    for arg in ("drain", "status", "brief", "claim", "release"):
         op.add_argument("--" + arg, action="store_true")
     parser.add_argument("--owner")
     args = parser.parse_args()
     if args.status:
         return status()
+    if args.brief:
+        return brief()
     os.umask(0o077)
     with writer(Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))) as lock:
         STATE.mkdir(exist_ok=True)

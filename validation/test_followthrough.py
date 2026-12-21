@@ -161,3 +161,16 @@ def test_classification_preserves_session_conflicts():
         comparison=pd.to_datetime(["2019-06-13 12:12","2019-06-13 16:11","2019-06-13 16:12",None]),
         result=["other","other","session_disagreement","missing"]))
     assert bucket(x).tolist()==["following_minute","utc_offset","different_session","missing"]
+
+
+def test_manager_tiers_reuse_only_the_correct_inputs(tmp_path):
+    import pool
+    import roster
+    view = roster.paths(tmp_path,"tier2")
+    assert pool.Paths(view,{"managers/positions.parquet":"pool/positions.parquet"})/"managers/positions.parquet"==tmp_path/"tier2/positions.parquet"
+    assert view/"pool_group_07"==tmp_path/"tier2_group_07"
+    assert view/"pool_candidates"==tmp_path/"tier2_candidates"
+    assert view/"market/marks.parquet"==tmp_path/"market/marks.parquet"
+    assert roster.earlier("tier2")==["pool","tier1"]
+    with pytest.raises(ValueError):
+        roster.paths(tmp_path,"tier3")
