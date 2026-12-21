@@ -50,6 +50,9 @@ PLAN = {
     "additional_candidates": (("additional_links","candidates"),"broader.py"),
     "extra_prices": (("additional_candidates",),"broader.py"),
     **{"extra_"+k:(("extra_prices",),"broader.py") for k in YEARS},
+    "extended_score": (tuple("extra_"+k for k in YEARS)+("score",),"extension.py"),
+    "third_quotes": ((), "quotes_audit.py"),
+    "triangulation": (("third_quotes","extra_prices"),"quotes_audit.py"),
 }
 
 
@@ -204,6 +207,15 @@ def child(name, tmp):
     elif name.startswith("extra_lock") and name in PLAN:
         import broader
         result = broader.form_year(DATA, tmp, int(name[-4:]))
+    elif name == "extended_score":
+        import extension
+        result = extension.measure(DATA, tmp)
+    elif name == "third_quotes":
+        import quotes_audit
+        result = quotes_audit.unpack(RAW,tmp)
+    elif name == "triangulation":
+        import quotes_audit
+        result = quotes_audit.inspect(DATA,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

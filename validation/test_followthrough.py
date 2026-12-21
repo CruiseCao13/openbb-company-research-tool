@@ -39,3 +39,17 @@ def test_amendments_and_previous_candidates():
     good, prior, expired = new_rows(formed,formed.iloc[:1],marks)
     assert (prior,expired)==(1,1)
     assert list(good.day)==[pd.Timestamp("2017-11-30")]
+
+
+def test_third_quote_excludes_actions_and_does_not_fill_gaps():
+    from panel import connect
+    from quotes_audit import compare
+    days = pd.bdate_range("2016-07-11",periods=5)
+    primary = pd.DataFrame(dict(day=days,ticker="T",close=100.,reference_close=[100.,101.,99.,100.,101.],
+                           dividend=[0.,0.,1.,0.,0.],factor=False,diff_bp=[None,100.,198.,101.,100.]))
+    with connect() as db:
+        db.register("bars",primary)
+        db.register("calendar",pd.DataFrame(dict(day=days,s=range(5))))
+        db.register("third",pd.DataFrame(dict(date=days[:3],ticker="T",close=50.)))
+        table = compare(db,5)
+    assert table.alignment.tolist()==["primary_only","corporate_action","missing","missing"]
