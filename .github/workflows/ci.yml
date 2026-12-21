@@ -21,9 +21,10 @@ jobs:
         run: cargo test --manifest-path research-rs/Cargo.toml
       - name: Python provider syntax
         run: python3 -m py_compile providers/*.py
-      - name: Build CLI and doctor smoke
+      - name: Build CLI, help and doctor smoke
         run: |
           cargo build --manifest-path research-rs/Cargo.toml --bin research-rs
+          research-rs/target/debug/research-rs --help
           research-rs/target/debug/research-rs doctor
 
   python-regression:
@@ -42,4 +43,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "pandas==2.2.3" matplotlib plotly yfinance openai pydantic rich pytest tabulate "exchange-calendars==4.11.1"
       - name: Python regression suite (no live provider calls)
-        run: python -m pytest -q tests
+        run: |
+          python -m pytest -q tests
+          python scripts/company_research_tool.py --help

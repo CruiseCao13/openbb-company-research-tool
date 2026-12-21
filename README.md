@@ -1,111 +1,186 @@
 # OpenBB Company Research Tool
 
-**Quantitative Research & Decision Science Engine**
+## Evidence-first investing · Quantitative Research & Decision Science Engine
 
-Evidence-first US equity research, valuation and portfolio risk.
+A research system for a deceptively difficult question: **when does available evidence justify committing capital, and when is doing nothing the better decision?**
 
-A reproducible Python research engine for testing financial hypotheses with historical market data, SEC filings and independently checked mathematics. Rust supports the original engineering/CLI workflow; R supplies independent numerical references.
+The project brings together corporate finance, statistical inference, market conditions and portfolio risk. Its purpose is not to generate a convincing AI report, predict a price with false precision, or treat a profitable backtest as proof of sound judgment.
 
-> Research prototype — not a validated investment strategy or trading system.
-> All decisions are **BLOCKED / NO_ACTION**; live trading is prohibited. No brokerage connection or orders.
+> **Research only — BLOCKED / NO_ACTION.** Live trading is prohibited. No broker connection or orders. The main branch currently contains the legacy research CLI; the integrated Python research engine and the findings below are a [development preview](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8).
 
-[Architecture](docs/architecture/research-core.md) · [Decision evidence](research/DECISION.md) · [Research methods](research/experiments/exp004/METHODS.md) · [Published results](research/experiments/exp004/results.json) · [Legacy CLI](README.v5.md)
+[Research architecture](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/docs/architecture/research-core.md) · [Decision protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md) · [Historical results](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/results.json) · [Broad-panel protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md) · [Core development PR](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8)
 
-## What the system does
+## 1. Investment thesis
+
+A price is an observation, not a verdict on a business. Market prices may reflect both fundamentals and market participants' expectations, liquidity and positioning. The research starts from five distinct dimensions rather than one composite stock score.
+
+| Dimension | Question | Evidence and method |
+| --- | --- | --- |
+| **Value** | What must the business deliver to justify its price? | SEC filings, cash generation, financial resilience, forward/reverse DCF, sensitivity |
+| **Sentiment** | How do conditions and participation change? | Return, turnover and volatility proxies; hypothesis tests, not direct emotion measurements |
+| **Capital** | What is observable about capital allocation? | Timestamped institutional holdings; distinguish holdings, trade direction and actual flows |
+| **Liquidity** | Could the position be traded at an acceptable cost? | Volume, turnover, impact proxies; executable spread/depth still missing |
+| **Risk** | What happens if the thesis or conditions are wrong? | Joint expected shortfall, stress, portfolio concentration, model uncertainty, personal liquidity |
+
+Macro conditions (rates, inflation, growth, employment and credit) provide context, not automatic buy/sell signals. Conditional reasoning is not evidence of causality; each proposed relationship must be tested against alternatives and confounding factors.
+
+Three design principles govern the system:
+
+- **Evidence precedes conviction.** A model is not permission to ignore contradictory facts.
+- **A good decision is not the same as a good outcome.** Evaluate the information available at decision time, not only realized profit.
+- **Capital has alternatives.** Compare the proposal with a diversified benchmark, holding the current allocation, and waiting in cash. Avoid leverage; risk and personal liquidity are hard constraints, not score bonuses.
+
+## 2. System topology
+
+This is a **target architecture**, not a claim that every box is production-ready. Solid paths show the intended information flow; the feedback path repeats research without rewriting historical evidence.
+
+```mermaid
+flowchart TB
+    subgraph INPUT["01 · Observations and conditions"]
+      direction LR
+      A["Market data<br/>Price · volume · actions"]
+      B["Corporate disclosures<br/>SEC filings · holdings"]
+      C["Macro conditions<br/>Rates · growth · credit"]
+    end
+    A --> Q
+    B --> Q
+    C --> Q
+    Q["02 · Evidence layer<br/>Identity · timestamps · independent checks · missingness"]
+    Q --> V["Business and value<br/>Cash flow · reverse DCF"]
+    Q --> S["Statistical inference<br/>Hypothesis · uncertainty"]
+    Q --> L["Capital and liquidity<br/>Holdings · turnover · impact"]
+    V --> P
+    S --> P
+    L --> P
+    P["03 · Candidate comparison<br/>Invest · hold · benchmark · cash"]
+    P --> R["04 · Independent risk gate<br/>Loss budget · liquidity · concentration · personal constraints"]
+    R --> T["05 · Out-of-time validation<br/>Costs · matched benchmarks · stress · evidence quality"]
+    T --> D{"06 · Deployment eligibility"}
+    D -->|"Evidence missing or limits fail"| N["NO_ACTION<br/>Record blocker and review trigger"]
+    D -->|"All research gates pass"| E["Eligible for paper review<br/>Not automatic execution"]
+    T -.->|"Contradictory evidence"| Q
+```
+
+## 3. How a decision is derived
+
+The following decision tree is the intended **research eligibility policy**. The present engine implements a conservative negative gate; it does not yet generate eligible live or paper orders.
 
 ```mermaid
 flowchart TD
-  A[Historical quotes and SEC filings] --> B[Private snapshots and evidence checks]
-  B --> C[Canonical Python mathematics]
-  C --> D[Valuation and statistical studies]
-  C --> E[Offline portfolio replay and risk]
-  D --> F[Evidence and decision eligibility]
-  E --> F
-  F --> G[NO_ACTION]
-  R[R independent calculation] -. numerical cross-check .-> C
+    A["Define the decision at time t<br/>Capital · horizon · alternatives"] --> B{"Identity, as-of data and<br/>independent evidence sufficient?"}
+    B -->|No| X["NO_ACTION<br/>Record reason; obtain evidence"]
+    B -->|Yes| C{"Business and valuation thesis<br/>consistent with observable conditions?"}
+    C -->|No| X
+    C -->|Yes| D{"Incremental expected utility<br/>over benchmark / cash / hold?"}
+    D -->|"Unknown or nonpositive"| X
+    D -->|"Evidence supports"| E{"Risk, liquidity and personal<br/>loss capacity within limits?"}
+    E -->|No| X
+    E -->|Yes| F{"Unseen-data validation and<br/>execution assumptions passed?"}
+    F -->|No| X
+    F -->|Yes| G["Paper-review candidate only"]
+    X --> H["Decision record<br/>Evidence · assumptions · falsifiers · review date"]
+    G --> H
+    H --> I["Evaluate process separately from outcome"]
+    I -.->|"New evidence or invalidated thesis"| A
 ```
 
-| Layer | Implementation | Acceptance |
-| --- | --- | --- |
-| Data | Yahoo Finance, SEC EDGAR, exchange calendars, private Parquet, DuckDB | Partial; independent daily prices and full PIT history missing |
-| Mathematics | Returns, drawdown, volatility, covariance, Sharpe, Sortino, empirical VaR and ES | Defined calculations tested; not model certification |
-| Valuation | DCF, WACC, Monte Carlo, historical MSFT scenarios | Numerical checks; assumptions remain uncertain |
-| Statistics | Rolling forecasts, four-factor study, HAC intervals, Holm correction | No demonstrated stable predictive advantage |
-| Portfolio | Unified cash ledger, post-fee weights, matched exposure and joint ES | Offline replay only; passive breaches remain |
-| Decision | Evidence gate and synthetic Kelly stress research | Blocked; no actionable signal |
-| Execution | None | Disabled |
+The policy is deliberately asymmetric: it is easy to reject an opportunity, hard to establish a justified advantage. A statistical model may estimate an advantage but cannot override a failed evidence or risk condition. A Kelly allocation is meaningful only conditional on credible probability and payoff estimates; synthetic stress tests are not a real-security sizing model.
 
-## Research evidence
+### From principles to measurable tests
 
-### EXP-004 — compare strategies on like-for-like conditions
+| Principle | Falsifiable research task |
+| --- | --- |
+| Conditions matter | Ask whether trading activity adds information conditional on a preceding decline, after controls. |
+| Cash generation matters | Test whether cash profitability and balance-sheet resilience predict subsequent relative outcomes. |
+| Price is not value | Reverse the cash-flow model to expose implied growth, then test value signals against a historical benchmark. |
+| Liquidity has a cost | Test downside and impact proxies; require spread/depth and execution evidence before claiming tradeability. |
+| Risk comes first | Hold risk limits fixed and compare actual exposure, tail estimates, passive breaches, costs and net results. |
+| Outcomes are noisy | Use time-ordered tests, uncertainty, negative results and independent references. No parameter selection on the inspected holdout. |
 
-Retrospective sample: AAPL, MSFT, NVDA, 2023–2024; virtual starting capital $100,000; one-way transaction cost 0.1%. The three firms are selected survivors and the observations were inspected before this experiment.
+## 4. What distinguishes this research
 
-| Comparison | Active | Control | Terminal difference |
-| --- | ---: | ---: | ---: |
-| Equal capital exposure | +49.48% | +41.15% | +$8,325 |
-| Equal estimated joint ES | +48.07% | +41.66% | +$6,408 |
-| Independently capped portfolios | +50.93% | +55.86% | −$4,928 |
+Market data platforms provide observations; valuation libraries provide calculations; backtest engines replay rules. This project intentionally **reuses** those capabilities. Its intended contribution is the layer connecting them: a transparent, falsifiable decision process with explicit alternatives, evidence provenance, independent risk vetoes and review triggers.
 
-All three nominal HAC 95% intervals for the mean daily spread contain zero. No stable edge has been established. The active policy has **0 post-rebalance breaches but 248 close-update breach days in 502 sessions**. The lower-friction fractional index replay is not a whole-share executable strategy.
+- **Auditable reasoning rather than opaque scores.** An observation, assumption, inference and risk constraint are separate records. Missing information is not replaced by an AI-generated value.
+- **Comparable experiments rather than headline returns.** Matched exposure and matched estimated risk address different research questions. Both active and baseline portfolios are measured with the same fee assumptions.
+- **Negative findings are useful evidence.** Failed strategies, rejected hypotheses, adverse parameter sensitivities and risk-limit breaches remain in the research record.
+- **Reuse first, independent verification where it matters.** Python is the scientific core; R checks selected numerical results independently; Rust provides engineering compatibility and CLI support. NumPy, pandas, SciPy, statsmodels, DuckDB, Parquet, Exchange Calendars and optional Backtesting.py are reused rather than reimplemented.
 
-### EXP-001 to EXP-003 — data, forecasts and valuation
+These are project design distinctions, not a claim of a novel financial theorem, unique industry capability or established alpha.
 
-![Historical price drawdowns for AAPL, MSFT and NVDA, 2020–2024.](docs/assets/experiment-001.png)
+## 5. Evidence so far · development branch
 
-- 3,774 historical price observations, matched to a calendar implementation; daily prices are not independently verified. Yahoo and yfinance agreement is not independent price confirmation.
-- Company filings are filtered by SEC acceptance time, not just period-end dates; this is not a full vintage point-in-time database.
-- Data details: [first dataset notes](research/experiments/README.first-us-dataset.md), [filing availability figure](docs/assets/research-architecture.png), [dividend timing figure](docs/assets/risk-preflight.png).
-- Earlier momentum forecasts did not establish a reliable advantage. DCF and Monte Carlo arithmetic was separately checked in R; correct arithmetic is not proof of fair value.
-- EXP-004 adds six quarter-end price checks, twenty Microsoft dividend checks and 13 macroeconomic snapshots. These are partial corroboration, not full daily market validation.
+Historical research and numerical checks have run, but the three original issuers are selected survivors, daily quotation reconciliation remains incomplete, and genuine prospective validation has not passed.
 
-## Run the research core
+**Matched strategy results (2023–2024; three issuers, virtual capital USD 100,000, 0.1% one-way friction):**
 
-From the repository root, use Python 3.12. Status reads committed aggregate evidence only; it is not a live market report.
+| Comparison | Active | Control |
+| --- | ---: | ---: |
+| Matched gross investment | +49.48% | +41.15% |
+| Matched estimated joint ES | +48.07% | +41.66% |
+| Independently capped portfolios | +50.93% | +55.86% |
+
+All three nominal HAC confidence intervals for the mean daily spread include zero. No stable advantage is established.
+
+**Risk reservation diagnostic (same 502 historical sessions):**
+
+| Target reserve | Active close-update breach days | Active net return | Capped basket net return |
+| ---: | ---: | ---: | ---: |
+| 0% | 248 | 50.93% | 55.86% |
+| 10% | 0 | 44.99% | 49.24% |
+| 20% | 0 | 39.25% | 42.87% |
+| 30% | 0 | 33.70% | 36.74% |
+
+The hard limits were held fixed. Zero observed close-update breaches is **not** continuous risk control, nor proof of future safety. No reserve was selected; the active arm trails the capped basket in all four retrospective scenarios.
+
+**Implementation and acceptance**
+
+| Layer | Current development state |
+| --- | --- |
+| Data & time alignment | Historical captures and filing timestamps; independent daily price and complete PIT verification pending |
+| Mathematics | Shared calculations, regression tests and separate Python/R valuation checks |
+| Valuation & statistics | DCF, cash-proxy reverse DCF, historical factor/activity research; model assumptions and generalization remain uncertain |
+| Portfolio risk | Unified historical cash ledger, costs, ES, stress and reserve diagnostics; actual execution not validated |
+| Decision evidence | Integrated offline `assess` entry, explicit flags and NO_ACTION; no positive execution authorization |
+| Broad sample | Frozen historical-panel protocol, identity screening and future validation priority; no claim of successful large-sample inference |
+| Live or paper execution | Not enabled |
+
+See the [decision evidence](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md), [EXP-004 methods](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/METHODS.md) and [broad-panel eligibility protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md). Original private vendor rows are not distributed here.
+
+## 6. Repository and reproducibility
+
+The main branch retains the original research tool. Run its legacy help and Rust CLI from the repository root:
+
+```bash
+python scripts/company_research_tool.py --help
+cargo build --manifest-path research-rs/Cargo.toml --bin research-rs
+research-rs/target/debug/research-rs --help
+```
+
+On the [integration development branch](https://github.com/CruiseCao13/openbb-company-research-tool/tree/integration/research-core), use the unified offline entry:
 
 ```bash
 python -m research status
-python -m pip install -r requirements-exp004.txt pytest
-python -m pytest -q tests/test_research_entrypoint.py validation/test_exp004.py validation/test_exp003.py tests/test_finance.py tests/test_forecast_timing.py
+python -m research assess --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$OUT"
 ```
 
-Reproduce the full experiment with the original **private** EXP-001 snapshot and EXP-004 external capture. Supply directories outside the checkout and a new output directory:
-
-```bash
-python -m research replay --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$OUT" --verify
-# Use a different new output directory for assessment.
-python -m research assess --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$ASSESS" --review-risk
-```
-
-Verification compares both aggregate JSON outputs byte-for-byte with the committed results. Original data is not included in this repository; do not redistribute third-party quote data or private files. Versions, assumptions and replay limits are in [METHODS.md](research/experiments/exp004/METHODS.md). A public test run is not the full private replay.
-
-## Repository layout
+The assessment requires authorized private snapshots, an independent output directory and the documented environment. It is not a live market signal. See the pinned [development README](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/README.md) for full setup and exact replay instructions.
 
 ```text
-research/
-  __main__.py         Unified offline research entry
-  core/
-    math.py          Canonical returns and drawdown calculations
-    finance.py       Risk, total wealth, valuation mathematics
-    evidence.py      Negative eligibility gate
-  experiments/       Frozen protocols, evidence and replay implementations
-providers/           Data adapters and legacy provider compatibility
-validation/          Independent R references and research tests
-research-rs/         Original Rust engineering and legacy report workflow
-tests/               Regression and entry-point tests
-docs/architecture/   Contracts, component ownership and retirement plan
+research/core/          Shared financial mathematics and decision evidence
+research/experiments/   Frozen historical experiments and protocols
+research/panel/         Broad-sample research and eligibility protocol
+providers/              Data adapters and provenance contracts
+validation/             Independent numerical and statistical checks
+research-rs/            Rust engineering and legacy CLI
+tests/                  Regression tests
 ```
 
-The older imports and CLI remain compatible; existing experiments continue to use their original protocol. A-share generated showcase reports are retired from the active checkout; historical artifacts are archived by commit. A-share adapters, UI/report expansion and AI report scoring are outside the new research roadmap. See the [scope and migration decision](docs/architecture/research-core.md).
+## 7. What must be proved next
 
-## Next acceptance gates
+1. Establish independent price and corporate-action verification, a reliable historical identity master and as-of financial coverage.
+2. Expand to a dated, diverse historical population with explicit failure, exit, missingness and selection-bias coverage.
+3. Test the investment hypotheses against appropriate market, industry and cash alternatives without tuning on the evaluation sample.
+4. Demonstrate portfolio-risk and decision quality under unseen conditions before any paper-execution review.
 
-1. Reconcile independent daily US equity prices, corporate actions and total returns.
-2. Improve historical financial and macro vintages and provenance.
-3. Establish risk buffers and evaluate passive breaches under predeclared protocols.
-4. Test generalization with genuinely unseen observations and stronger benchmarks.
-5. Validate decision quality and paper execution before any execution-related extension.
-
-The original [decision gate](research/decision_gate.py) now imports the shared evidence implementation. Read the [research roadmap](docs/roadmap/research-and-decision-science.md) for remaining acceptance gates.
-
-No positive investment claim is implied by successful software tests. See [AGENTS.md](AGENTS.md) for the reuse-first research rules.
+**Research status: NO_ACTION.** This is a learning and evidence-driven investment research project; it does not provide an investment recommendation or operate a brokerage account.
