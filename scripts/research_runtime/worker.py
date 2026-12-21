@@ -96,6 +96,7 @@ PLAN["roster_totals"] = (("close_tier1","close_tier2","issue_scope"),"closeout.p
 PLAN["breach_dates"] = (("roster_totals","primary_clocks","filing_index","master"),"gate_review.py")
 PLAN["statement_scope"] = (("statement_review","fundamentals"),"gate_review.py census.py")
 PLAN["exit_register"] = (("notice_scope",),"gate_review.py")
+PLAN["event_details"] = (("breach_dates",),"event_details.py item_bounds.R")
 
 
 def digest(path):
@@ -354,6 +355,9 @@ def child(name, tmp):
     elif name=="exit_register":
         import gate_review
         result = gate_review.exits(DATA,RAW,tmp)
+    elif name=="event_details":
+        import event_details
+        result = event_details.review(DATA,RAW,tmp)
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

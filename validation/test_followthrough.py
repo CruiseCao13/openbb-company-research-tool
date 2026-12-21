@@ -224,3 +224,13 @@ def test_event_sql_keeps_blank_duplicate_and_missing_item_lists_unknown():
                create table a as select 'x' as cik,'e' as accession,true as item_confirmed""")
         row = link_events(db).iloc[0]
     assert (row.nearby,row.hits,row.missing)==(5,2,3)
+
+
+def test_item_presence_is_monotone_over_multiple_filings():
+    from event_details import verdict
+    known = {"x":["9.01"],"y":["2.02"]}
+    assert verdict(["x","z"],known)=="unknown_item"
+    assert verdict(["y","z"],known)=="results_item"
+    assert verdict(["x"],known)=="other_8k"
+    with pytest.raises(ValueError):
+        verdict([],known)
