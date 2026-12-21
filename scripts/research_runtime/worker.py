@@ -42,6 +42,8 @@ PLAN = {
     "master": ((), "master.py master.json"),
     "filing_review": (("filing_index","master","audit"), "filing_review.py"),
     "incidents": (("filing_review",), "incidents.py"),
+    "managers": (("master","market"), "breadth.py capture.py holdings.json"),
+    **{f"marks{i}": (("managers",),"breadth.py") for i in range(8)},
 }
 
 
@@ -173,6 +175,12 @@ def child(name, tmp):
     elif name == "incidents":
         import incidents
         result = incidents.coverage(DATA, tmp)
+    elif name == "managers":
+        import breadth
+        result = breadth.managers(DATA, RAW, tmp)
+    elif name.startswith("marks") and name in PLAN:
+        import breadth
+        result = breadth.match(DATA, tmp, int(name[-1]))
     else:
         raise ValueError("unknown task")
     (tmp / "result.json").write_text(json.dumps(result, indent=2, default=int, allow_nan=False))

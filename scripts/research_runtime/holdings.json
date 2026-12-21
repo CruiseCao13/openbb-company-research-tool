@@ -1,0 +1,62 @@
+{
+  "2014-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2014/part-0000.parquet",
+    "bytes": 856801,
+    "sha256": "ac20455eb6ce4bca6bb3da16443bff1830aae8f887190f34e92c5d6919e542d2"
+  },
+  "2014-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2014/part-0000.parquet",
+    "bytes": 130758617,
+    "sha256": "1b67c4c7c7e6326cb4f03d8c785d2d32a499d2008360d9a5d88dac2d43f4e79a"
+  },
+  "2015-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2015/part-0000.parquet",
+    "bytes": 937383,
+    "sha256": "025a0d42cbf4701c21b1bbedfed58495fa75ffa887e3e3f640f7e86c2d0ade6d"
+  },
+  "2015-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2015/part-0000.parquet",
+    "bytes": 142503050,
+    "sha256": "ed2db91f482d7ea3777190f90b0b02e5eeacc60468960e8d2e999e76a6539545"
+  },
+  "2016-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2016/part-0000.parquet",
+    "bytes": 954038,
+    "sha256": "0e5fb941ef709ceb24f8dc5bb449f31d9ec8380857d58d991b75deae0a99962e"
+  },
+  "2016-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2016/part-0000.parquet",
+    "bytes": 143909253,
+    "sha256": "ef043af639c655d6a5f369c36af1a96ec4619bbd10b356569a127c8548edb94f"
+  },
+  "2017-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2017/part-0000.parquet",
+    "bytes": 978037,
+    "sha256": "e11155331af19a87748ef66017d5b005282f4a663f4ffa5a0cca47d76af744b2"
+  },
+  "2017-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2017/part-0000.parquet",
+    "bytes": 146663920,
+    "sha256": "f25b33fd8c56e2df8be2eed07c947292b510bd27637b24a5db6750e8afd03c68"
+  },
+  "2018-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2018/part-0000.parquet",
+    "bytes": 1049381,
+    "sha256": "b782ec3604df52686b2ed551bc071786c2a071f9551d1fe3a947cd11a06bba8c"
+  },
+  "2018-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2018/part-0000.parquet",
+    "bytes": 158378199,
+    "sha256": "2901a3d446f374f301e6bcb0a1c51870b22b04dc9a77af93ff9c3f9a7f9e3a81"
+  },
+  "2019-filings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/filings/knowledge_year=2019/part-0000.parquet",
+    "bytes": 1110934,
+    "sha256": "ca4d9481b949a7565ae3a0f1eb7a36891bd80bfd5f0b7852997a788be0ff0704"
+  },
+  "2019-holdings.parquet": {
+    "url": "https://huggingface.co/datasets/ZipLime/institutional-portfolio-13f/resolve/507865d4146bd983d90999ab4bfcc9f6c0532a1e/data/holdings/knowledge_year=2019/part-0000.parquet",
+    "bytes": 170486015,
+    "sha256": "2572e9bf74be0da709f5b26207927e920e79ef6beab5d092937f37fb4315db82"
+  }
+}
