@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'scripts/research_runtime/**'
+      - 'scripts/research_cli/**'
+      - 'validation/test_cli.py'
       - 'validation/test_runtime.py'
       - 'validation/test_worker.py'
       - 'validation/test_expansion.py'
@@ -39,4 +41,4 @@ jobs:
           ref: cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d
           path: .research-kernel
           persist-credentials: false
-      - run: PYTHONPATH=.research-kernel python -P -m pytest -q validation/test_expansion.py validation/test_followthrough.py
+      - run: PYTHONPATH=.research-kernel python -P -m pytest -q validation/test_expansion.py validation/test_followthrough.py validation/test_cli.py
