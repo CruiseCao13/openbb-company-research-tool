@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="370" viewBox="0 0 1040 370" role="img"><title>Daily total returns</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34.0" y="40.0" fill="#132f49" font-size="25" font-weight="700" text-anchor="start">Daily total returns</text>
+<text x="34.0" y="67.0" fill="#52677b" font-size="16" font-weight="400" text-anchor="start">250 sessions per instrument  /  observations in each return band (%)</text>
+<rect x="758.0" y="28.0" width="15.0" height="12.0" fill="#315cb4"/>
+<text x="780.0" y="40.0" fill="#315cb4" font-size="16" font-weight="700" text-anchor="start">AAPL</text>
+<rect x="901.0" y="28.0" width="15.0" height="12.0" fill="#00776e"/>
+<text x="923.0" y="40.0" fill="#00776e" font-size="16" font-weight="700" text-anchor="start">SPY</text>
+<polyline points="78.0,285.0 999.0,285.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="62.0" y="290.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">0</text>
+<polyline points="78.0,238.5 999.0,238.5" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="62.0" y="243.5" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">30</text>
+<polyline points="78.0,192.0 999.0,192.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="62.0" y="197.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">60</text>
+<polyline points="78.0,145.5 999.0,145.5" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="62.0" y="150.5" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">90</text>
+<polyline points="78.0,99.0 999.0,99.0" stroke="#dbe4eb" fill="none" stroke-linejoin="round" stroke-width="1"/>
+<text x="62.0" y="104.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="end">120</text>
+<rect x="96.0" y="281.9" width="26.0" height="3.1" fill="#315cb4"/>
+<text x="109.0" y="274.9" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">2</text>
+<rect x="125.0" y="283.4" width="26.0" height="1.6" fill="#00776e"/>
+<text x="138.0" y="276.4" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">1</text>
+<text x="124.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">-20 to -5</text>
+<rect x="188.0" y="263.3" width="26.0" height="21.7" fill="#315cb4"/>
+<text x="201.0" y="256.3" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">14</text>
+<rect x="217.0" y="281.9" width="26.0" height="3.1" fill="#00776e"/>
+<text x="230.0" y="274.9" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">2</text>
+<text x="216.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">-5 to -3</text>
+<rect x="280.0" y="272.6" width="26.0" height="12.4" fill="#315cb4"/>
+<text x="293.0" y="265.6" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">8</text>
+<rect x="309.0" y="277.2" width="26.0" height="7.8" fill="#00776e"/>
+<text x="322.0" y="270.2" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<text x="308.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">-3 to -2</text>
+<rect x="372.0" y="244.7" width="26.0" height="40.3" fill="#315cb4"/>
+<text x="385.0" y="237.7" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">26</text>
+<rect x="401.0" y="250.9" width="26.0" height="34.1" fill="#00776e"/>
+<text x="414.0" y="243.9" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">22</text>
+<text x="400.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">-2 to -1</text>
+<rect x="464.0" y="178.1" width="26.0" height="107.0" fill="#315cb4"/>
+<text x="477.0" y="171.1" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">69</text>
+<rect x="493.0" y="165.6" width="26.0" height="119.4" fill="#00776e"/>
+<text x="506.0" y="158.6" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">77</text>
+<text x="492.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">-1 to 0</text>
+<rect x="556.0" y="167.2" width="26.0" height="117.8" fill="#315cb4"/>
+<text x="569.0" y="160.2" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">76</text>
+<rect x="585.0" y="105.2" width="26.0" height="179.8" fill="#00776e"/>
+<text x="598.0" y="98.2" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">116</text>
+<text x="584.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">0 to 1</text>
+<rect x="648.0" y="235.4" width="26.0" height="49.6" fill="#315cb4"/>
+<text x="661.0" y="228.4" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">32</text>
+<rect x="677.0" y="252.4" width="26.0" height="32.6" fill="#00776e"/>
+<text x="690.0" y="245.4" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">21</text>
+<text x="676.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">1 to 2</text>
+<rect x="740.0" y="269.5" width="26.0" height="15.5" fill="#315cb4"/>
+<text x="753.0" y="262.5" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<rect x="769.0" y="278.8" width="26.0" height="6.2" fill="#00776e"/>
+<text x="782.0" y="271.8" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">4</text>
+<text x="768.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">2 to 3</text>
+<rect x="832.0" y="269.5" width="26.0" height="15.5" fill="#315cb4"/>
+<text x="845.0" y="262.5" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<rect x="861.0" y="283.4" width="26.0" height="1.6" fill="#00776e"/>
+<text x="874.0" y="276.4" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">1</text>
+<text x="860.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">3 to 5</text>
+<rect x="924.0" y="280.4" width="26.0" height="4.7" fill="#315cb4"/>
+<text x="937.0" y="273.4" fill="#315cb4" font-size="14" font-weight="400" text-anchor="middle">3</text>
+<rect x="953.0" y="283.4" width="26.0" height="1.6" fill="#00776e"/>
+<text x="966.0" y="276.4" fill="#00776e" font-size="14" font-weight="400" text-anchor="middle">1</text>
+<text x="952.0" y="311.0" fill="#132f49" font-size="14" font-weight="400" text-anchor="middle">5 to 20</text>
+<text x="34.0" y="349.0" fill="#52677b" font-size="15" font-weight="400" text-anchor="start">Each band includes its lower boundary. The outer bands are wider to retain extreme days.</text>
+</g></svg>

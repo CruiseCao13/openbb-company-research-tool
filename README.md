@@ -1,239 +1,196 @@
 # OpenBB Company Research Tool
 
-## AI-Native Financial Mathematics, Analytics and Verification Engine
+[Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
 
-Check a historical return or risk calculation from the underlying observations. The engine reports the recomputed value, definition, units, assumptions, input digest and comparison for each claim. The caller supplies the data and interprets the result. The core works offline without a model, vendor account, database or Git checkout.
+## Overview
 
-### Monitor a company locally
+A Python toolkit for computing returns, risk and company valuations from dated financial data. Each return calculation records the price basis, session schedule, parameters, formula version and input digest.
 
-The optional [monitor and MCP guide](docs/architecture/research-monitor.md) describes SQLite, public feeds, cached filings, FinanceToolkit comparisons and the separate permission for recording judgments. Install with `python -m pip install ".[monitor]"` in a clean Python 3.13 environment. Configure private storage and sources before calling `openbb-research monitor start`. Use `openbb-research analyze RKLB` for a human summary, `openbb-research snapshot RKLB --json` for programmatic access and `openbb-research mcp serve` for a read-only stdio session.
+The [worked study](docs/study.md) follows Apple and the SPDR S&P 500 ETF Trust over the same 250 trading intervals in 2025. It shows why reported earnings can rise while free cash flow falls, and why two implementations of historical shortfall can give different answers on identical data.
 
-### Run a verification
+## Features
 
-Use Python 3.10 or later in a clean environment. Install from this revision or a wheel built from it. Only NumPy and pandas are direct runtime dependencies for the base calculation.
+- Validate caller-supplied prices, distributions, splits and metric claims offline.
+- Normalize market and filing captures with DuckDB, then store dated observations and calculation results in SQLite.
+- Compare company statements, discount explicit cash flows and solve for implied growth.
+- Check returns and risk against FinanceToolkit and base R. Export JSON, Markdown and SVG.
+
+## System Architecture
+
+![Two data paths from provider captures or caller observations through validation and the financial kernel to stored snapshots, reference checks and published results](docs/figures/architecture.svg)
+
+The [Python API](openbb_company_research_tool/__init__.py), [CLI](openbb_company_research_tool/__main__.py) and [local MCP service](openbb_company_research_tool/monitor/service.py) share calculation code. A direct request needs no database. The study adds source adapters, paired statistics and a separate presentation step.
+
+## Mathematical Methods
+
+Let $W_t$ be wealth with distributions reinvested, $r_t=W_t/W_{t-1}-1$, $P$ the annual observation frequency and $n$ the number of returns.
+
+| Method | Definition and limits | Implementation |
+|---|---|---|
+| Returns | Log return $\ln(1+r_t)$. Total return $W_n/W_0-1$. Annualized return $(W_n/W_0)^{P/n}-1$. Requires positive levels on an explicit schedule. | [Series](research/core/math.py) |
+| Corporate actions | Gross factor $s_t(C_t+D_t)/C_{t-1}$ for raw closes and cash per new share. Set split factor $s_t=1$ on split-adjusted prices. | [Wealth ledger](research/core/finance.py) |
+| Risk | Annual volatility is sample standard deviation times $\sqrt P$. Drawdown is wealth relative to its running peak minus one. Sharpe uses excess returns. Sortino uses all periods for downside deviation. | [Definitions and units](docs/architecture/return-risk.md) |
+| Tail loss | Daily VaR is an empirical loss quantile. Expected shortfall averages the worst tail mass, including a fractional boundary observation. | [Tail calculation](research/core/finance.py) |
+| Benchmark and portfolio | Sample covariance, Pearson correlation, beta, annualized Jensen’s alpha and component volatility on aligned observations. Zero variance can leave ratios undefined. | [Paired calculations](openbb_company_research_tool/monitor/dual.py) |
+| Valuation | Discount year-end FCFF at WACC or FCFE at the cost of equity. Terminal growth must be below the discount rate. Reverse valuation solves a bracketed root. | [DCF and WACC](research/core/finance.py) · [Inverse](research/core/business.py) |
+| Inference | A paired t interval measures uncertainty in the mean daily return difference. Serial dependence can invalidate its coverage. | [Study](examples/study.py) |
+
+## Installation
+
+From the repository root, use Python 3.13 for the full example. The base wheel needs NumPy and pandas.
 
 ```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
 python -m pip install .
-cresearch verify < examples/verify-returns.json
-cresearch capabilities
-cresearch schema
+openbb-research doctor --json
+openbb-research verify < examples/verify-returns.json
 ```
 
-`openbb-research` accepts the same commands. With dependencies already installed, `python -m research verify` also works from the checkout. To work completely offline at installation time, supply a wheel directory including dependencies to `pip install --no-index --find-links`.
+The last command uses a small arithmetic fixture with deliberate disagreements. To run the historical study or MCP service, install the optional dependencies and follow the [replay instructions](docs/development.md#replay-the-historical-study). The numerical reference also needs `Rscript` on PATH.
+
+```sh
+python -m pip install ".[monitor,dev]" numpy==2.3.5 pandas==2.2.3
+```
+
+## Command-Line Interface
+
+Recreate the published figures and report from [aggregate results](examples/study.json) without downloading market data.
+
+```sh
+openbb-research charts examples/study.json --out build/figures
+openbb-research report examples/study.json --out build
+```
+
+These commands read the database created by the replay. Add `--json` to request machine-readable output.
+
+```sh
+openbb-research analyze AAPL
+openbb-research valuation AAPL
+openbb-research analyze SPY
+openbb-research market SPY --json
+openbb-research risk SPY --json
+openbb-research compare AAPL SPY
+openbb-research verify AAPL --json
+```
+
+## Apple Company Analysis
+
+The first lines of `openbb-research analyze AAPL` show the reporting period alongside the later market observation.
+
+```text
+AAPL  Apple Inc   PARTIAL · LIMITED
+2025-12-31   USD 271.86   EOD   27,293,600 shares
+Fiscal period   2025-09-27     Method   observed_multiples
+revenue                  416,161,000,000.00 USD
+income                   112,010,000,000.00 USD
+fcf                       98,767,000,000.00 USD
+```
+
+### Financial performance
+
+![Apple revenue, net income and free cash flow for fiscal years 2021 through 2025 in billions of US dollars](docs/figures/statements.svg)
+
+In [Apple’s FY2025 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm), filed October 31, net income rose to **USD 112.01 billion**. Operating cash flow fell by USD 6.77 billion and capital expenditure rose by USD 3.27 billion. Together they reduced free cash flow by USD 10.04 billion.
+
+| FY2025, USD billions | Operating cash flow | Capex | Free cash flow | Cash | Identified debt |
+|---|---:|---:|---:|---:|---:|
+| Apple | 111.482 | 12.715 | 98.767 | 35.934 | 98.657 |
+
+The net margin was 26.92%. Year-end multiples using annual accounts were 36.44× earnings, 54.48× book, 9.65× sales and 28.19× EBITDA on an enterprise basis. The share count dates to October 17.
+
+### Valuation sensitivity
+
+![Five-year equity cash-flow sensitivity in dollars per share, varying discount rates and growth assumptions](docs/figures/sensitivity.svg)
+
+Adding net long-term borrowing to free cash flow gives a **USD 92.316 billion equity cash-flow proxy**. At 4% annual growth for five years, a 10% equity cost and 2% terminal growth, the model gives **USD 86.66 per share**. At the same discount rate, reproducing the observed equity value requires 33.94% annual growth over five years. This illustrates how strongly the result depends on the cash-flow base and assumed rates.
+
+The [grid inputs](examples/window.json) are explicit sensitivity parameters. The filing extract lacks usable interest expense, so the example leaves company WACC and interest coverage unavailable.
+
+## SPY Market Analysis
+
+[SPY](https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy) is the exchange-traded fund tracking the S&P 500. The calculations use fund closes and distributions. Corporate valuation is excluded.
+
+### AAPL vs. SPY
+
+![Price and total returns for AAPL and SPY between the last closes of 2024 and 2025](docs/figures/performance.svg)
+
+| December 31, 2024 → December 31, 2025 | AAPL | SPY |
+|---|---:|---:|
+| Price return | 8.56% | 16.35% |
+| Total return | 9.04% | 17.72% |
+| Annualized return | 9.12% | 17.87% |
+| Annualized volatility | 32.51% | 19.49% |
+| Maximum drawdown | −31.07% | −18.76% |
+| Sharpe ratio | 0.3175 | 0.7549 |
+| Sortino ratio | 0.6465 | 1.4224 |
+| Daily VaR, 95% | 3.23% | 1.66% |
+| Daily expected shortfall, 95% | 4.62% | 2.79% |
+
+![Sampled reinvested wealth and drawdown with the April 8 daily trough included](docs/figures/wealth.svg)
+
+Both series reached their deepest drawdown on April 8. SPY’s 21-session annualized volatility peaked at 53.21% on April 24 and finished at 8.72%. Its last 21-session return was 0.54%. A daily rebalanced 50/50 portfolio had 24.44% annualized volatility before costs.
+
+### Return distribution
+
+![Counts of daily total returns in ten percentage bands for Apple and SPY](docs/figures/distribution.svg)
+
+The paired mean daily return difference was −1.74 basis points, with a 95% t interval of −19.00 to 15.51 basis points. The interval includes zero. The sample uses 252 periods per year, four distributions per instrument, a zero downside target and the final three-month Treasury yield of 3.67% as a constant annual proxy.
+
+## Numerical Verification
+
+Python compounds a share ledger. [Base R](validation/return_risk.R) compounds adjacent gross returns. [FinanceToolkit](openbb_company_research_tool/monitor/dual.py) receives the same observations through its model functions.
+
+![Absolute differences for SPY between Python, base R and FinanceToolkit with definition mismatches identified](docs/figures/verification.svg)
+
+| Metric | Python | Reference | Absolute difference | Status |
+|---|---:|---:|---:|---|
+| SPY total return | 0.17715045 | R 0.17715045 | 4.44e−16 | MATCH |
+| SPY Sharpe | 0.75492846 | R 0.75492846 | 4.00e−14 | MATCH |
+| AAPL beta | 1.2550071 | Toolkit 1.2550071 | 2.22e−16 | MATCH |
+| SPY Sortino | 1.4223520 | Toolkit 1.1988451 | 0.223507 | DEFINITION_MISMATCH |
+| SPY expected shortfall | 0.02791986 | Toolkit 0.02748425 | 0.00043561 | DEFINITION_MISMATCH |
+
+All 16 R comparisons met the [metric-specific tolerances](docs/architecture/return-risk.md). FinanceToolkit 2.1.4 uses negative-only sample deviation for Sortino and interpolates VaR. Its shortfall averages observations beyond that threshold. At 95% confidence with 250 returns, this kernel weights exactly 12.5 observations. See the [complete comparison](docs/study.md#verification) for both instruments.
+
+## Python API and MCP
+
+Recompute the center cell of the Apple grid using only the base package.
 
 ```python
 import json
 from pathlib import Path
-from openbb_company_research_tool import verify_returns
+from openbb_company_research_tool import dcf_path, verify_returns
 
-data = json.loads(Path("examples/verify-returns.json").read_text())
-result = verify_returns(data)
-for metric, check in result["comparisons"].items():
-    print(metric, result["metrics"][metric]["value"], check["status"])
+study = json.loads(Path("examples/study.json").read_text())
+grid = study["AAPL"]["grid"]
+pv = dcf_path(grid["cash_proxy"], [0.04] * 5, 0.10, 0.02,
+              cash_flow="FCFE", discount_basis="cost_of_equity",
+              cash_units="nominal", rate_units="nominal")
+print(round(pv["value"] / grid["shares"], 2))  # 86.66
+
+request = json.loads(Path("examples/verify-returns.json").read_text())
+print(verify_returns(request)["comparisons"]["max_drawdown"]["status"])  # MISMATCH
 ```
 
-In the [synthetic example](examples/verify-returns.json), a split and cash distribution produce a 2% total return. A claim of −5% drawdown disagrees with the −10% recomputation. The submitted Sharpe uses a different definition. The comparison flags that difference before comparing numbers. Remove `claims` to calculate without comparing.
+Start a local standard-input/output server with `openbb-research mcp serve`. The [SDK client](validation/monitor/client.py) launched the installed server, discovered 16 read-only tools and called all 16. Risk and verification returned results. Investment theses and forward outcomes returned `INSUFFICIENT_DATA`. [Client configuration](docs/development.md#local-mcp) uses a local process. No remote endpoint is provided.
 
-**Data quality and computation have separate outcomes.** A successful calculation on externally supplied prices remains `LIMITED`. A matching claim says nothing about the authenticity of the inputs, the economic assumptions or future performance. Investment decisions remain with the caller. No broker integration or order authorization.
+## Repository Structure
 
-- [Data, formulas and error handling](docs/architecture/return-risk.md) · [Architecture](docs/architecture/research-core.md) · [Source audit](docs/architecture/kernel-audit.md)
-- [Development rules](AGENTS.md) · [Queue and roadmap](docs/roadmap/research-and-decision-science.md) · [Independent R reference](validation/return_risk.R)
-- Optional extras include `calendars` for daily XNYS, `valuation` for the historical root solver, and `legacy` for earlier report arguments. Python exposes `dcf_path` and `wacc` separately. The JSON verification service currently covers returns and risk. The optional monitor exposes local stdio MCP. Remote MCP and REST are future work.
+| Path | Responsibility |
+|---|---|
+| [research/core](research/core) | Financial mathematics and valuation |
+| [research/verification.py](research/verification.py) | Request validation, numeric tolerances and claim comparison |
+| [openbb_company_research_tool](openbb_company_research_tool) | API, CLI, optional data adapters, MCP and rendering |
+| [examples](examples) | Source manifest, replay code and publication inputs |
+| [tests](tests) · [validation](validation) | Regression cases, independent R and client checks |
+| [research-rs](research-rs) | Standalone Rust provider payload normalization |
+| [docs](docs) | Study, [developer guide](docs/development.md) and [research archive](docs/archive.md) |
 
-### Research archive
+## Limitations
 
-The older research protocols, evidence and negative results remain available for reproduction. Historical decision rules apply only to their respective studies. For current development use the architecture and roadmap above.
+The [source manifest](examples/sources.json) identifies later captures of historical records. Revisions and missing events remain possible. Calendar checks cannot authenticate prices. `PARTIAL` denotes incomplete coverage and `LIMITED` describes source quality. Agreement between calculation engines establishes consistency only for the supplied inputs and definitions.
 
-<details>
-<summary>Earlier scope, study results and compatibility instructions at cda18ec</summary>
+## License
 
-## Evidence-first investing · Quantitative Research & Decision Science Engine
-
-A research system for a deceptively difficult question: **when does available evidence justify committing capital, and when is doing nothing the better decision?**
-
-The project brings together corporate finance, statistical inference, market conditions and portfolio risk. Its purpose is not to generate a convincing AI report, predict a price with false precision, or treat a profitable backtest as proof of sound judgment.
-
-> **Research only — BLOCKED / NO_ACTION.** All outputs are offline and live trading is prohibited. No broker connection or orders. The main branch currently contains the legacy research CLI; the integrated Python research engine and the findings below are a [development preview](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8).
-
-[Research architecture](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/docs/architecture/research-core.md) · [Decision protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md) · [Historical results](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/results.json) · [Broad-panel protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md) · [Core development PR](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8)
-
-## 1. Investment thesis
-
-A price is an observation, not a verdict on a business. Market prices may reflect both fundamentals and market participants' expectations, liquidity and positioning. The research starts from five distinct dimensions rather than one composite stock score.
-
-| Dimension | Question | Evidence and method |
-| --- | --- | --- |
-| **Value** | What must the business deliver to justify its price? | SEC filings, cash generation, financial resilience, forward/reverse DCF, sensitivity |
-| **Sentiment** | How do conditions and participation change? | Return, turnover and volatility proxies; hypothesis tests, not direct emotion measurements |
-| **Capital** | What is observable about capital allocation? | Timestamped institutional holdings; distinguish holdings, trade direction and actual flows |
-| **Liquidity** | Could the position be traded at an acceptable cost? | Volume, turnover, impact proxies; executable spread/depth still missing |
-| **Risk** | What happens if the thesis or conditions are wrong? | Joint expected shortfall, stress, portfolio concentration, model uncertainty, personal liquidity |
-
-Macro conditions (rates, inflation, growth, employment and credit) provide context, not automatic buy/sell signals. Conditional reasoning is not evidence of causality; each proposed relationship must be tested against alternatives and confounding factors.
-
-Three design principles govern the system:
-
-- **Evidence precedes conviction.** A model is not permission to ignore contradictory facts.
-- **A good decision is not the same as a good outcome.** Evaluate the information available at decision time, not only realized profit.
-- **Capital has alternatives.** Compare the proposal with a diversified benchmark, holding the current allocation, and waiting in cash. Avoid leverage; risk and personal liquidity are hard constraints, not score bonuses.
-
-## 2. System topology
-
-This is a **target architecture**, not a claim that every box is production-ready. Solid paths show the intended information flow; the feedback path repeats research without rewriting historical evidence.
-
-```mermaid
-flowchart TB
-    subgraph INPUT["01 · Observations and conditions"]
-      direction LR
-      A["Market data<br/>Price · volume · actions"]
-      B["Corporate disclosures<br/>SEC filings · holdings"]
-      C["Macro conditions<br/>Rates · growth · credit"]
-    end
-    A --> Q
-    B --> Q
-    C --> Q
-    Q["02 · Evidence layer<br/>Identity · timestamps · independent checks · missingness"]
-    Q --> V["Business and value<br/>Cash flow · reverse DCF"]
-    Q --> S["Statistical inference<br/>Hypothesis · uncertainty"]
-    Q --> L["Capital and liquidity<br/>Holdings · turnover · impact"]
-    V --> P
-    S --> P
-    L --> P
-    P["03 · Candidate comparison<br/>Invest · hold · benchmark · cash"]
-    P --> R["04 · Independent risk gate<br/>Loss budget · liquidity · concentration · personal constraints"]
-    R --> T["05 · Out-of-time validation<br/>Costs · matched benchmarks · stress · evidence quality"]
-    T --> D{"06 · Deployment eligibility"}
-    D -->|"Evidence missing or limits fail"| N["NO_ACTION<br/>Record blocker and review trigger"]
-    D -->|"All research gates pass"| E["Eligible for paper review<br/>Not automatic execution"]
-    T -.->|"Contradictory evidence"| Q
-```
-
-## 3. How a decision is derived
-
-The following decision tree is the intended **research eligibility policy**. The present engine implements a conservative negative gate; it does not yet generate eligible live or paper orders.
-
-```mermaid
-flowchart TD
-    A["Define the decision at time t<br/>Capital · horizon · alternatives"] --> B{"Identity, as-of data and<br/>independent evidence sufficient?"}
-    B -->|No| X["NO_ACTION<br/>Record reason; obtain evidence"]
-    B -->|Yes| C{"Business and valuation thesis<br/>consistent with observable conditions?"}
-    C -->|No| X
-    C -->|Yes| D{"Incremental expected utility<br/>over benchmark / cash / hold?"}
-    D -->|"Unknown or nonpositive"| X
-    D -->|"Evidence supports"| E{"Risk, liquidity and personal<br/>loss capacity within limits?"}
-    E -->|No| X
-    E -->|Yes| F{"Unseen-data validation and<br/>execution assumptions passed?"}
-    F -->|No| X
-    F -->|Yes| G["Paper-review candidate only"]
-    X --> H["Decision record<br/>Evidence · assumptions · falsifiers · review date"]
-    G --> H
-    H --> I["Evaluate process separately from outcome"]
-    I -.->|"New evidence or invalidated thesis"| A
-```
-
-The policy is deliberately asymmetric: it is easy to reject an opportunity, hard to establish a justified advantage. A statistical model may estimate an advantage but cannot override a failed evidence or risk condition. A Kelly allocation is meaningful only conditional on credible probability and payoff estimates; synthetic stress tests are not a real-security sizing model.
-
-### From principles to measurable tests
-
-| Principle | Falsifiable research task |
-| --- | --- |
-| Conditions matter | Ask whether trading activity adds information conditional on a preceding decline, after controls. |
-| Cash generation matters | Test whether cash profitability and balance-sheet resilience predict subsequent relative outcomes. |
-| Price is not value | Reverse the cash-flow model to expose implied growth, then test value signals against a historical benchmark. |
-| Liquidity has a cost | Test downside and impact proxies; require spread/depth and execution evidence before claiming tradeability. |
-| Risk comes first | Hold risk limits fixed and compare actual exposure, tail estimates, passive breaches, costs and net results. |
-| Outcomes are noisy | Use time-ordered tests, uncertainty, negative results and independent references. No parameter selection on the inspected holdout. |
-
-## 4. What distinguishes this research
-
-Market data platforms provide observations; valuation libraries provide calculations; backtest engines replay rules. This project intentionally **reuses** those capabilities. Its intended contribution is the layer connecting them: a transparent, falsifiable decision process with explicit alternatives, evidence provenance, independent risk vetoes and review triggers.
-
-- **Auditable reasoning rather than opaque scores.** An observation, assumption, inference and risk constraint are separate records. Missing information is not replaced by an AI-generated value.
-- **Comparable experiments rather than headline returns.** Matched exposure and matched estimated risk address different research questions. Both active and baseline portfolios are measured with the same fee assumptions.
-- **Negative findings are useful evidence.** Failed strategies, rejected hypotheses, adverse parameter sensitivities and risk-limit breaches remain in the research record.
-- **Reuse first, independent verification where it matters.** Python is the scientific core; R checks selected numerical results independently; Rust provides engineering compatibility and CLI support. NumPy, pandas, SciPy, statsmodels, DuckDB, Parquet, Exchange Calendars and optional Backtesting.py are reused rather than reimplemented.
-
-These are project design distinctions, not a claim of a novel financial theorem, unique industry capability or established alpha.
-
-## 5. Evidence so far · development branch
-
-Historical research and numerical checks have run, but the three original issuers are selected survivors, daily quotation reconciliation remains incomplete, and genuine prospective validation has not passed.
-
-**Matched strategy results (2023–2024; three issuers, virtual capital USD 100,000, 0.1% one-way friction):**
-
-| Comparison | Active | Control |
-| --- | ---: | ---: |
-| Matched gross investment | +49.48% | +41.15% |
-| Matched estimated joint ES | +48.07% | +41.66% |
-| Independently capped portfolios | +50.93% | +55.86% |
-
-All three nominal HAC confidence intervals for the mean daily spread include zero. No stable advantage is established.
-
-**Risk reservation diagnostic (same 502 historical sessions):**
-
-| Target reserve | Active close-update breach days | Active net return | Capped basket net return |
-| ---: | ---: | ---: | ---: |
-| 0% | 248 | 50.93% | 55.86% |
-| 10% | 0 | 44.99% | 49.24% |
-| 20% | 0 | 39.25% | 42.87% |
-| 30% | 0 | 33.70% | 36.74% |
-
-The hard limits were held fixed. Zero observed close-update breaches is **not** continuous risk control, nor proof of future safety. No reserve was selected; the active arm trails the capped basket in all four retrospective scenarios.
-
-**Implementation and acceptance**
-
-| Layer | Current development state |
-| --- | --- |
-| Data & time alignment | Historical captures and filing timestamps; independent daily price and complete PIT verification pending |
-| Mathematics | Shared calculations, regression tests and separate Python/R valuation checks |
-| Valuation & statistics | DCF, cash-proxy reverse DCF, historical factor/activity research; model assumptions and generalization remain uncertain |
-| Portfolio risk | Unified historical cash ledger, costs, ES, stress and reserve diagnostics; actual execution not validated |
-| Decision evidence | Integrated offline `assess` entry, explicit flags and NO_ACTION; no positive execution authorization |
-| Broad sample | Frozen historical-panel protocol, identity screening and future validation priority; no claim of successful large-sample inference |
-| Live or paper execution | Not enabled |
-
-See the [decision evidence](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/DECISION.md), [EXP-004 methods](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/experiments/exp004/METHODS.md) and [broad-panel eligibility protocol](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/research/panel/PROTOCOL.md). Original private vendor rows are not distributed here.
-
-## 6. Repository and reproducibility
-
-The main branch retains the original research tool. Run its legacy help and Rust CLI from the repository root:
-
-```bash
-python scripts/company_research_tool.py --help
-cargo build --manifest-path research-rs/Cargo.toml --bin research-rs
-research-rs/target/debug/research-rs --help
-```
-
-On the [integration development branch](https://github.com/CruiseCao13/openbb-company-research-tool/tree/integration/research-core), use the unified offline entry:
-
-```bash
-python -m research status
-python -m research assess --snapshot "$SNAPSHOT" --external "$EXTERNAL" --output "$OUT"
-```
-
-The assessment requires authorized private snapshots, an independent output directory and the documented environment. It is not a live market signal. See the pinned [development README](https://github.com/CruiseCao13/openbb-company-research-tool/blob/d372a783bd31db68930c063e1832017c9bfeec20/README.md) for full setup and exact replay instructions.
-
-```text
-research/core/          Shared financial mathematics and decision evidence
-research/experiments/   Frozen historical experiments and protocols
-research/panel/         Broad-sample research and eligibility protocol
-providers/              Data adapters and provenance contracts
-validation/             Independent numerical and statistical checks
-research-rs/            Rust engineering and legacy CLI
-tests/                  Regression tests
-```
-
-The [US historical panel](research/panel/README.md) covers 320 linked issuers. Two Yahoo archives are not independent price confirmation. The SEC extract is not a full vintage point-in-time database. The [replay results](research/panel/evidence/summary.json) document exclusions and unresolved terminal returns.
-
-[Legacy CLI](README.v5.md) · [Roadmap](docs/roadmap/research-and-decision-science.md) · [First US dataset](research/experiments/README.first-us-dataset.md) · [Disclosure timeline](docs/assets/research-architecture.png) · [Drawdowns](docs/assets/experiment-001.png) · [Dividend timing](docs/assets/risk-preflight.png) · [Decision gate](research/decision_gate.py) · [Repository instructions](AGENTS.md)
-
-## 7. What must be proved next
-
-1. Establish independent price and corporate-action verification, a reliable historical identity master and as-of financial coverage.
-2. Expand to a dated, diverse historical population with explicit failure, exit, missingness and selection-bias coverage.
-3. Test the investment hypotheses against appropriate market, industry and cash alternatives without tuning on the evaluation sample.
-4. Demonstrate portfolio-risk and decision quality under unseen conditions before any paper-execution review.
-
-**Research status: NO_ACTION.** This is a learning and evidence-driven investment research project; it does not provide an investment recommendation or operate a brokerage account.
-
-</details>
+[MIT](LICENSE) covers the software. Source datasets retain their own terms.

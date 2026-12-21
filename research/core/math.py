@@ -1,4 +1,4 @@
-"""Canonical Python research metrics used by both report entry points.
+"""Canonical Python return and risk metrics.
 
 Drawdown is a fractional loss relative to the running peak of the full
 observed input series. It is not a total-return or calendar-completeness
@@ -95,6 +95,11 @@ def period_returns(close: pd.Series, *, expected_index: pd.Index) -> pd.Series:
     if not returns.map(math.isfinite).all() or (returns <= -1).any():
         raise ValueError("price ratio outside representable range")
     return returns
+
+
+def log_returns(close: pd.Series, *, expected_index: pd.Index) -> pd.Series:
+    """Natural log returns on the same validated schedule as simple returns."""
+    return period_returns(close, expected_index=expected_index).map(math.log1p)
 
 
 def sample_volatility(returns, periods_per_year):

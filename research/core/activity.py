@@ -53,10 +53,3 @@ def activity(frame, path):
         bid_ask_spread=None,
         market_depth=None,
     )
-
-
-def __getattr__(name):
-    if name in {"holdings", "compare", "CUSIP", "FILINGS"}:
-        from research.legacy import activity as archived
-        return getattr(archived, name)
-    raise AttributeError(name)

@@ -17,21 +17,10 @@ def _invalid_number(value):
     raise ValueError("non-finite JSON number")
 
 
-def _legacy():
-    installed = Path(__file__).resolve().parent / "_reports"
-    scripts = installed if installed.is_dir() else installed.parent.parent / "scripts"
-    sys.path.insert(0, str(scripts))
-    try:
-        from company_research_tool import main as report
-    except (ImportError, SystemExit) as error:
-        raise SystemExit("Legacy reports require openbb-company-research-tool[legacy]") from error
-    return report()
-
-
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in ("doctor", "monitor", "analyze", "valuation", "risk", "events", "compare",
-                            "snapshot", "mcp", "quality", "companies", "financials", "market") or (
+                            "mcp", "quality", "companies", "financials", "market") or (
             args[:1] == ["verify"] and len(args)>1 and not args[1].startswith("-")):
         try:
             from .monitor.cli import main as monitored
@@ -39,16 +28,27 @@ def main(argv=None):
             print(json.dumps(dict(status="UNSUPPORTED", extra="monitor", missing=exc.name)))
             return 2
         return monitored(args)
-    if args and args[0] not in ("verify", "capabilities", "schema", "--help", "-h", "--version"):
-        return _legacy()
-    parser = argparse.ArgumentParser(description="Offline financial calculation verification",
-                                     epilog="Monitor extra: doctor, monitor, analyze, risk, valuation, events, compare, snapshot, mcp. Legacy ticker arguments require the legacy extra.")
+    parser = argparse.ArgumentParser(description="OpenBB Company Research Tool",
+                                     epilog="With the monitor extra, use doctor, monitor, analyze, market, financials, risk, valuation, verify TICKER, events, compare, quality, companies or mcp.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify", help="read one return-risk/1 request from stdin")
     commands.add_parser("capabilities", help="list methods, units and comparison tolerances")
     commands.add_parser("schema", help="emit the verification request JSON Schema")
-    cmd = parser.parse_args(args).command
+    for name in ("charts", "report"):
+        sub = commands.add_parser(name, help=f"render study {name} from an aggregate JSON file")
+        sub.add_argument("input", type=Path)
+        sub.add_argument("--out", type=Path, required=True)
+    opts = parser.parse_args(args)
+    cmd = opts.command
+    if cmd in {"charts", "report"}:
+        from .presentation import render
+        try:
+            result = render(cmd, opts.input, opts.out)
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+            parser.error(str(error))
+        print(json.dumps(result))
+        return 0
     if cmd == "capabilities":
         result = list_capabilities()
     elif cmd == "schema":

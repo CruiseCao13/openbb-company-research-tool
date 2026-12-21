@@ -121,7 +121,7 @@ def test_cli_machine_failures(bad):
 def test_nonfinite_claim_does_not_break_cli_or_other_metrics(request_data):
     request_data["claims"]["sharpe"]["parameters"]["annual_rf"] = "huge"
     bad = json.dumps(request_data).replace('"huge"', '1e9999')
-    output = subprocess.run([sys.executable, "-m", "research", "verify"], cwd=ROOT,
+    output = subprocess.run([sys.executable, "-m", "openbb_company_research_tool", "verify"], cwd=ROOT,
                             input=bad, capture_output=True, text=True, check=True)
     result = json.loads(output.stdout)
     assert result["comparisons"]["sharpe"]["status"] == "INVALID_INPUT"
@@ -129,7 +129,7 @@ def test_nonfinite_claim_does_not_break_cli_or_other_metrics(request_data):
 
 
 def test_cli_python_parity(request_data):
-    cmd = [sys.executable, "-m", "research", "verify"]
+    cmd = [sys.executable, "-m", "openbb_company_research_tool", "verify"]
     out = subprocess.run(cmd, cwd=ROOT, input=json.dumps(request_data),
                          text=True, capture_output=True, check=True)
     assert json.loads(out.stdout) == verify_returns(request_data)

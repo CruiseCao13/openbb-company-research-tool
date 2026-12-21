@@ -1,0 +1,814 @@
+{
+  "start": "2024-12-31",
+  "end": "2025-12-31",
+  "returns": 250,
+  "annualization": 252,
+  "rate": 0.0367,
+  "confidence": 0.95,
+  "target": 0,
+  "bins_pct": [
+    -20,
+    -5,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    5,
+    20
+  ],
+  "toolkit": "2.1.4",
+  "version": "5.0.0",
+  "formula": "1.0.0",
+  "python": "3.13.2",
+  "r": "4.6.2",
+  "AAPL": {
+    "checks": {
+      "alpha": {
+        "atol": 2e-11,
+        "difference": 5.551115123125783e-17,
+        "formula": "P * mean(r-f-beta*(b-f))",
+        "formula_version": "1.0.0",
+        "metric": "alpha",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": -0.08141112203155419,
+        "unit": "annual_decimal",
+        "value": -0.08141112203155414
+      },
+      "annualized_return": {
+        "atol": 2e-12,
+        "difference": -3.0531133177191805e-16,
+        "formula": "geometric_periods",
+        "formula_version": "1.0.0",
+        "metric": "annualized_return",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.09120111209814907,
+        "unit": "decimal_return",
+        "value": 0.09120111209814877,
+        "r": 0.09120111209814907,
+        "r_delta": -3.0531133177191805e-16,
+        "r_status": "MATCH"
+      },
+      "beta": {
+        "atol": 1e-12,
+        "difference": 2.220446049250313e-16,
+        "formula": "cov(r,b)/var(b)",
+        "formula_version": "1.0.0",
+        "metric": "beta",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 1.2550071250222976,
+        "unit": "ratio",
+        "value": 1.2550071250222978
+      },
+      "correlation": {
+        "atol": 1e-12,
+        "difference": 0.0,
+        "formula": "Pearson r",
+        "formula_version": "1.0.0",
+        "metric": "correlation",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.7522656510948372,
+        "unit": "ratio",
+        "value": 0.7522656510948372
+      },
+      "covariance": {
+        "atol": 2e-15,
+        "difference": 0.0,
+        "formula": "sample covariance",
+        "formula_version": "1.0.0",
+        "metric": "covariance",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.00018911125354065773,
+        "unit": "period_return_squared",
+        "value": 0.00018911125354065773
+      },
+      "expected_shortfall": {
+        "atol": 2e-13,
+        "difference": 0.0005365323413826506,
+        "formula": "empirical_fractional_tail",
+        "formula_version": "1.0.0",
+        "metric": "expected_shortfall",
+        "reason": "Toolkit averages all observations beyond its percentile, kernel uses fractional mass",
+        "rtol": 5e-12,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 0.04567274954160711,
+        "unit": "decimal_loss",
+        "value": 0.04620928188298976,
+        "r": 0.046209281882989756,
+        "r_delta": 6.938893903907228e-18,
+        "r_status": "MATCH"
+      },
+      "max_drawdown": {
+        "atol": 1e-13,
+        "difference": -2.220446049250313e-16,
+        "formula": "running_peak",
+        "formula_version": "1.0.0",
+        "metric": "max_drawdown",
+        "reason": "within tolerance",
+        "rtol": 2e-12,
+        "status": "MATCH",
+        "toolkit": -0.3107205986628603,
+        "unit": "decimal_return",
+        "value": -0.3107205986628605,
+        "r": -0.3107205986628603,
+        "r_delta": -2.220446049250313e-16,
+        "r_status": "MATCH"
+      },
+      "risk_contribution": {
+        "atol": 1e-12,
+        "difference": 0.0,
+        "formula": "w_i * (Sigma w)_i / sigma_portfolio * sqrt(P)",
+        "formula_version": "1.0.0",
+        "metric": "risk_contribution",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.15684142287171704,
+        "unit": "annual_volatility",
+        "value": 0.15684142287171704
+      },
+      "sharpe": {
+        "atol": 2e-11,
+        "difference": 3.83026943495679e-15,
+        "formula": "arithmetic_excess",
+        "formula_version": "1.0.0",
+        "metric": "sharpe",
+        "reason": "within tolerance",
+        "rtol": 1e-09,
+        "status": "MATCH",
+        "toolkit": 0.31748449289825764,
+        "unit": "ratio",
+        "value": 0.31748449289826147,
+        "r": 0.31748449289828307,
+        "r_delta": -2.1593837828959295e-14,
+        "r_status": "MATCH"
+      },
+      "sortino": {
+        "atol": 2e-11,
+        "difference": 0.05952783142409135,
+        "formula": "target_lpm2_all",
+        "formula_version": "1.0.0",
+        "metric": "sortino",
+        "reason": "Toolkit uses negative subset sample deviation, kernel uses all-period LPM2",
+        "rtol": 2e-09,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 0.586927888204774,
+        "unit": "ratio",
+        "value": 0.6464557196288654,
+        "r": 0.6464557196288632,
+        "r_delta": 2.220446049250313e-15,
+        "r_status": "MATCH"
+      },
+      "total_return": {
+        "atol": 1e-13,
+        "difference": -2.220446049250313e-16,
+        "formula": "reinvested_wealth",
+        "formula_version": "1.0.0",
+        "metric": "total_return",
+        "reason": "within tolerance",
+        "rtol": 2e-12,
+        "status": "MATCH",
+        "toolkit": 0.09044550897396486,
+        "unit": "decimal_return",
+        "value": 0.09044550897396464,
+        "r": 0.09044550897396486,
+        "r_delta": -2.220446049250313e-16,
+        "r_status": "MATCH"
+      },
+      "var": {
+        "atol": 1e-13,
+        "difference": 0.0001546300080861665,
+        "formula": "empirical_inverse_cdf",
+        "formula_version": "1.0.0",
+        "metric": "var",
+        "reason": "Toolkit interpolates percentiles, kernel uses inverse empirical CDF",
+        "rtol": 2e-12,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 0.032104810998954646,
+        "unit": "decimal_loss",
+        "value": 0.03225944100704081,
+        "r": 0.03225944100704081,
+        "r_delta": 0.0,
+        "r_status": "MATCH"
+      },
+      "volatility": {
+        "atol": 1e-13,
+        "difference": -5.551115123125783e-17,
+        "formula": "sample_std_ddof1",
+        "formula_version": "1.0.0",
+        "metric": "volatility",
+        "reason": "within tolerance",
+        "rtol": 5e-12,
+        "status": "MATCH",
+        "toolkit": 0.3250953972140626,
+        "unit": "annualized_decimal",
+        "value": 0.32509539721406255,
+        "r": 0.32509539721406266,
+        "r_delta": -1.1102230246251565e-16,
+        "r_status": "MATCH"
+      }
+    },
+    "input_digest": "e7542ba149c3ee0ded7749dce8c6d10fb97665c5451639cde9575aa5c107285d",
+    "price_return": 0.08561616484306378,
+    "sum_log": 0.08658633656554729,
+    "points": [
+      {
+        "date": "2024-12-31",
+        "price": 100.0,
+        "wealth": 100.0,
+        "drawdown": 0.0
+      },
+      {
+        "date": "2025-01-31",
+        "price": 94.242,
+        "wealth": 94.242,
+        "drawdown": -5.758
+      },
+      {
+        "date": "2025-02-28",
+        "price": 96.574,
+        "wealth": 96.68,
+        "drawdown": -3.32
+      },
+      {
+        "date": "2025-03-31",
+        "price": 88.703,
+        "wealth": 88.8,
+        "drawdown": -11.2
+      },
+      {
+        "date": "2025-04-08",
+        "price": 68.852,
+        "wealth": 68.928,
+        "drawdown": -31.072
+      },
+      {
+        "date": "2025-04-30",
+        "price": 84.857,
+        "wealth": 84.951,
+        "drawdown": -15.049
+      },
+      {
+        "date": "2025-05-30",
+        "price": 80.205,
+        "wealth": 80.392,
+        "drawdown": -19.608
+      },
+      {
+        "date": "2025-06-30",
+        "price": 81.93,
+        "wealth": 82.121,
+        "drawdown": -17.879
+      },
+      {
+        "date": "2025-07-31",
+        "price": 82.889,
+        "wealth": 83.082,
+        "drawdown": -16.918
+      },
+      {
+        "date": "2025-08-29",
+        "price": 92.7,
+        "wealth": 93.023,
+        "drawdown": -6.977
+      },
+      {
+        "date": "2025-09-30",
+        "price": 101.681,
+        "wealth": 102.035,
+        "drawdown": -0.872
+      },
+      {
+        "date": "2025-10-31",
+        "price": 107.967,
+        "wealth": 108.342,
+        "drawdown": -0.38
+      },
+      {
+        "date": "2025-11-28",
+        "price": 111.353,
+        "wealth": 111.848,
+        "drawdown": 0.0
+      },
+      {
+        "date": "2025-12-31",
+        "price": 108.562,
+        "wealth": 109.045,
+        "drawdown": -5.007
+      }
+    ],
+    "counts": [
+      2,
+      14,
+      8,
+      26,
+      69,
+      76,
+      32,
+      10,
+      10,
+      3
+    ],
+    "dividends": 4,
+    "trough": "2025-04-08",
+    "last_21": {
+      "date": "2025-12-31",
+      "total": -0.039703285058283466,
+      "vol": 0.10582943811783226
+    },
+    "peak_vol": {
+      "date": "2025-05-02",
+      "total": -0.08280852204207423,
+      "vol": 0.7987264515028037
+    },
+    "missing": [
+      "interest"
+    ],
+    "statements_usd_bn": [
+      {
+        "period": "2021-09-25",
+        "filed": "2021-10-29",
+        "accession": "0000320193-21-000105",
+        "revenue": 365.817,
+        "income": 94.68,
+        "cfo": 104.038,
+        "capex": 11.085,
+        "fcf": 92.953,
+        "cash": 34.94,
+        "debt": 124.719
+      },
+      {
+        "period": "2022-09-24",
+        "filed": "2022-10-28",
+        "accession": "0000320193-22-000108",
+        "revenue": 394.328,
+        "income": 99.803,
+        "cfo": 122.151,
+        "capex": 10.708,
+        "fcf": 111.443,
+        "cash": 23.646,
+        "debt": 120.069
+      },
+      {
+        "period": "2023-09-30",
+        "filed": "2023-11-03",
+        "accession": "0000320193-23-000106",
+        "revenue": 383.285,
+        "income": 96.995,
+        "cfo": 110.543,
+        "capex": 10.959,
+        "fcf": 99.584,
+        "cash": 29.965,
+        "debt": 111.088
+      },
+      {
+        "period": "2024-09-28",
+        "filed": "2024-11-01",
+        "accession": "0000320193-24-000123",
+        "revenue": 391.035,
+        "income": 93.736,
+        "cfo": 118.254,
+        "capex": 9.447,
+        "fcf": 108.807,
+        "cash": 29.943,
+        "debt": 106.629
+      },
+      {
+        "period": "2025-09-27",
+        "filed": "2025-10-31",
+        "accession": "0000320193-25-000079",
+        "revenue": 416.161,
+        "income": 112.01,
+        "cfo": 111.482,
+        "capex": 12.715,
+        "fcf": 98.767,
+        "cash": 35.934,
+        "debt": 98.657
+      }
+    ],
+    "share_record": {
+      "accession": "0000320193-25-000079",
+      "filed": "2025-10-31",
+      "form": "shares",
+      "period": "2025-10-17",
+      "shares": 14776353000.0
+    },
+    "multiples": {
+      "pe": 36.44235924932976,
+      "pb": 54.481701905252734,
+      "ps": 9.65275296479007,
+      "ev_ebitda": 28.18569048677702,
+      "net_margin": 0.2691506412181824,
+      "operating_margin": 0.31970799762591884
+    },
+    "grid": {
+      "assumptions": {
+        "equity_costs": [
+          0.08,
+          0.09,
+          0.1,
+          0.11,
+          0.12
+        ],
+        "growth": [
+          -0.02,
+          0.0,
+          0.04,
+          0.08,
+          0.12
+        ],
+        "terminal": 0.02,
+        "years": 5
+      },
+      "basis": "FCF plus net long-term issuance",
+      "cash_proxy": 92316000000.0,
+      "implied_growth": [
+        0.251766880961685,
+        0.2974777807204169,
+        0.3394477519865267,
+        0.3785208784062011,
+        0.41528432269016374
+      ],
+      "shares": 14776353000.0,
+      "status": "SUCCESS",
+      "usd_per_share": [
+        [
+          88.89883271866883,
+          97.22826957897901,
+          115.87766727357773,
+          137.4460937688752,
+          162.27327010956884
+        ],
+        [
+          76.44275562631512,
+          83.46776423944664,
+          99.17868831084229,
+          117.32413579772447,
+          138.18606512718245
+        ],
+        [
+          67.09321909094389,
+          73.14339846670585,
+          86.65897329398214,
+          102.24798121736373,
+          120.14939414988001
+        ],
+        [
+          59.81501554256122,
+          65.10995603312527,
+          76.92524761597798,
+          90.53505954305578,
+          106.14521282790561
+        ],
+        [
+          53.987005057379484,
+          58.680298957622846,
+          69.14155595464604,
+          81.17586078536209,
+          94.96275569485921
+        ]
+      ]
+    },
+    "capital": {
+      "market_cap": 4017099326580.0,
+      "enterprise_value": 4079822326580.0,
+      "borrow": 4481000000.0,
+      "repay": 10932000000.0,
+      "eps": 7.46
+    }
+  },
+  "SPY": {
+    "checks": {
+      "alpha": {
+        "atol": 2e-11,
+        "difference": -2.8237178220646975e-17,
+        "formula": "P * mean(r-f-beta*(b-f))",
+        "formula_version": "1.0.0",
+        "metric": "alpha",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 2.8237178220646975e-17,
+        "unit": "annual_decimal",
+        "value": 0.0
+      },
+      "annualized_return": {
+        "atol": 2e-12,
+        "difference": 4.718447854656915e-16,
+        "formula": "geometric_periods",
+        "formula_version": "1.0.0",
+        "metric": "annualized_return",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.1786873660331667,
+        "unit": "decimal_return",
+        "value": 0.17868736603316718,
+        "r": 0.1786873660331667,
+        "r_delta": 4.718447854656915e-16,
+        "r_status": "MATCH"
+      },
+      "beta": {
+        "atol": 1e-12,
+        "difference": 2.220446049250313e-16,
+        "formula": "cov(r,b)/var(b)",
+        "formula_version": "1.0.0",
+        "metric": "beta",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.9999999999999998,
+        "unit": "ratio",
+        "value": 1.0
+      },
+      "correlation": {
+        "atol": 1e-12,
+        "difference": 0.0,
+        "formula": "Pearson r",
+        "formula_version": "1.0.0",
+        "metric": "correlation",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 1.0,
+        "unit": "ratio",
+        "value": 1.0
+      },
+      "covariance": {
+        "atol": 2e-15,
+        "difference": 0.0,
+        "formula": "sample covariance",
+        "formula_version": "1.0.0",
+        "metric": "covariance",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.00015068540231378988,
+        "unit": "period_return_squared",
+        "value": 0.00015068540231378988
+      },
+      "expected_shortfall": {
+        "atol": 2e-13,
+        "difference": 0.000435610537248738,
+        "formula": "empirical_fractional_tail",
+        "formula_version": "1.0.0",
+        "metric": "expected_shortfall",
+        "reason": "Toolkit averages all observations beyond its percentile, kernel uses fractional mass",
+        "rtol": 5e-12,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 0.027484252134428733,
+        "unit": "decimal_loss",
+        "value": 0.02791986267167747,
+        "r": 0.027919862671677446,
+        "r_delta": 2.42861286636753e-17,
+        "r_status": "MATCH"
+      },
+      "max_drawdown": {
+        "atol": 1e-13,
+        "difference": -3.3306690738754696e-16,
+        "formula": "running_peak",
+        "formula_version": "1.0.0",
+        "metric": "max_drawdown",
+        "reason": "within tolerance",
+        "rtol": 2e-12,
+        "status": "MATCH",
+        "toolkit": -0.1875532049687343,
+        "unit": "decimal_return",
+        "value": -0.18755320496873462,
+        "r": -0.1875532049687343,
+        "r_delta": -3.3306690738754696e-16,
+        "r_status": "MATCH"
+      },
+      "risk_contribution": {
+        "atol": 1e-12,
+        "difference": -1.3877787807814457e-17,
+        "formula": "w_i * (Sigma w)_i / sigma_portfolio * sqrt(P)",
+        "formula_version": "1.0.0",
+        "metric": "risk_contribution",
+        "reason": "within tolerance",
+        "rtol": 2e-10,
+        "status": "MATCH",
+        "toolkit": 0.0974329530793805,
+        "unit": "annual_volatility",
+        "value": 0.09743295307938049
+      },
+      "sharpe": {
+        "atol": 2e-11,
+        "difference": -1.887379141862766e-15,
+        "formula": "arithmetic_excess",
+        "formula_version": "1.0.0",
+        "metric": "sharpe",
+        "reason": "within tolerance",
+        "rtol": 1e-09,
+        "status": "MATCH",
+        "toolkit": 0.7549284561276877,
+        "unit": "ratio",
+        "value": 0.7549284561276858,
+        "r": 0.7549284561277257,
+        "r_delta": -3.9968028886505635e-14,
+        "r_status": "MATCH"
+      },
+      "sortino": {
+        "atol": 2e-11,
+        "difference": 0.2235068938498197,
+        "formula": "target_lpm2_all",
+        "formula_version": "1.0.0",
+        "metric": "sortino",
+        "reason": "Toolkit uses negative subset sample deviation, kernel uses all-period LPM2",
+        "rtol": 2e-09,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 1.1988451415072874,
+        "unit": "ratio",
+        "value": 1.422352035357107,
+        "r": 1.4223520353571115,
+        "r_delta": -4.440892098500626e-15,
+        "r_status": "MATCH"
+      },
+      "total_return": {
+        "atol": 1e-13,
+        "difference": 4.440892098500626e-16,
+        "formula": "reinvested_wealth",
+        "formula_version": "1.0.0",
+        "metric": "total_return",
+        "reason": "within tolerance",
+        "rtol": 2e-12,
+        "status": "MATCH",
+        "toolkit": 0.1771504492807694,
+        "unit": "decimal_return",
+        "value": 0.17715044928076984,
+        "r": 0.1771504492807694,
+        "r_delta": 4.440892098500626e-16,
+        "r_status": "MATCH"
+      },
+      "var": {
+        "atol": 1e-13,
+        "difference": 9.164626437530368e-05,
+        "formula": "empirical_inverse_cdf",
+        "formula_version": "1.0.0",
+        "metric": "var",
+        "reason": "Toolkit interpolates percentiles, kernel uses inverse empirical CDF",
+        "rtol": 2e-12,
+        "status": "DEFINITION_MISMATCH",
+        "toolkit": 0.01650234243883519,
+        "unit": "decimal_loss",
+        "value": 0.016593988703210494,
+        "r": 0.016593988703210605,
+        "r_delta": -1.1102230246251565e-16,
+        "r_status": "MATCH"
+      },
+      "volatility": {
+        "atol": 1e-13,
+        "difference": -5.551115123125783e-17,
+        "formula": "sample_std_ddof1",
+        "formula_version": "1.0.0",
+        "metric": "volatility",
+        "reason": "within tolerance",
+        "rtol": 5e-12,
+        "status": "MATCH",
+        "toolkit": 0.194865906158761,
+        "unit": "annualized_decimal",
+        "value": 0.19486590615876095,
+        "r": 0.19486590615876118,
+        "r_delta": -2.220446049250313e-16,
+        "r_status": "MATCH"
+      }
+    },
+    "input_digest": "6fe186be3a4225d5aa0570301ddf3cd4849b17aa731294b08f1309392834f400",
+    "price_return": 0.16352716352716334,
+    "sum_log": 0.16309664447699002,
+    "points": [
+      {
+        "date": "2024-12-31",
+        "price": 100.0,
+        "wealth": 100.0,
+        "drawdown": 0.0
+      },
+      {
+        "date": "2025-01-31",
+        "price": 102.686,
+        "wealth": 102.686,
+        "drawdown": -1.301
+      },
+      {
+        "date": "2025-02-28",
+        "price": 101.382,
+        "wealth": 101.382,
+        "drawdown": -3.059
+      },
+      {
+        "date": "2025-03-31",
+        "price": 95.446,
+        "wealth": 95.733,
+        "drawdown": -8.461
+      },
+      {
+        "date": "2025-04-08",
+        "price": 84.712,
+        "wealth": 84.967,
+        "drawdown": -18.755
+      },
+      {
+        "date": "2025-04-30",
+        "price": 94.618,
+        "wealth": 94.903,
+        "drawdown": -9.254
+      },
+      {
+        "date": "2025-05-30",
+        "price": 100.565,
+        "wealth": 100.867,
+        "drawdown": -3.551
+      },
+      {
+        "date": "2025-06-30",
+        "price": 105.421,
+        "wealth": 106.051,
+        "drawdown": 0.0
+      },
+      {
+        "date": "2025-07-31",
+        "price": 107.849,
+        "wealth": 108.494,
+        "drawdown": -0.788
+      },
+      {
+        "date": "2025-08-29",
+        "price": 110.062,
+        "wealth": 110.72,
+        "drawdown": -0.596
+      },
+      {
+        "date": "2025-09-30",
+        "price": 113.667,
+        "wealth": 114.662,
+        "drawdown": -0.099
+      },
+      {
+        "date": "2025-10-31",
+        "price": 116.377,
+        "wealth": 117.395,
+        "drawdown": -0.775
+      },
+      {
+        "date": "2025-11-28",
+        "price": 116.604,
+        "wealth": 117.624,
+        "drawdown": -0.582
+      },
+      {
+        "date": "2025-12-31",
+        "price": 116.353,
+        "wealth": 117.715,
+        "drawdown": -1.225
+      }
+    ],
+    "counts": [
+      1,
+      2,
+      5,
+      22,
+      77,
+      116,
+      21,
+      4,
+      1,
+      1
+    ],
+    "dividends": 4,
+    "trough": "2025-04-08",
+    "last_21": {
+      "date": "2025-12-31",
+      "total": 0.005360951819585402,
+      "vol": 0.08720151634695128
+    },
+    "peak_vol": {
+      "date": "2025-04-24",
+      "total": -0.04999478677927227,
+      "vol": 0.532065831121057
+    },
+    "missing": [
+      "events"
+    ]
+  },
+  "portfolio_vol": 0.24442371532716278,
+  "paired_daily": {
+    "mean": -0.00017419472365194543,
+    "p": 0.8425452445738811,
+    "ci95": [
+      -0.0018995621738331417,
+      0.001551172726529251
+    ]
+  }
+}

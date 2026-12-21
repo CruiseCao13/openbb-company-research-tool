@@ -3,13 +3,9 @@ import numpy as np
 
 from .finance import dcf
 
-CFO = "NetCashProvidedByUsedInOperatingActivities"
-CAPEX = "PaymentsToAcquirePropertyPlantAndEquipment"
-PRODUCTIVE = "PaymentsToAcquireProductiveAssets"
-
 
 def implied_growth(cash, market_cap, discount, terminal=0.025, *, years=5):
-    """Equity cash proxy under zero net borrowing. Not an EV target."""
+    """Solve for constant growth with matched cash flow, target claim and discount basis."""
     if (
         not np.isfinite([cash, market_cap, discount, terminal]).all()
         or market_cap <= 0
@@ -26,10 +22,3 @@ def implied_growth(cash, market_cap, discount, terminal=0.025, *, years=5):
         return pv - market_cap
 
     return float(brentq(gap, -0.99, 3.0)) if gap(-0.99) <= 0 <= gap(3.0) else None
-
-
-def __getattr__(name):
-    if name == "business":
-        from research.legacy.business import business
-        return business
-    raise AttributeError(name)

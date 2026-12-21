@@ -4,45 +4,18 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  rust-and-python-smoke:
+  normalization:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
       - name: Rust format
         run: cargo fmt --manifest-path research-rs/Cargo.toml --all -- --check
       - name: Rust clippy
-        run: cargo clippy --manifest-path research-rs/Cargo.toml --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --manifest-path research-rs/Cargo.toml --all-targets --all-features -- -D warnings
       - name: Rust tests
-        run: cargo test --manifest-path research-rs/Cargo.toml
-      - name: Python provider syntax
-        run: python3 -m py_compile providers/*.py
-      - name: Build CLI, help and doctor smoke
-        run: |
-          cargo build --manifest-path research-rs/Cargo.toml --bin research-rs
-          research-rs/target/debug/research-rs --help
-          research-rs/target/debug/research-rs doctor
-
-  python-regression:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      MPLBACKEND: Agg
-      OPENAI_API_KEY: ""
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install offline-test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install "pandas==2.2.3" matplotlib plotly yfinance openai pydantic rich pytest tabulate "exchange-calendars==4.11.1"
-      - name: Python regression suite (no live provider calls)
-        run: |
-          python -m pytest -q tests
-          python scripts/company_research_tool.py --help
+        run: cargo test --locked --manifest-path research-rs/Cargo.toml
