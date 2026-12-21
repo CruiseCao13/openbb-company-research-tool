@@ -1,0 +1,327 @@
+{
+  "archive": {
+    "filings": [
+      689597,
+      4838,
+      481537
+    ],
+    "annual": [
+      1790181,
+      11587,
+      68945
+    ]
+  },
+  "fundamentals": {
+    "rows": 30609,
+    "issuers": 3866,
+    "censored": 3038,
+    "excluded": 10403,
+    "complete_cash": 16394
+  },
+  "market": {
+    "factor_sessions": 3021,
+    "managers": 9,
+    "positions": 52838,
+    "marks": 13142,
+    "linked_issuers": 887,
+    "independent_certifications": 0,
+    "bars": 1670662,
+    "overlap": 224417,
+    "return_disputes": 855,
+    "close_disputes": 15399,
+    "volume_disputes": 25269,
+    "observed_dividends": 13791,
+    "observed_factors": 143
+  },
+  "forecast": {
+    "counts": {
+      "invalid_starting_cash_or_clock": 10387,
+      "incomplete_operating_history": 911,
+      "revenue_history_unavailable": 1885,
+      "forecast": 1811
+    },
+    "issuers": 643
+  },
+  "cash": {
+    "pairs": 1679,
+    "issuers": 578,
+    "model": {
+      "mae_usd": 325085320.45015764,
+      "mean_scaled": 1.8543628905671241,
+      "median_scaled": 0.4867796772910552
+    },
+    "flat": {
+      "mae_usd": 372027982.6009529,
+      "mean_scaled": 1.8674229860174878,
+      "median_scaled": 0.5282581239796794
+    },
+    "mean_scaled_gain": 0.013060095450363822,
+    "lower_error": 933,
+    "higher_error": 746,
+    "ties": 0,
+    "gain_by_origin_year": {
+      "2015": {
+        "n": 303,
+        "gain": 0.2037566111225712
+      },
+      "2016": {
+        "n": 321,
+        "gain": 0.09399720613898063
+      },
+      "2017": {
+        "n": 339,
+        "gain": -0.054074540439428005
+      },
+      "2018": {
+        "n": 357,
+        "gain": -0.14174147179895238
+      },
+      "2019": {
+        "n": 359,
+        "gain": -0.002926132140387019
+      }
+    },
+    "gain_excluding_two_largest_gains": -0.03188487731554962,
+    "equal_issuer_gain": -0.049585481591261575,
+    "leave_one_issuer_out_range": [
+      -0.009210956871044547,
+      0.14139111338852497
+    ],
+    "issuer_resample_p025_p975": [
+      -0.3183417634455868,
+      0.24730986784853695
+    ],
+    "coverage": {
+      "paired": 1679,
+      "incomplete_target": 101,
+      "missing_or_ambiguous_full_year": 31
+    },
+    "primary_hurdle": "positive_descriptive_only"
+  },
+  "candidates": {
+    "eligible": 1226,
+    "issuers": 248
+  },
+  "score": {
+    "origins": 53,
+    "observed": 50,
+    "issuers": 14,
+    "dates": 16,
+    "actions": 300,
+    "missing": {
+      "material_return_conflict": 3
+    },
+    "compliant_holds": 45,
+    "missed_holds": 9,
+    "near_8k": 5,
+    "stock_brier": 0.24388888888888893,
+    "constant_brier": 0.25,
+    "strict_origins": 0,
+    "action": "NO_ACTION",
+    "execution_allowed": false,
+    "comparisons": {
+      "buy": {
+        "mean": -0.004600646397871929,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.002996001308656273,
+        "utility": 0.0028517989116451027,
+        "shortfall": 0.004548079604561302,
+        "hard": 47,
+        "reserve": 2,
+        "miss": 38,
+        "brier": 0.26222222222222225
+      },
+      "hold": {
+        "mean": -0.0018869293369816556,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.001861343248035289,
+        "utility": 0.0018244301514375133,
+        "shortfall": 0.0015960902245449862,
+        "hard": 5,
+        "reserve": 7,
+        "miss": 10,
+        "brier": 0.23722222222222225
+      },
+      "market": {
+        "mean": -0.001618417245794884,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.002834377497451817,
+        "utility": 0.0027764960083728036,
+        "shortfall": 0.0,
+        "hard": 5,
+        "reserve": 7,
+        "miss": 10,
+        "brier": 0.2388888888888889
+      },
+      "reduce": {
+        "mean": -0.0006301434780417593,
+        "cost": 5e-05,
+        "turnover": 0.05,
+        "expected": 0.0011939515554722812,
+        "utility": 0.0011841924039852998,
+        "shortfall": 0.0019652498087355972,
+        "hard": 0,
+        "reserve": 2,
+        "miss": 2,
+        "brier": 0.25333333333333335
+      },
+      "sell": {
+        "mean": 0.000626642380898137,
+        "cost": 0.0001,
+        "turnover": 0.1,
+        "expected": 0.0005265598629092731,
+        "utility": 0.0005259637017529975,
+        "shortfall": 0.0027987182030548385,
+        "hard": 0,
+        "reserve": 0,
+        "miss": 0,
+        "brier": 0.08
+      },
+      "wait": {
+        "mean": -0.0018869293369816556,
+        "cost": 0.0,
+        "turnover": 0.0,
+        "expected": 0.001861343248035289,
+        "utility": 0.0018244301514375133,
+        "shortfall": 0.0015960902245449862,
+        "hard": 5,
+        "reserve": 7,
+        "miss": 10,
+        "brier": 0.23722222222222225
+      }
+    }
+  },
+  "study": {
+    "folds": {
+      "2017": {
+        "train": 20,
+        "last_maturity": "2016-11-01",
+        "test": 12,
+        "first_origin": "2017-03-31",
+        "losses": 5
+      },
+      "2018": {
+        "train": 30,
+        "last_maturity": "2017-10-31",
+        "test": 12,
+        "first_origin": "2018-03-29",
+        "losses": 10
+      },
+      "2019": {
+        "train": 45,
+        "last_maturity": "2018-10-30",
+        "test": 5,
+        "first_origin": "2019-09-30",
+        "losses": 3
+      }
+    },
+    "n": 29,
+    "dates": 9,
+    "firms": 8,
+    "base_brier": 0.2506611919165852,
+    "additions": {
+      "illiquidity": {
+        "brier": 0.2656561091879574,
+        "gain": -0.014994917271372156,
+        "date_gain": -0.014306570688448431,
+        "hac95": [
+          -0.03164548575762921,
+          0.0030323443807323477
+        ],
+        "p": 0.09357575694479699,
+        "holm": 0.37430302777918795
+      },
+      "gap": {
+        "brier": 0.25954616132699254,
+        "gain": -0.008884969410407353,
+        "date_gain": -0.009594023748700265,
+        "hac95": [
+          -0.0305425925066761,
+          0.01135454500927557
+        ],
+        "p": 0.32176740154098815,
+        "holm": 0.9653022046229645
+      },
+      "activity": {
+        "brier": 0.2519685777716565,
+        "gain": -0.001307385855071238,
+        "date_gain": -0.002420051396512281,
+        "hac95": [
+          -0.009495939788404281,
+          0.0046558369953797205
+        ],
+        "p": 0.4530318030511212,
+        "holm": 0.9653022046229645
+      },
+      "manager_change": {
+        "brier": 0.2492216920637059,
+        "gain": 0.0014394998528793144,
+        "date_gain": 0.002421852296472754,
+        "hac95": [
+          -0.01041673865484995,
+          0.015260443247795456
+        ],
+        "p": 0.6750580744020244,
+        "holm": 0.9653022046229645
+      }
+    },
+    "loss_count": 30,
+    "posterior_mean": 0.5961538461538461,
+    "naive_beta95": [
+      0.46114098957980765,
+      0.7241570394874148
+    ],
+    "scenario_bins": [
+      {
+        "frequency": 0.16666666666666666,
+        "size": 1,
+        "mean": 0.0
+      },
+      {
+        "frequency": 0.3333333333333333,
+        "size": 18,
+        "mean": 0.4444444444444444
+      },
+      {
+        "frequency": 0.5,
+        "size": 22,
+        "mean": 0.7272727272727273
+      },
+      {
+        "frequency": 0.6666666666666666,
+        "size": 9,
+        "mean": 0.6666666666666666
+      }
+    ],
+    "status": "exploratory",
+    "action": "NO_ACTION"
+  },
+  "verify": {
+    "forecasts": "1811",
+    "paired": "1679",
+    "cash_gain": "0.0130600954503639",
+    "issuer_gain": "-0.04958548159126172",
+    "discounted_paths": "54",
+    "reverse": "54",
+    "risk_windows": "106",
+    "action_paths": "300",
+    "hold_misses": "9",
+    "base": "0.2506611919165852",
+    "illiquidity": "0.2656561091879574",
+    "gap": "0.2595461613269926",
+    "activity": "0.2519685777716565",
+    "manager_change": "0.2492216920637059",
+    "R": "4.6.2",
+    "status": "VERIFIED"
+  },
+  "status": {
+    "action": "NO_ACTION",
+    "math": "VERIFIED",
+    "independent_authentication": "BLOCKED",
+    "scientifically_validated": false,
+    "prospective_register_changed": false
+  }
+}

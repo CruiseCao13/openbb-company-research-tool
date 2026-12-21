@@ -1,0 +1,63 @@
+"""Small artificial fixtures for contracts only. No financial observations."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "scripts/research_runtime"))
+from cash import consecutive
+from study import split
+
+
+def test_never_train_on_immature_or_current_labels():
+    d = pd.DataFrame([
+        ("2015-01-01","2015-02-01",1), ("2016-09-01","2016-10-01",0),
+        ("2016-12-01","2017-01-01",0), ("2017-03-31","2017-05-03",1),
+        ("2018-01-01","2018-02-01",0)], columns=["day","end","loss"])
+    train, test = split(d, 2017)
+    assert list(train.index) == [0, 1]
+    assert list(test.index) == [3]
+    with pytest.raises(ValueError):
+        split(d, 2016)
+
+
+def test_expired_filing_does_not_restore_stale_report():
+    f = pd.DataFrame({"accession": ["a", "b", "c"],
+                      "available_from": pd.to_datetime(["2015-03-01", "2016-03-01", "2017-03-01"]),
+                      "censor_from": pd.to_datetime([None, "2016-06-01", None]),
+                      "fiscal_start": pd.to_datetime(["2014-01-01", "2015-01-01", "2016-01-01"]),
+                      "fiscal_end": pd.to_datetime(["2014-12-31", "2015-12-31", "2016-12-31"])})
+    assert list(consecutive(f, pd.Timestamp("2016-05-31")).accession) == ["a", "b"]
+    assert consecutive(f, pd.Timestamp("2016-06-01")).empty
+    assert list(consecutive(f, pd.Timestamp("2017-03-01")).accession) == ["c"]
+
+
+def test_conflicts_and_missing_bars_are_quarantined():
+    pytest.importorskip("research.decision.historical")
+    from origins import quotes
+    from research.panel.reconciliation import LIMITS
+    idx = pd.date_range("2017-01-03", periods=3)
+    f = pd.DataFrame(dict(open=5., close=6., dividend=0., volume=1000., factor=False, diff_bp=0.),
+                     index=idx)
+    assert quotes(f.iloc[:2], idx)[1] == "missing_quote_or_action"
+    f.loc[idx[1], "factor"] = True
+    assert quotes(f, idx)[1] == "share_basis_change"
+    f.loc[idx[1], "factor"] = False
+    f.loc[idx[2], "diff_bp"] = LIMITS["price_bp"]+.001
+    assert quotes(f, idx)[1] == "material_return_conflict"
+
+
+def test_damaged_manifest_rejected(tmp_path, monkeypatch):
+    pytest.importorskip("research.decision.historical")
+    import score
+    import json
+    lock = tmp_path/"lock.json"
+    lock.write_text(json.dumps({"source_sha256": score.digest(score.FILES),
+                                "years":{"2015":{"sha256":"broken","origins":1}}}))
+    monkeypatch.setattr(score, "LOCK", lock)
+    (tmp_path/"lock2015").mkdir()
+    (tmp_path/"lock2015/result.json").write_text("{}")
+    with pytest.raises(ValueError, match="manifest"):
+        score.read_seals(tmp_path)
