@@ -73,3 +73,21 @@ DCF price or subsequent investment performance enters this score.
 
 Selection, document coverage, price lineage, financing assumptions and the
 absence of independent forward evidence keep every action at `NO_ACTION`.
+
+## Post-run diagnostics
+
+`research.valuation.diagnostics.summarize(folder)` reads the four private
+output tables after the first historical run. These additional descriptions
+were selected after observing outcomes. They do not change the forecast,
+eligibility or primary measure. Positive gain means lower scaled errors
+than flat. Along with the original mean, inspect median errors, dollar MAE,
+the mean after removing the largest two improvements, equal-issuer weights
+and the range of means when omitting each issuer in turn. Resample whole
+issuers with replacement 10,000 times using seed 7402 and retain row weights
+within each draw. The 2.5th and 97.5th percentiles omit common macro and
+industry shocks. They do not establish independent evidence.
+
+For a separate sensitivity, shift only the firm or equity discount rate by
+±100 basis points, holding both growth rates fixed. Compare per-share moves
+against each positive base and count out-of-domain rows separately. Coupled
+bear and bull medians use identical rows valid at both endpoints.
