@@ -86,8 +86,8 @@
     {
       "id": "CLOCK-001",
       "status": "BLOCKED",
-      "scope": "57 of 58 originals checked. Four remaining windows have only mirror corroboration. No earlier availability inferred.",
-      "evidence": "vintages.md"
+      "scope": "58 of 59 original annual reports corroborated. One uncovered document affects four windows.",
+      "evidence": "roster-review.md"
     },
     {
       "id": "EXIT-001",
@@ -162,9 +162,27 @@
     },
     {
       "id": "ROSTER-001",
-      "status": "IMPLEMENTED",
-      "scope": "Bounded expansion through two further original manager blocks. Require new formation seals before opening returns.",
-      "evidence": "replication.md"
+      "status": "VERIFIED",
+      "scope": "Two added decisions verified in R. The ranking stops at 1408. All five cohorts now contribute 183 outcomes from 28 issuers.",
+      "evidence": "roster-review.json"
+    },
+    {
+      "id": "ITEM-002",
+      "status": "VERIFIED",
+      "scope": "Reconciled 23 breach anchors with 114 control slots. R reproduced missing-item bounds. No predictive claim.",
+      "evidence": "roster-review.md"
+    },
+    {
+      "id": "CAPEX-002",
+      "status": "VERIFIED",
+      "scope": "23 sign rejections and one missing numeric submission explain the 27 one-sided field matches.",
+      "evidence": "roster-review.md"
+    },
+    {
+      "id": "EXIT-002",
+      "status": "BLOCKED",
+      "scope": "Calendar review covers eight issues but ten original response bodies remain unavailable. No authenticated payment or exit return.",
+      "evidence": "roster-review.md"
     }
   ],
   "scientifically_validated": false,
@@ -172,24 +190,19 @@
   "deployed_kernel": "cda18ecf2f43465a3b11edfb2b8eeeb5cdcc285d",
   "next_work": [
     {
-      "id": "P0-ROSTER",
+      "id": "P0-TIMING",
       "status": "READY",
-      "scope": "Verify the two subsequent roster receipts, disjointness and attrition. Publish new formation hashes before scoring. Reconcile outcomes in R. Stop expanding by rank after the two preregistered tiers."
+      "scope": "Split contemporaneous, earlier and later 8-K disclosures by the next usable exchange session. Keep missing times unknown. Compare with a prior-week placebo."
     },
     {
-      "id": "P0-ITEM",
+      "id": "P0-ACTION",
       "status": "READY",
-      "scope": "Check 8-K item 2.02 timing and unclassified filings against all 23 compliant hold breaches and a matched control. Keep the WHR register unchanged."
+      "scope": "Inspect cash dividend basis and split factors around the three quarantined outcomes and all 23 worst contribution dates. Require separate documented upstream evidence for certification."
     },
     {
-      "id": "P0-CAPEX",
+      "id": "P0-SIGN",
       "status": "READY",
-      "scope": "Inspect the 23 historical-only capital expenditure facts and four current-only facts for timing, period and scope differences. No automatic backfill."
-    },
-    {
-      "id": "P0-EXITS",
-      "status": "READY",
-      "scope": "Reconcile effective date, settlement terms, entitlement and payment evidence across the complete existing exit catalog. Do not assign an exit return without a verified final mark."
+      "scope": "Trace negative capital expenditures to original statement presentation and taxonomy. Preserve all old exclusions and do not apply absolute values automatically."
     },
     {
       "id": "P0-PRIMARY",

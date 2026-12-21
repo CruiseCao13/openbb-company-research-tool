@@ -1,0 +1,81 @@
+{
+  "roster_totals": {
+    "origins": 186,
+    "observed": 183,
+    "actions": 1098,
+    "compliant_holds": 136,
+    "missed_holds": 23,
+    "strict_origins": 0,
+    "candidates": 4545,
+    "candidate_issuers": 529,
+    "firms": 28,
+    "dates": 20,
+    "new_notice_windows": 0,
+    "new_clocks_verified": 2,
+    "r_check": "VERIFIED",
+    "action": "NO_ACTION",
+    "scientifically_validated": false
+  },
+  "event_details": {
+    "sets": 23,
+    "checked_documents": 3,
+    "unknown_documents": 14,
+    "breaches": {
+      "no_nearby_filing": 11,
+      "results_item": 9,
+      "unknown_item": 3
+    },
+    "controls": {
+      "no_nearby_filing": 93,
+      "unknown_item": 9,
+      "results_item": 8,
+      "other_8k": 4
+    },
+    "disclosure_difference_bounds": [
+      0.24627329192546582,
+      0.45724637681159425
+    ],
+    "r_check": "VERIFIED",
+    "causal_claim": false,
+    "action": "NO_ACTION"
+  },
+  "exit_register": {
+    "register_documents": 10,
+    "issues": 8,
+    "verified_local_bodies": 0,
+    "terms_filed_after_effective_day": 3,
+    "distinct_prior_sessions": 8,
+    "missing_originals": 10,
+    "types": {
+      "cash": 3,
+      "stock_fractional_cash": 1,
+      "stock_warrants_or_rights": 1,
+      "no_distribution": 3
+    },
+    "authenticated_exit_returns": 0,
+    "action": "NO_ACTION"
+  },
+  "statement_scope": {
+    "unmatched": 27,
+    "negative_capex": 23,
+    "no_numeric_rows": 4,
+    "rejected_origins": 23,
+    "missing_fields": {
+      "capex": 1,
+      "cfo": 1,
+      "pretax": 1,
+      "tax": 1
+    },
+    "filings_without_numeric_rows": 1,
+    "unexplained": 0,
+    "replacements": 0,
+    "action": "NO_ACTION"
+  },
+  "action": "NO_ACTION",
+  "scientifically_validated": false,
+  "raw_status": {
+    "originals_checked": 58,
+    "originals": 59,
+    "missing_windows": 4
+  }
+}
