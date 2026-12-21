@@ -1,0 +1,82 @@
+{
+  "train-00000-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00000-of-00016.parquet",
+    "sha256": "03bd69ca69dab6403d923493028d86cd355c2b1fa27972ea70a9effce62579a2",
+    "bytes": 75925529
+  },
+  "train-00001-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00001-of-00016.parquet",
+    "sha256": "5172873e7e225ac4041fdc8579172e674ad50062c7d097f9a79ea69bbc625bec",
+    "bytes": 77640117
+  },
+  "train-00002-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00002-of-00016.parquet",
+    "sha256": "fe11f473e61cd798997c338814f75e6cd6049e09e3682c3d9e185406dfb1a587",
+    "bytes": 79129680
+  },
+  "train-00003-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00003-of-00016.parquet",
+    "sha256": "4f39917d225fb81454dc4d2db522c04b8d000eab1c1b35f446bc02707ebaad6d",
+    "bytes": 79106128
+  },
+  "train-00004-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00004-of-00016.parquet",
+    "sha256": "d90f2b1193873d3d64a9586143da7807853572a967123a6c90f6cc003c3fb232",
+    "bytes": 80277737
+  },
+  "train-00005-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00005-of-00016.parquet",
+    "sha256": "0c90a57be5ae622e43239f379905acf895390089fa04f99af63b2690e2e15792",
+    "bytes": 80918164
+  },
+  "train-00006-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00006-of-00016.parquet",
+    "sha256": "2f8801e2f5e80fb3c8d424914bbf2589f29f7a6922c4072f8f8bf507d6ea787b",
+    "bytes": 82452182
+  },
+  "train-00007-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00007-of-00016.parquet",
+    "sha256": "d19d5bedcc9a67a883f6946c61f1b5807623f4afef9530b7bb73990e70da8cf3",
+    "bytes": 83489597
+  },
+  "train-00008-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00008-of-00016.parquet",
+    "sha256": "abdfb5548688d94c647a8dbb22ee5ac42bd95235057784faa585b64aced56edd",
+    "bytes": 85402219
+  },
+  "train-00009-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00009-of-00016.parquet",
+    "sha256": "20b0c6301472ae0941524b552d3f098fe94a6ede09e9ad86749a779ffb95baae",
+    "bytes": 86399497
+  },
+  "train-00010-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00010-of-00016.parquet",
+    "sha256": "f8b22ec6501ff8ca9ef40319498c91784a240a6d6e81deed80da35a8b4170766",
+    "bytes": 86786615
+  },
+  "train-00011-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00011-of-00016.parquet",
+    "sha256": "cfcf727edcbbe276175b6bd8bacbb09567c7a140bc44591f18f269d8effb3de6",
+    "bytes": 85983983
+  },
+  "train-00012-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00012-of-00016.parquet",
+    "sha256": "5480dc8a9d9739508521f7d10b452fce756e37436821ce08f807e58754623f29",
+    "bytes": 84848870
+  },
+  "train-00013-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00013-of-00016.parquet",
+    "sha256": "1a6732cbbbd6eb03dfce1e13ac0395d5d6f8fb6956acf7aa65dab1cffd63cf97",
+    "bytes": 86238437
+  },
+  "train-00014-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00014-of-00016.parquet",
+    "sha256": "af47060a943e2e923f72d73546d52c03981b5b2b468b661f7772f4165c6d8451",
+    "bytes": 89123990
+  },
+  "train-00015-of-00016.parquet": {
+    "url": "https://huggingface.co/datasets/alea-institute/kl3m-index-edgar-filings/resolve/cc9d0fe0a293b7cdef39bd410c559f7448fdbebe/data/train-00015-of-00016.parquet",
+    "sha256": "8e4d84e762881cbf99c9b88b8d919d84677695c21b7b6b20db7c4d19cb7988de",
+    "bytes": 93359179
+  }
+}

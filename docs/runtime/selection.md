@@ -26,3 +26,18 @@ sample composition. There is no new decision model or untouched test set.
    market source dependence, incomplete identity histories and asymmetric
    outcome availability prevent attribution to valuation skill. Similar
    returns cannot establish the absence of selection bias. NO_ACTION.
+
+## Results
+
+The contrast was recorded in 7bac50e before computing control returns.
+Controls produced 974 usable outcomes across 231 issuers and 20 dates.
+Fifteen control and three selected windows stayed quarantined. The selected
+mean stock return was -2.541% and the control mean was +0.672% over their
+respective samples. The equal-date difference on 16 common dates was -3.422
+percentage points, with a one-lag HAC interval of [-6.264, -0.580] points.
+Leaving out one date at a time produced [-4.036, -2.408] points. Base R
+reconstructed all 1,024 returns and the contrast from 22 closes and ex-date
+cash per path. The comparison uses stock returns before portfolio costs.
+The control group includes missing inputs and inadmissible assumptions.
+It is neither a randomized counterfactual nor a valid trading strategy.
+The difference is a selection warning. See selection.json for denominators.

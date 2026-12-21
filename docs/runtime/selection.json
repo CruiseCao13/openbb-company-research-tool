@@ -1,0 +1,41 @@
+{
+  "common_dates": 16,
+  "selected_minus_control": -0.0342240010604114,
+  "hac95": [
+    -0.062644593503783,
+    -0.0058034086170398284
+  ],
+  "omit_date_range": [
+    -0.04035602880555007,
+    -0.024081145459922917
+  ],
+  "control": {
+    "origins": 989,
+    "observed": 974,
+    "issuers": 231,
+    "dates": 20,
+    "coverage": {
+      "observed": 974,
+      "material_return_conflict": 15
+    },
+    "average_stock": 0.006718427045263291,
+    "equal_date_excess": -0.005977013588679237,
+    "loss_rate": 0.4486652977412731
+  },
+  "selected": {
+    "origins": 53,
+    "observed": 50,
+    "issuers": 14,
+    "dates": 16,
+    "coverage": {
+      "observed": 50,
+      "material_return_conflict": 3
+    },
+    "average_stock": -0.025409728841446946,
+    "equal_date_excess": -0.039070594837003814,
+    "loss_rate": 0.6
+  },
+  "r_checked_paths": 1024,
+  "action": "NO_ACTION",
+  "strict_admissions": 0
+}
