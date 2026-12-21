@@ -31,7 +31,6 @@ a nonzero unexpected command exit is FAILED, completed commands are IMPLEMENTED.
 VERIFIED requires directed engineering/math checks recorded separately;
 SCIENTIFICALLY_VALIDATED requires a separate prespecified evidence review.
 
-Scheduling uses the local Codex app, which also permits source review, independent
-verification and a small commit per eligible task. The runner itself never commits
+The local scheduler resumes unfinished work. The runner itself never commits
 or pushes. Stop a blocked task until its evidence changes; choose another eligible
 queue item. CI cannot attest to private data or investment validity.

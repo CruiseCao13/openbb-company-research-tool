@@ -1,7 +1,6 @@
 # WHR rebuild diagnostic v1 · NO_ACTION
 
-The owner reported that the original private release is likely absent locally
-and authorized a new capture. This is a separate sample, not a reconstruction
+The original private release was unavailable locally. This is a separate sample, not a reconstruction
 of the 2,581-issuer archive or a replacement for its frozen negative results.
 
 ## Actual evidence and reuse

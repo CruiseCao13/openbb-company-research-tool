@@ -25,7 +25,7 @@ are engineering evidence, not independent certification of the private archive.
 ## Data discovery and exact chain prerequisites
 
 No matching private research package was found in the scoped local project and
-prior Codex directory searches. A broader home search was stopped when it stalled;
+prior workspace searches. A broader home search was stopped when it stalled;
 this is not a claim that no copy exists anywhere on this Mac or in cloud storage.
 Legacy SPY/VOO reports and OpenBBQuant CSVs are separate, selected datasets and
 cannot replace the documented 1,049-issuer release. The published counts are
