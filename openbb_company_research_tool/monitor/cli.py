@@ -31,6 +31,16 @@ def main(args):
     for name in COMMANDS:
         cli.add_parser(name).add_argument("ticker")
     cli.add_parser("compare").add_argument("tickers",nargs="+")
+    take = cli.add_parser("probability-capture", help="one explicit chart pass to a new private directory")
+    take.add_argument("folder", type=Path)
+    take.add_argument("--signal", required=True, help="completed XNYS session, YYYY-MM-DD")
+    probs = cli.add_parser("probabilities", help="offline 21-session probability panel")
+    probs.add_argument("folder", type=Path)
+    probs.add_argument("--cost-bps", type=float, default=20.0, help="separate round-trip scenario")
+    score = cli.add_parser("probability-score", help="score an externally pinned, mature report offline")
+    score.add_argument("folder", type=Path)
+    score.add_argument("realized", type=Path)
+    score.add_argument("--sha256", required=True)
     cli.add_parser("doctor")
     cli.add_parser("companies")
     mon = cli.add_parser("monitor")
@@ -44,6 +54,22 @@ def main(args):
     opts = parser.parse_args([x for x in args if x!="--json"])
     os.umask(0o077)
     try:
+        if opts.command in ("probability-capture", "probabilities", "probability-score"):
+            from . import panel
+            cfg = worker.config()
+            if opts.command == "probability-capture":
+                result = panel.capture(opts.folder, cfg, opts.signal)
+            elif opts.command == "probability-score":
+                result = panel.score(opts.folder, opts.realized, cfg, opts.sha256)
+            else:
+                result = panel.analyze(opts.folder, cfg, cost_bps=opts.cost_bps)
+            if machine or opts.command != "probabilities":
+                print(json.dumps(result, allow_nan=False))
+            else:
+                panel.render(result)
+            failed = result["status"] == "INSUFFICIENT_DATA" or (
+                opts.command == "probability-capture" and result["status"] != "SUCCESS")
+            return 2 if failed else 0
         root,path = worker.paths()
         service = Research(path,worker.config(),allow_record=getattr(opts,"allow_record",False))
         if opts.command=="monitor":

@@ -17,3 +17,6 @@ target/
 data/
 reports/
 .local/
+*.panel.json
+*.chart.json
+*.receipt.json

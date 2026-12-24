@@ -1,6 +1,6 @@
 # OpenBB Company Research Tool
 
-[Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
+[Probability panel](docs/probabilities.md) · [Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
 
 ## Overview
 
@@ -14,6 +14,7 @@ The [worked study](docs/study.md) follows Apple and the SPDR S&P 500 ETF Trust o
 - Normalize market and filing captures with DuckDB, then store dated observations and calculation results in SQLite.
 - Compare company statements, discount explicit cash flows and solve for implied growth.
 - Check returns and risk against FinanceToolkit and base R. Export JSON, Markdown and SVG.
+- Estimate [21-session return probabilities](docs/probabilities.md) across nine equities and SPY, including joint losses, drawdowns and sensitivity to the lookback.
 
 ## System Architecture
 
@@ -73,6 +74,16 @@ openbb-research risk SPY --json
 openbb-research compare AAPL SPY
 openbb-research verify AAPL --json
 ```
+
+### Multi-company probabilities
+
+The [opt-in panel](examples/probability-watchlist.json) covers AAPL, MSFT, NVDA, JPM, JNJ, CAT, KO, CVX and WHR. SPY is the benchmark. With the monitor extra installed, read a local snapshot using:
+
+```sh
+OPENBB_WATCHLIST="$PWD/examples/probability-watchlist.json" openbb-research probabilities "$SNAPSHOT"
+```
+
+See [capture, interpretation and scoring](docs/probabilities.md) for the private snapshot format, model assumptions and missing-session rules. The panel reports probabilities without recommending a trade. Its estimates are uncalibrated.
 
 ## Apple Company Analysis
 
