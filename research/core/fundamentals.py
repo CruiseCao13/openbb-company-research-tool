@@ -45,18 +45,18 @@ def _day(value):
     raise ValueError("Expected an ISO date")
 
 
-def _source(root, manifest, name):
+def _source(root, manifest, name, *, pins=_PINS):
     folder = "yahoo-finance-data" if name.startswith("stock_") else "edgar_xbrl_companyfacts"
     relative = f"{folder}/{name}.parquet"
     path = Path(root) / relative
     entry = manifest[name]
-    if entry["path"] != relative or entry["sha256"] != _PINS[name] or path.stat().st_size != entry["bytes"]:
+    if entry["path"] != relative or entry["sha256"] != pins[name] or path.stat().st_size != entry["bytes"]:
         raise ValueError(f"Unexpected source manifest for {name}")
     digest = sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    if digest.hexdigest() != _PINS[name]:
+    if digest.hexdigest() != pins[name]:
         raise ValueError(f"Archive checksum mismatch for {name}")
     return str(path)
 
