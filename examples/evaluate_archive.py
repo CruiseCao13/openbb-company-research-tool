@@ -161,30 +161,21 @@ def diagnostics(rows):
     }
 
 
-def main():
-    os.umask(0o077)
-    args = ArgumentParser(description=__doc__)
-    args.add_argument("--manifest", type=Path, default=Path(__file__).with_name("sources.json"))
-    args.add_argument("--out", required=True, type=Path, help="New private output directory")
-    options = args.parse_args()
-    if not os.environ.get("OPENBB_ARCHIVE"):
-        args.error("Set OPENBB_ARCHIVE to the local parent of yahoo-finance-data")
-    root = Path(os.environ["OPENBB_ARCHIVE"]).expanduser().resolve(strict=True)
-    out = options.out.expanduser().resolve()
-    if out.exists() or out.is_relative_to(root) or any((p / ".git").exists() for p in out.parents):
-        args.error("--out must be new, outside Git and outside OPENBB_ARCHIVE")
+def reconstruct(root, manifest_path):
+    """Share the exact price audit, historical sample and outcome clock."""
     check(xc.__version__ == "4.11.1", "Unexpected calendar version")
     check(posterior([-.11, -.1, 0, .1, 0, 0]) == [1.5/8, 1.5/8, 3.5/8, 1.5/8],
           "Band edges")
     cal = xc.get_calendar("XNYS", start="1999-01-22", end="2026-12-18")
     days = list(cal.sessions.strftime("%Y-%m-%d"))
     check(len(days) == 7021, "Calendar mismatch")
-    source = load_archive(root, days, options.manifest)
-    pinned_study = json.loads(options.manifest.with_name("study.json").read_text())
+    source = load_archive(root, days, manifest_path)
+    pinned_study = json.loads(manifest_path.with_name("study.json").read_text())
     quality = {}
-    series = {}
+    series, daily = {}, {}
     for symbol, records in source.items():
         history, bad, factors = intervals(symbol, records, days, quality)
+        daily[symbol] = factors
         series[symbol] = (history, bad)
         if symbol in ("AAPL", MARKET):
             left, right = days.index("2024-12-31"), days.index("2025-12-31")
@@ -246,13 +237,30 @@ def main():
             "Dividends may be rounded or missing. No independent event or historical adjustment certification. AAPL and SPY 2025 match the pinned study, which uses the same capture.",
             "Overlapping daily origins and common shocks imply dependence. Nonuniform coverage can reverse pooled versus within-issuer comparisons. Report matched dates and by-issuer results."
         ])
+    return rows, info, source, days, daily
+
+
+def main():
+    os.umask(0o077)
+    args = ArgumentParser(description=__doc__)
+    args.add_argument("--manifest", type=Path, default=Path(__file__).with_name("sources.json"))
+    args.add_argument("--out", required=True, type=Path, help="New private output directory")
+    options = args.parse_args()
+    if not os.environ.get("OPENBB_ARCHIVE"):
+        args.error("Set OPENBB_ARCHIVE to the local parent of yahoo-finance-data")
+    root = Path(os.environ["OPENBB_ARCHIVE"]).expanduser().resolve(strict=True)
+    out = options.out.expanduser().resolve()
+    if out.exists() or out.is_relative_to(root) or any((p / ".git").exists() for p in out.parents):
+        args.error("--out must be new, outside Git and outside OPENBB_ARCHIVE")
+    rows, info, _, _, _ = reconstruct(root, options.manifest)
+    encoded = json.dumps(rows, separators=(",", ":"), allow_nan=False).encode()
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     (out / "rows.json").write_bytes(encoded)
     (out / "audit.json").write_text(json.dumps(info, indent=2)+"\n")
     scores = diagnostics(rows)
     (out / "scores.json").write_text(json.dumps(scores, indent=2, allow_nan=False)+"\n")
     print(info["rows"], info["first_origin"], info["last_origin"], info["last_end"])
-    print({s: quality[s]["origins"] for s in EQUITIES})
+    print({s: info["quality"][s]["origins"] for s in EQUITIES})
 
 
 if __name__ == "__main__":

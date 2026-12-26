@@ -1,6 +1,6 @@
 # OpenBB Company Research Tool
 
-[Forecast evaluation](docs/evaluation.md) · [Probability panel](docs/probabilities.md) · [Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
+[Feature study](docs/feature-study.md) · [Forecast evaluation](docs/evaluation.md) · [Probability panel](docs/probabilities.md) · [Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
 
 ## Overview
 
@@ -76,6 +76,8 @@ openbb-research verify AAPL --json
 ```
 
 ### Multi-company probabilities
+
+The [historical feature study](docs/feature-study.md) asks whether market conditions, volatility, annual profitability changes and a valuation proxy improve 21-session forecasts. It measures direction and severity separately. It uses local archives and leaves the manual ledger unchanged.
 
 Use the [manual registration and evaluation workflow](docs/evaluation.md) to freeze distributions for a dated group of companies and check them against realized outcomes. The report shows which companies were eligible, how often losses occurred in each probability bin and how forecasts compared with simple alternatives on identical observations. SPY is a reference only. No scheduler runs.
 
