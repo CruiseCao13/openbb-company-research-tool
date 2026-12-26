@@ -4,6 +4,8 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from math import fsum
+import os
+import tempfile
 
 from research.core.evaluation import compare_models, shrink
 from research.core.probabilities import HORIZON, VERSION
@@ -88,6 +90,8 @@ def _chain(ledger, head, cfg):
         item = json.loads(raw, object_pairs_hook=panel._unique)
         panel._require(isinstance(item, dict) and item.get("protocol") == RULE
                        and item.get("universe") == panel._universe(cfg), "wrong_ledger")
+        panel._require(item.get("model") == VERSION and item.get("calendar") == panel.xc.__version__,
+                       "incompatible_model_or_calendar")
         signal = item.get("signal")
         panel._require(isinstance(signal, str) and path.name == signal+SUFFIX
                        and item.get("previous") == previous, "chain_mismatch")
@@ -109,10 +113,15 @@ def register(folder, ledger, cfg, head=None):
         raw = (encode(item)+"\n").encode()
         panel._require(len(raw) <= panel.LIMIT, "oversized_registration")
         path = ledger/(item["signal"]+SUFFIX)
-        moment = panel._stamp(panel.now())
-        panel._clock(grid, moment, moment)
-        with path.open("xb") as f:
-            f.write(raw)
+        # Publish a complete file exclusively. An interrupted write must not
+        # introduce a truncated record that prevents future chain checks.
+        with tempfile.NamedTemporaryFile(dir=ledger, prefix=".pending-") as temp:
+            temp.write(raw)
+            temp.flush()
+            os.fsync(temp.fileno())
+            moment = panel._stamp(panel.now())
+            panel._clock(grid, moment, moment)
+            os.link(temp.name, path)
     preds = item["forecasts"]
     n = sum("probabilities" in p for p in preds.values())
     return dict(status=_status(n, len(preds)), protocol=RULE, head=sha256(raw).hexdigest(),

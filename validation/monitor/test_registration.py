@@ -129,3 +129,22 @@ def test_cli_requires_explicit_universe(tmp_path, monkeypatch, capsys):
     assert main(["probability-evaluate", str(tmp_path), "--ledger", args[-1],
                  "--head", receipt["head"]]) == 2
     assert json.loads(capsys.readouterr().out)["pending_origins"] == 1
+
+
+def test_failed_publication_and_incompatible_calendar(tmp_path, monkeypatch):
+    import os
+    ledger = tmp_path/"ledger"
+    first = snapshot(tmp_path, ORIGIN, monkeypatch)
+    with monkeypatch.context() as ctx:
+        def interrupt(*args):
+            raise OSError("incomplete write")
+        ctx.setattr(os, "fsync", interrupt)
+        with pytest.raises(OSError, match="incomplete write"):
+            registration.register(first, ledger, CFG)
+        assert not list(ledger.glob("*.panel.json"))
+    tip = registration.register(first, ledger, CFG)
+    second = snapshot(tmp_path, tip["target"]["to_close"], monkeypatch)
+    monkeypatch.setattr(panel.xc, "__version__", "different")
+    with pytest.raises(ValueError, match="incompatible"):
+        registration.register(second, ledger, CFG, tip["head"])
+    assert len(list(ledger.glob("*.panel.json"))) == 1
