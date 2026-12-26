@@ -8,8 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  normalization:
+  rust-and-python-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -19,3 +20,13 @@ jobs:
         run: cargo clippy --locked --manifest-path research-rs/Cargo.toml --all-targets --all-features -- -D warnings
       - name: Rust tests
         run: cargo test --locked --manifest-path research-rs/Cargo.toml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile the Python modules and exercise the public CLI
+        run: |
+          python -m compileall -q openbb_company_research_tool research examples
+          python -m pip install .
+          openbb-research --help
+          openbb-research verify < examples/verify-returns.json
+          openbb-research probability-evaluate --help

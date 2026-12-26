@@ -27,10 +27,15 @@ jobs:
           offline/bin/python -m pip install artifacts/*.whl
           offline/bin/python -m pip check
           offline/bin/python -I "$GITHUB_WORKSPACE/validation/wheel_smoke.py" "$GITHUB_WORKSPACE/examples/verify-returns.json"
-  reference:
+  python-regression:
+    needs: [installed, monitor]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Require both installed and full monitor checks
+        if: needs.installed.result != 'success' || needs.monitor.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
