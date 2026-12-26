@@ -1,35 +1,23 @@
-# Python
 .venv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# macOS
-.DS_Store
-
-# Cache
+*.py[cod]
+*.egg-info/
+build/
+dist/
+target/
+.pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.pytest_cache/
-.ipynb_checkpoints/
-research-rs/target/
-
-# Generated outputs
-reports/*
-!reports/.gitkeep
-!reports/README.md
-!reports/release_checks/
-!reports/release_checks/**
-
-data/raw/*
-!data/raw/.gitkeep
-
-data/processed/*
-!data/processed/.gitkeep
-
-# Secrets
-.env
-.env.*
-!.env.example
+.DS_Store
+*.db*
+*.sqlite*
+*.parquet
 *.log
+.env*
+data/
+reports/
+.local/
+*.panel.json
+*.chart.json
+*.receipt.json
+series.lock

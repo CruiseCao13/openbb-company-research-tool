@@ -1,0 +1,18 @@
+{
+  "benchmark": "SPY",
+  "companies": {
+    "AAPL": {"name": "Apple Inc.", "cik": "0000320193"},
+    "MSFT": {"name": "Microsoft Corporation", "cik": "0000789019"},
+    "NVDA": {"name": "NVIDIA Corporation", "cik": "0001045810"},
+    "JPM": {"name": "JPMorgan Chase & Co.", "cik": "0000019617"},
+    "JNJ": {"name": "Johnson & Johnson", "cik": "0000200406"},
+    "CAT": {"name": "Caterpillar Inc.", "cik": "0000018230"},
+    "KO": {"name": "The Coca-Cola Company", "cik": "0000021344"},
+    "CVX": {"name": "Chevron Corporation", "cik": "0000093410"},
+    "WHR": {"name": "Whirlpool Corporation", "cik": "0000106640"},
+    "SPY": {"name": "SPDR S&P 500 ETF Trust", "cik": "0000884394"}
+  },
+  "minutes": {"quotes": 30},
+  "periods": 252,
+  "confidence": 0.95
+}

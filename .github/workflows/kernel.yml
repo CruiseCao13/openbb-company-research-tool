@@ -1,0 +1,71 @@
+name: Offline financial kernel
+on:
+  pull_request:
+  push:
+    paths:
+      - "openbb_company_research_tool/**"
+      - "research/core/**"
+      - "research/verification.py"
+      - "pyproject.toml"
+      - ".github/workflows/kernel.yml"
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install a minimal wheel outside the checkout
+        run: |
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/artifacts" .
+          python -m venv "$RUNNER_TEMP/offline"
+          cd "$RUNNER_TEMP"
+          offline/bin/python -m pip install artifacts/*.whl
+          offline/bin/python -m pip check
+          offline/bin/python -I "$GITHUB_WORKSPACE/validation/wheel_smoke.py" "$GITHUB_WORKSPACE/examples/verify-returns.json"
+  python-regression:
+    needs: [installed, monitor]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require both installed and full monitor checks
+        if: needs.installed.result != 'success' || needs.monitor.result != 'success'
+        run: exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check formula contracts and independent calculations
+        run: |
+          python -m pip install ".[calendars,valuation,dev]"
+          if ! command -v Rscript >/dev/null; then
+            # Only the signed Ubuntu archive is required for base R.
+            sources=(-o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${sources[@]}" update
+            sudo apt-get "${sources[@]}" install -y --no-install-recommends r-base-core
+          fi
+          python -m pytest -q validation/test_kernel_imports.py validation/test_metric_contracts.py validation/test_verification.py tests
+          Rscript --version
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify optional providers and isolated MCP permissions without market credentials
+        env:
+          OPENBB_MONITOR_HOME: ${{ runner.temp }}/monitor-smoke
+        run: |
+          python -m pip install ".[monitor,dev]"
+          python -m pip check
+          python -m pytest -q validation/monitor validation/test_study.py
+          cd "$RUNNER_TEMP"
+          openbb-research doctor --json
+          python -I "$GITHUB_WORKSPACE/validation/monitor/installed.py"

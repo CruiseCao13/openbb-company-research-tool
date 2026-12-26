@@ -1,0 +1,1 @@
+"""Constrained binary scenario checks."""

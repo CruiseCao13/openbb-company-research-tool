@@ -1,10 +1,20 @@
 use serde::{Deserialize, Serialize};
 
+pub const SCHEMA_VERSION: &str = "v5.0.0";
+
+pub fn default_schema_version() -> String {
+    SCHEMA_VERSION.to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProviderPayload {
+    #[serde(default = "default_schema_version")]
+    pub schema_version: String,
     pub ticker: String,
     pub market: String,
     pub provider: String,
+    #[serde(default)]
+    pub provider_status: String,
     pub fetched_at: String,
     pub company_profile: CompanyProfile,
     #[serde(default)]
@@ -20,9 +30,47 @@ pub struct ProviderPayload {
     #[serde(default)]
     pub segments: Vec<serde_json::Value>,
     #[serde(default)]
+    pub data_coverage: serde_json::Value,
+    #[serde(default)]
+    pub missing_fields: Vec<String>,
+    #[serde(default)]
     pub metadata: ProviderMetadata,
     #[serde(default)]
     pub error: Option<ProviderError>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ValuationSnapshot {
+    pub pe: Option<f64>,
+    pub ps: Option<f64>,
+    pub pb: Option<f64>,
+    pub ev_revenue: Option<f64>,
+    pub ev_ebitda: Option<f64>,
+    pub market_cap: Option<f64>,
+    pub raw_keys: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct NormalizedFinancials {
+    #[serde(default = "default_schema_version")]
+    pub schema_version: String,
+    pub ticker: String,
+    pub reporting_currency: String,
+    pub income_statement: Vec<StatementRow>,
+    pub balance_sheet: Vec<StatementRow>,
+    pub cash_flow: Vec<StatementRow>,
+    pub valuation_snapshot: ValuationSnapshot,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct NormalizedPriceHistory {
+    #[serde(default = "default_schema_version")]
+    pub schema_version: String,
+    pub ticker: String,
+    pub price_currency: String,
+    pub points: Vec<PricePoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price_history_scope: Option<PriceHistoryScope>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -40,6 +88,24 @@ pub struct PricePoint {
     pub date: String,
     pub close: Option<f64>,
     pub volume: Option<f64>,
+    pub open: Option<f64>,
+    pub high: Option<f64>,
+    pub low: Option<f64>,
+    pub adjusted_close: Option<f64>,
+    pub dividend: Option<f64>,
+    pub split_ratio: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PriceHistoryScope {
+    pub contract_version: String,
+    pub requested_range: String,
+    pub returned_count: usize,
+    pub first_date: Option<String>,
+    pub last_date: Option<String>,
+    pub price_basis: String,
+    pub calendar_verified: bool,
+    pub adjustment_verified: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -51,11 +117,48 @@ pub struct StatementRow {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderDatasetSource {
+    pub provider: String,
+    pub interface: String,
+    pub package_version: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderAttempt {
+    pub adapter: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderProvenance {
+    pub requested_provider: String,
+    pub selected_adapter: String,
+    pub actual_providers: Vec<String>,
+    pub fallback_used: bool,
+    pub fallback_reason: Option<String>,
+    pub attempts: Vec<ProviderAttempt>,
+    pub dataset_sources: std::collections::BTreeMap<String, ProviderDatasetSource>,
+    pub retrieved_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProviderMetadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price_history_scope: Option<PriceHistoryScope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<ProviderProvenance>,
     #[serde(default)]
     pub data_quality_warnings: Vec<String>,
     pub source: String,
     pub provider_version: String,
+    #[serde(default)]
+    pub package_used: bool,
+    #[serde(default)]
+    pub mock: bool,
+    #[serde(default)]
+    pub provider_adapter: String,
+    #[serde(default)]
+    pub provider_limitations: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -63,105 +166,4 @@ pub struct ProviderError {
     pub error_type: String,
     pub error_message: String,
     pub stage: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CompanyUnderstanding {
-    pub company_identity: String,
-    pub business_model: String,
-    pub revenue_engines: Vec<String>,
-    pub profit_pool: String,
-    pub key_growth_drivers: Vec<String>,
-    pub key_risks: Vec<String>,
-    pub not_this: Vec<String>,
-    pub correct_research_frame: String,
-    pub wrong_frames_to_avoid: Vec<String>,
-    pub confidence: Confidence,
-    pub human_review_required: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FinancialInterpretation {
-    pub revenue_explanation: String,
-    pub margin_explanation: String,
-    pub cash_flow_explanation: String,
-    pub where_money_comes_from: String,
-    pub where_money_goes: String,
-    pub capex_or_rnd_pressure: String,
-    pub debt_and_financing: String,
-    pub shareholder_return_quality: String,
-    pub valuation_method_fit: String,
-    pub unsupported_due_to_missing_data: Vec<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ResearchBlueprint {
-    pub core_thesis: String,
-    pub asset_profile: String,
-    pub secondary_profile: String,
-    pub must_analyze: Vec<String>,
-    pub must_not_analyze_as_core: Vec<String>,
-    pub key_questions: Vec<String>,
-    pub red_flags: Vec<String>,
-    pub valuation_frame: String,
-    pub data_gaps: Vec<String>,
-    pub next_checks: Vec<String>,
-    pub report_section_guidance: Vec<String>,
-    pub confidence: Confidence,
-    pub human_review_required: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AiSelfReview {
-    pub company_understanding_check: CheckStatus,
-    pub framework_fit_check: CheckStatus,
-    pub numeric_consistency_check: CheckStatus,
-    pub money_flow_check: CheckStatus,
-    pub unsupported_claims: Vec<String>,
-    pub wrong_framework_risk: Vec<String>,
-    pub required_rewrite_sections: Vec<String>,
-    pub final_confidence: Confidence,
-    pub human_review_required: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub enum Confidence {
-    HIGH,
-    MEDIUM,
-    LOW,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub enum CheckStatus {
-    PASS,
-    WARNING,
-    FAIL,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ReportStatus {
-    pub overall_status: String,
-    pub provider_payload_valid: String,
-    pub company_understanding_present: String,
-    pub financial_interpretation_present: String,
-    pub research_blueprint_present: String,
-    pub ai_self_review_present: String,
-    pub money_flow_present: String,
-    pub human_review_required: bool,
-    pub ai_mode: String,
-    pub ai_calls: usize,
-    pub cache_hits: usize,
-    pub provider_status: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RunContext {
-    pub ticker: String,
-    pub market: String,
-    pub provider: String,
-    pub ai_mode: String,
-    pub run_id: String,
-    pub root: String,
-    pub force: bool,
-    pub pack: bool,
 }

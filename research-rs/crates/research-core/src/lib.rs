@@ -1,11 +1,5 @@
-pub mod cache;
-pub mod config;
-pub mod io;
-pub mod provider;
-pub mod run_folder;
-pub mod status;
-pub mod types;
-pub mod validation;
-
+//! Offline normalization of archived provider payloads.
+pub mod normalizer;
 #[cfg(test)]
 mod tests;
+pub mod types;
