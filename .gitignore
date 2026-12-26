@@ -20,3 +20,4 @@ reports/
 *.panel.json
 *.chart.json
 *.receipt.json
+series.lock

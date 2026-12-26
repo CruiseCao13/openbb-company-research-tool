@@ -24,3 +24,15 @@ The original studies include unstable forecast improvements, sensitivity to samp
 Reviewed main and the open branches at consolidation. [#1](https://github.com/CruiseCao13/openbb-company-research-tool/pull/1) through [#4](https://github.com/CruiseCao13/openbb-company-research-tool/pull/4) cover early cleanup, providers and formulas. The research sequence runs through [#6](https://github.com/CruiseCao13/openbb-company-research-tool/pull/6), [#7](https://github.com/CruiseCao13/openbb-company-research-tool/pull/7) and [#8](https://github.com/CruiseCao13/openbb-company-research-tool/pull/8). The retained implementation comes through [#12](https://github.com/CruiseCao13/openbb-company-research-tool/pull/12) and [#13](https://github.com/CruiseCao13/openbb-company-research-tool/pull/13). The separate [#11 runtime](https://github.com/CruiseCao13/openbb-company-research-tool/pull/11) and [#14 homepage](https://github.com/CruiseCao13/openbb-company-research-tool/pull/14) remain separate. No historical branch was merged or rewritten.
 
 The active package retires the old ticker-to-report fallback, `cresearch` alias, autonomous scheduler, report training, duplicated pipelines and policy imports. Use the pinned tree for those commands. Changes to the active toolkit do not amend frozen research protocols.
+
+## Legacy main
+
+The [last legacy main tree](https://github.com/CruiseCao13/openbb-company-research-tool/tree/d9276ffc7991fffbf3510c5f5911ecdea4b2a248) retains the old report entry points, Python providers, Rust executable, training fixtures and installation script. The original [architecture](homepage/research-architecture.svg), [valuation case](homepage/microsoft-valuation.svg) and [decision example](homepage/decision-policy.svg) illustrate that historical workflow.
+
+To inspect it independently from a full clone, use a new directory.
+
+```sh
+git worktree add --detach ../openbb-legacy d9276ffc7991fffbf3510c5f5911ecdea4b2a248
+```
+
+For the integrated version, use a fresh Python environment and the [installation guide](../README.md#installation). Replace calls to the retired report commands with explicit `openbb-research` subcommands. The old report pipeline and Rust binary have no drop-in equivalents. The historical runtime in #11 and the documentation alternative in #14 stay on their original branches. No data, database schema or existing research protocol is migrated by installation.

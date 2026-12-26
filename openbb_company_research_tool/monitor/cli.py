@@ -41,6 +41,13 @@ def main(args):
     score.add_argument("folder", type=Path)
     score.add_argument("realized", type=Path)
     score.add_argument("--sha256", required=True)
+    for verb, help_text in [("probability-register", "freeze this signal before the next open"),
+                            ("probability-evaluate", "replay the ledger using exact maturity dates")]:
+        action = cli.add_parser(verb, help=help_text)
+        action.add_argument("folder", type=Path, help="dated snapshot for register, parent for evaluate")
+        action.add_argument("--ledger", required=True, type=Path)
+        action.add_argument("--head", required=verb == "probability-evaluate",
+                            help="independently retained ledger digest, omit only at genesis")
     cli.add_parser("doctor")
     cli.add_parser("companies")
     mon = cli.add_parser("monitor")
@@ -54,10 +61,17 @@ def main(args):
     opts = parser.parse_args([x for x in args if x!="--json"])
     os.umask(0o077)
     try:
-        if opts.command in ("probability-capture", "probabilities", "probability-score"):
+        if opts.command.startswith("probability-") or opts.command == "probabilities":
             from . import panel
             cfg = worker.config()
-            if opts.command == "probability-capture":
+            if opts.command in ("probability-register", "probability-evaluate"):
+                from . import registration
+                if not os.getenv("OPENBB_WATCHLIST"):
+                    raise ValueError("explicit OPENBB_WATCHLIST required for the ledger")
+                action = (registration.register if opts.command == "probability-register"
+                          else registration.evaluate_ledger)
+                result = action(opts.folder, opts.ledger, cfg, opts.head)
+            elif opts.command == "probability-capture":
                 result = panel.capture(opts.folder, cfg, opts.signal)
             elif opts.command == "probability-score":
                 result = panel.score(opts.folder, opts.realized, cfg, opts.sha256)

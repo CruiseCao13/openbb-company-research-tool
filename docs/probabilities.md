@@ -54,6 +54,8 @@ A changing business, an earnings surprise or a new volatility regime can invalid
 
 ## Score a mature origin
 
+Use the [registration ledger](evaluation.md) for new research. The following single-report workflow remains available for original version 1 forecasts.
+
 Save the JSON once before the next open and retain its SHA-256 outside the snapshot at that time. Keep the original directory immutable. The example uses shell noclobber to avoid overwriting an existing report.
 
 ```sh
@@ -67,6 +69,6 @@ After maturity, supply a separately captured directory at or after the target cl
 openbb-research probability-score "$SNAPSHOT" "$OUTCOME" --sha256 "$PIN"
 ```
 
-Only the unshifted six-block loss forecast qualifies. The reader checks the saved digest, rebuilds the original report, checks the declared timing, and requires all 22 outcome closes. The realized label is one for a negative total return. Brier error is (forecast − label)². Improvement is 0.25 minus that error, relative to a constant 50% forecast. Missing forecasts and outcomes remain visible. The benchmark is separately labeled in the configured universe.
+Only unshifted six-block equity forecasts enter the primary score. Legacy comparisons derived from archived windows are retrospective and are kept outside the registration ledger. The reader checks the saved digest, rebuilds the original report, checks the declared timing, and requires all 22 outcome closes. The realized label is one for a negative total return. Brier error is (forecast − label)². Improvement is 0.25 minus that error, relative to a constant 50% forecast. Missing forecasts and outcomes remain visible. The benchmark is separately labeled in the configured universe. Zero scored equities gives INSUFFICIENT_DATA even when the benchmark can be scored.
 
 A local digest cannot prove when it was recorded. Keep independent evidence of registration. Later captures may reflect revisions. Scoring is read-only, so deduplicate by origin, ticker and method before any aggregation. Overlapping outcomes and market-wide shocks make naive sample sizes misleading. Individual scores do not establish calibration.

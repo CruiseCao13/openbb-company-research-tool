@@ -19,7 +19,7 @@ def _invalid_number(value):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    if args and args[0] in ("probability-capture", "probabilities", "probability-score", "doctor", "monitor", "analyze", "valuation", "risk", "events", "compare",
+    if args and args[0] in ("probability-capture", "probabilities", "probability-score", "probability-register", "probability-evaluate", "doctor", "monitor", "analyze", "valuation", "risk", "events", "compare",
                             "mcp", "quality", "companies", "financials", "market") or (
             args[:1] == ["verify"] and len(args)>1 and not args[1].startswith("-")):
         try:
@@ -29,7 +29,7 @@ def main(argv=None):
             return 2
         return monitored(args)
     parser = argparse.ArgumentParser(description="OpenBB Company Research Tool",
-                                     epilog="With the monitor extra, use probability-capture, probabilities, probability-score, doctor, monitor, analyze, market, financials, risk, valuation, verify TICKER, events, compare, quality, companies or mcp.")
+                                     epilog="With the monitor extra, use probability-capture, probabilities, probability-score, probability-register, probability-evaluate, doctor, monitor, analyze, market, financials, risk, valuation, verify TICKER, events, compare, quality, companies or mcp.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify", help="read one return-risk/1 request from stdin")

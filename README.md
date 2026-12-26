@@ -1,6 +1,6 @@
 # OpenBB Company Research Tool
 
-[Probability panel](docs/probabilities.md) · [Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
+[Forecast evaluation](docs/evaluation.md) · [Probability panel](docs/probabilities.md) · [Architecture](#system-architecture) · [Apple](#apple-company-analysis) · [SPY](#spy-market-analysis) · [Verification](#numerical-verification) · [Developer guide](docs/development.md)
 
 ## Overview
 
@@ -76,6 +76,10 @@ openbb-research verify AAPL --json
 ```
 
 ### Multi-company probabilities
+
+Use the [manual registration and evaluation workflow](docs/evaluation.md) to freeze distributions for a dated group of companies and check them against realized outcomes. The report shows which companies were eligible, how often losses occurred in each probability bin and how forecasts compared with simple alternatives on identical observations. SPY is a reference only. No scheduler runs.
+
+Upgrading from the legacy CLI? See the [migration notes and recovery commit](docs/archive.md#legacy-main).
 
 The [opt-in panel](examples/probability-watchlist.json) covers AAPL, MSFT, NVDA, JPM, JNJ, CAT, KO, CVX and WHR. SPY is the benchmark. With the monitor extra installed, read a local snapshot using:
 

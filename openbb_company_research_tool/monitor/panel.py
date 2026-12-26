@@ -180,8 +180,11 @@ def _chart(folder, ticker, grid, is_benchmark):
     return prices, dividends, provenance
 
 
-def _frame(chart, days):
+def _frame(chart, days, *, strict=False):
     prices, dividends, _ = chart
+    # Published zero-value events are ambiguous. This is distinct from no event.
+    if strict and any(d in dividends and dividends[d] == 0 for d in days):
+        return None, dict(status="INVALID", reason="zero_dividend_event", model=None)
     gaps = [d for d in days if d not in prices]
     if gaps:
         return None, dict(status="INSUFFICIENT_DATA", missing_count=len(gaps), first_missing=gaps[0],
@@ -192,7 +195,7 @@ def _frame(chart, days):
     return frame, None
 
 
-def _section(charts, problems, universe, days, count, cost_bps):
+def _section(charts, problems, universe, days, count, cost_bps, *, strict=False):
     benchmark = universe["benchmark"]
     companies = [t for t in universe["companies"] if t != benchmark]
     samples, results = {}, {}
@@ -201,7 +204,7 @@ def _section(charts, problems, universe, days, count, cost_bps):
             results[t] = dict(status="UNAVAILABLE", reason=problems[t], model=None)
             continue
         try:
-            frame, issue = _frame(charts[t], days)
+            frame, issue = _frame(charts[t], days, strict=strict)
             sample = None if issue else blocks(frame, days, count)
         except (TypeError, ArithmeticError, ValueError):
             sample, issue = None, dict(status="INVALID", reason="invalid_wealth_path", model=None)
@@ -269,8 +272,9 @@ def analyze(folder, cfg, *, cost_bps=20):
 
 
 def score(original, realized, cfg, expected_sha256):
-    """Score the primary six-block loss estimate only, never a lagged replacement."""
-    from research.core.finance import total_wealth
+    """Replay the primary estimate, with retrospective comparison diagnostics."""
+    from research.core.evaluation import compare_models
+    from .registration import forecasts, rows
 
     raw = _read(original / "forecast.panel.json", 12_000_000)
     _require(hashlib.sha256(raw).hexdigest() == expected_sha256, "forecast_digest_mismatch")
@@ -288,30 +292,49 @@ def score(original, realized, cfg, expected_sha256):
     target_days = grid.index[-HORIZON-1:].strftime("%Y-%m-%d").tolist()
     _require(outcome["signal"] >= target_days[-1] and _stamp(now()) >= grid.close.iloc[-1],
              "outcome_not_mature")
+    windows = saved["panels"][0]["windows"]
+    benchmark = cfg["benchmark"]
+    predictions = forecasts(windows, benchmark)
+    all_predictions = dict(predictions)
+    market = windows[0]["results"][benchmark]["model"]
+    all_predictions[benchmark] = ({"probabilities": [x["probability"] for x in market["bands"]]}
+                                  if market else {})
+    scores = realizations(all_predictions, charts, problems, target_days)
+    data = rows(saved["signal"], saved["target"], predictions, scores)
+    count = len(data)
+    n = sum(x["status"] == "SCORED" for x in scores.values())
+    return dict(status="SUCCESS" if n == len(scores) else "PARTIAL" if count else "INSUFFICIENT_DATA",
+                scored_equities=count, configured_equities=len(predictions),
+                evaluation=compare_models(data), evaluation_mode="LEGACY_REPLAY",
+                signal=saved["signal"], target=saved["target"], outcome_snapshot=outcome["signal"],
+                version=VERSION, forecast_sha256=expected_sha256, calibrated=False,
+                scored_including_benchmark=n, results=scores,
+                limits=["operator_attested_time", "overlapping_origins", "single_upstream_revisions"])
+
+
+def realizations(predictions, charts, problems, target_days, *, strict=False):
+    """Use every closing mark, preserving outcome failures by security."""
+    from research.core.finance import total_wealth
+
     scores = {}
-    for ticker, item in saved["panels"][0]["windows"][0]["results"].items():
-        if item["model"] is None:
+    for ticker, item in predictions.items():
+        if "probabilities" not in item:
             scores[ticker] = dict(status="NO_ORIGINAL_ESTIMATE")
         elif ticker not in charts:
             scores[ticker] = dict(status="OUTCOME_MISSING", reason=problems[ticker])
         else:
-            frame, issue = _frame(charts[ticker], target_days)
+            frame, issue = _frame(charts[ticker], target_days, strict=strict)
             if issue:
-                scores[ticker] = dict(**issue, reason="outcome_grid_gap")
+                scores[ticker] = {"reason": "outcome_grid_gap", **issue}
                 continue
             try:
                 wealth = total_wealth(frame, basis="split_adjusted")
                 r = round(float(wealth.iloc[-1] / wealth.iloc[0]) - 1, 12)
                 scores[ticker] = dict(status="SCORED", source=charts[ticker][2],
-                                      **score_loss(item["model"]["loss"]["probability"], r))
+                                      **score_loss(sum(item["probabilities"][:2]), r))
             except (ValueError, TypeError, ArithmeticError):
                 scores[ticker] = dict(status="OUTCOME_MISSING", reason="invalid_outcome_path")
-    n = sum(x["status"] == "SCORED" for x in scores.values())
-    return dict(status="SUCCESS" if n == len(scores) else "PARTIAL" if n else "INSUFFICIENT_DATA",
-                signal=saved["signal"], target=saved["target"], outcome_snapshot=outcome["signal"],
-                version=VERSION, forecast_sha256=expected_sha256, calibrated=False,
-                scored_including_benchmark=n, results=scores,
-                limits=["operator_attested_time", "overlapping_origins", "single_upstream_revisions"])
+    return scores
 
 
 def render(report):
