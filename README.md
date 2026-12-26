@@ -79,6 +79,8 @@ openbb-research verify AAPL --json
 
 The [historical feature study](docs/feature-study.md) asks whether market conditions, volatility, annual profitability changes and a valuation proxy improve 21-session forecasts. It measures direction and severity separately. It uses local archives and leaves the manual ledger unchanged.
 
+The [multi-horizon study](docs/horizon-study.md) separates SPY direction, individual stock direction, relative performance and terminal downside. It tests on different issuers over five horizons and audits missing outcomes, split sensitivity and probability calibration.
+
 Use the [manual registration and evaluation workflow](docs/evaluation.md) to freeze distributions for a dated group of companies and check them against realized outcomes. The report shows which companies were eligible, how often losses occurred in each probability bin and how forecasts compared with simple alternatives on identical observations. SPY is a reference only. No scheduler runs.
 
 Upgrading from the legacy CLI? See the [migration notes and recovery commit](docs/archive.md#legacy-main).
